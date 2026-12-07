@@ -17,6 +17,26 @@
         CaseNumber   four leading zeros then a sequence, stored as text so the
                      zeros survive (BR-26)
         SalesforceId exactly 18 characters, the native Salesforce width
+
+    Stored versus scenario fields
+        tblReferenceCases is a deliberately limited read-only projection of a
+        Salesforce case: see the table comment in 001_CreateTables.sql. The
+        columns it holds are
+
+            SalesforceID, CaseNumber, CaseSubject, CaseDescription,
+            CaseStatus, CasePriority, CategoryID, CreatedDate, ClosedDate,
+            SourceModifiedAt, ImportedAt, IsArchived
+
+        The fields below are therefore SCENARIO ANNOTATIONS, not columns. They
+        are kept because they explain why each case exists and what the
+        knowledge base learned from it, and Test-SeedData.ps1 checks them for
+        internal consistency, but Seed-Database.ps1 does not persist them:
+
+            OwnerCode, AccountName, ContactName, CaseType, Origin, Resolution
+
+        Adding them to the schema is a deliberate future decision, not an
+        oversight. Until then the loader ignores them rather than inventing
+        storage the contract does not define.
 #>
 @{
     Cases = @(
