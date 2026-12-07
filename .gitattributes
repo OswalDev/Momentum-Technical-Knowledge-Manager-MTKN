@@ -1,2 +1,54 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# ============================================================================
+# Momentum Technical Knowledge Manager (MTKM)
+# Git attributes
+# ----------------------------------------------------------------------------
+# Access, VBA and PowerShell sources are Windows-native text. The build reads
+# them as UTF-8 with CRLF line endings. Normalising to LF in the working tree
+# keeps diffs stable across machines while the build normalises on read.
+# ============================================================================
+
+* text=auto eol=lf
+
+# --- Windows-native source -----------------------------------------------
+*.ps1       text eol=crlf
+*.psm1      text eol=crlf
+*.psd1      text eol=crlf
+*.cmd       text eol=crlf
+*.bat       text eol=crlf
+*.bas       text eol=crlf
+*.cls       text eol=crlf
+*.frm       text eol=crlf
+*.vba       text eol=crlf
+*.sql       text eol=crlf
+
+# --- Data fixtures --------------------------------------------------------
+# Sample CSVs are intentionally committed with a UTF-8 BOM to exercise the
+# BOM-stripping path of the CSV parser. Do not let Git re-encode them.
+*.csv       text eol=crlf working-tree-encoding=UTF-8
+*.json      text eol=lf
+*.md        text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+
+# --- Binary artefacts -----------------------------------------------------
+*.accdb     binary
+*.mdb       binary
+*.accde     binary
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.pdf       binary
+*.xlsx      binary
+*.docx      binary
+*.zip       binary
+
+# --- Diff drivers ---------------------------------------------------------
+*.md        diff=markdown
+*.sql       diff
+*.ps1       diff
+*.bas       diff
+
+# --- Linguist statistics --------------------------------------------------
+docs/**     linguist-documentation

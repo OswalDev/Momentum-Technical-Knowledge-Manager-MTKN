@@ -1,0 +1,102 @@
+# ============================================================================
+# Momentum Technical Knowledge Manager (MTKM)
+# Git ignore rules
+# ----------------------------------------------------------------------------
+# Principle: every text artefact that defines the application (SQL, VBA, form
+# and report generation sources, PowerShell build scripts, configuration,
+# fixtures, documentation) is version controlled.
+#
+# Generated binaries (ACCDB), Office lock files, build artefacts, logs and
+# anything that could carry credentials are excluded.
+# ============================================================================
+
+# --- Generated Access databases ------------------------------------------------
+*.accdb
+*.mdb
+*.accde
+*.mde
+*.accdr
+*.accdt
+*.laccdb
+*.ldb
+*.adp
+*.ade
+
+# --- Office temporary and lock files ------------------------------------------
+~$*
+*.tmp
+*.temp
+*.bak
+*.asd
+*.wbk
+*.xlk
+Owner*.tmp
+*.swp
+
+# --- Build output -------------------------------------------------------------
+build/
+!build/.gitkeep
+dist/
+!dist/.gitkeep
+*.zip
+*.7z
+*.checksum
+*.sha256
+
+# --- Access source export scratch (regenerated, not authoritative) ------------
+/exported-sources/
+/src/exported/
+
+# --- Logs ---------------------------------------------------------------------
+logs/
+!logs/.gitkeep
+*.log
+*.log.*
+
+# --- Environment / secrets ----------------------------------------------------
+.env
+.env.*
+secrets/
+*.secret
+*.secrets
+*.pfx
+*.pvk
+*.key
+*.pem
+credentials.json
+appsettings.local.json
+
+# Preserve the shipped configuration templates
+!config/appsettings.json
+!config/build.config.psd1
+
+# --- Test runner artefacts ----------------------------------------------------
+TestResults/
+tests/**/output/
+tests/**/*.actual.*
+coverage/
+*.trx
+*.nunit.xml
+
+# --- PowerShell / editor noise ------------------------------------------------
+.vscode/
+.idea/
+*.user
+*.suo
+*.code-workspace
+.history/
+__pycache__/
+*.pyc
+node_modules/
+
+# --- Windows shell noise ------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# --- Certificate / signing artefacts ------------------------------------------
+*.pfx
+*.snk
+*.cer
