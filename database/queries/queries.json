@@ -1,0 +1,594 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Catalogue of saved QueryDefs installed by scripts/Build-Queries.ps1. Each entry names the QueryDef, the source file that defines it, and the parameters the VBA layer binds. Files that use the multi-query marker (-- @@QUERY <name>) hold several entries; the two dashboard queries that predate the marker convention are single-query files and are still declared here so the manifest remains the single source of truth.",
+  "marker": "-- @@QUERY",
+  "queries": [
+    {
+      "name": "qryDashboardCounters",
+      "file": "qryDashboardCounters.sql",
+      "module": "dashboard",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Nine dashboard KPIs for the current, non-archived repository."
+    },
+    {
+      "name": "qryDashboardDocumentsByCategory",
+      "file": "qryDashboardDocumentsByCategory.sql",
+      "module": "dashboard",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Document count per category, including empty categories."
+    },
+    {
+      "name": "qryDashboardStatusDistribution",
+      "file": "qryDashboardStatusDistribution.sql",
+      "module": "dashboard",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Version count for each of the four workflow states, always all four."
+    },
+    {
+      "name": "qryDashboardRecentlyUpdated",
+      "file": "qryDashboardRecentlyUpdated.sql",
+      "module": "dashboard",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Ten most recently touched versions with document and technician resolved."
+    },
+    {
+      "name": "qryDashboardUpcomingReviews",
+      "file": "qryDashboardUpcomingReviews.sql",
+      "module": "dashboard",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Documents due or overdue for review within 30 days."
+    },
+
+    {
+      "name": "qryDocumentsList",
+      "file": "qryDocumentsList.sql",
+      "module": "documents",
+      "kind": "Select",
+      "parameters": [
+        { "name": "SearchText", "type": "Text", "size": 255, "neutral": "" },
+        { "name": "CategoryID", "type": "Long", "neutral": 0 },
+        { "name": "StatusFilter", "type": "Text", "size": 20, "neutral": "" },
+        { "name": "IncludeArchived", "type": "Boolean", "neutral": false }
+      ],
+      "purpose": "Searchable document register with current published version resolved."
+    },
+    {
+      "name": "qryDocumentVersions",
+      "file": "documents.sql",
+      "module": "documents",
+      "kind": "Select",
+      "parameters": [ { "name": "DocumentID", "type": "Long", "neutral": 0 } ],
+      "purpose": "All versions of one document, newest first."
+    },
+    {
+      "name": "qryCurrentPublishedVersions",
+      "file": "documents.sql",
+      "module": "documents",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "The single published revision of every non-archived document."
+    },
+    {
+      "name": "qryDocumentsCatalog",
+      "file": "documents.sql",
+      "module": "documents",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Complete document inventory including archived rows."
+    },
+    {
+      "name": "qryDocumentsByCategory",
+      "file": "documents.sql",
+      "module": "documents",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Count and age profile per category."
+    },
+    {
+      "name": "qryDocumentsPendingReview",
+      "file": "documents.sql",
+      "module": "documents",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Versions awaiting a review decision with waiting age."
+    },
+    {
+      "name": "qryPublishedDocuments",
+      "file": "documents.sql",
+      "module": "documents",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Currently published documents with review-overdue flag."
+    },
+    {
+      "name": "qryDocumentCodeExists",
+      "file": "documents.sql",
+      "module": "documents",
+      "kind": "Select",
+      "parameters": [
+        { "name": "DocumentCode", "type": "Text", "size": 40, "neutral": "" },
+        { "name": "ExcludeDocumentID", "type": "Long", "neutral": 0 }
+      ],
+      "purpose": "Duplicate document code guard (BR-01)."
+    },
+
+    {
+      "name": "qryProceduresList",
+      "file": "procedures.sql",
+      "module": "procedures",
+      "kind": "Select",
+      "parameters": [
+        { "name": "SearchText", "type": "Text", "size": 255, "neutral": "" },
+        { "name": "CategoryID", "type": "Long", "neutral": 0 },
+        { "name": "StatusFilter", "type": "Text", "size": 20, "neutral": "" },
+        { "name": "IncludeInactive", "type": "Boolean", "neutral": false }
+      ],
+      "purpose": "SOP register with step and device counts."
+    },
+    {
+      "name": "qryProcedureDetail",
+      "file": "procedures.sql",
+      "module": "procedures",
+      "kind": "Select",
+      "parameters": [ { "name": "ProcedureVersionID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Full structured SOP payload for one procedure version."
+    },
+    {
+      "name": "qryProcedureSteps",
+      "file": "procedures.sql",
+      "module": "procedures",
+      "kind": "Select",
+      "parameters": [ { "name": "ProcedureVersionID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Ordered steps of one procedure version."
+    },
+    {
+      "name": "qryProcedureDevices",
+      "file": "procedures.sql",
+      "module": "procedures",
+      "kind": "Select",
+      "parameters": [ { "name": "ProcedureVersionID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Device coverage of one procedure version."
+    },
+    {
+      "name": "qryProcedureCoverage",
+      "file": "procedures.sql",
+      "module": "procedures",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Coverage matrix per device model."
+    },
+    {
+      "name": "qryProcedureCodeExists",
+      "file": "procedures.sql",
+      "module": "procedures",
+      "kind": "Select",
+      "parameters": [
+        { "name": "ProcedureCode", "type": "Text", "size": 40, "neutral": "" },
+        { "name": "ExcludeProcedureID", "type": "Long", "neutral": 0 }
+      ],
+      "purpose": "Duplicate procedure code guard (BR-13)."
+    },
+    {
+      "name": "qryProcedureVersionByDocumentVersion",
+      "file": "procedures.sql",
+      "module": "procedures",
+      "kind": "Select",
+      "parameters": [ { "name": "VersionID", "type": "Long", "neutral": 0 } ],
+      "purpose": "SOP structure behind a document version, with step counts (BR-15)."
+    },
+    {
+      "name": "qryProcedureVersionExists",
+      "file": "procedures.sql",
+      "module": "procedures",
+      "kind": "Select",
+      "parameters": [ { "name": "VersionID", "type": "Long", "neutral": 0 } ],
+      "purpose": "One-to-one guard between document version and SOP content."
+    },
+
+    {
+      "name": "qryLookupServices",
+      "file": "knowledgebase.sql",
+      "module": "knowledge",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Service vocabulary for the knowledge-base filter (active categories)."
+    },
+    {
+      "name": "qryLookupProtocols",
+      "file": "knowledgebase.sql",
+      "module": "knowledge",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Protocol vocabulary for the knowledge-base filter (fixed reference list)."
+    },
+    {
+      "name": "qryLookupManufacturers",
+      "file": "knowledgebase.sql",
+      "module": "knowledge",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Distinct manufacturers of active devices."
+    },
+    {
+      "name": "qryLookupModels",
+      "file": "knowledgebase.sql",
+      "module": "knowledge",
+      "kind": "Select",
+      "parameters": [ { "name": "Manufacturer", "type": "Text", "size": 80, "neutral": "" } ],
+      "purpose": "Device models filtered by manufacturer."
+    },
+    {
+      "name": "qryKnowledgeBaseSearch",
+      "file": "knowledgebase.sql",
+      "module": "knowledge",
+      "kind": "Select",
+      "parameters": [
+        { "name": "SearchText", "type": "Text", "size": 255, "neutral": "" },
+        { "name": "CategoryID", "type": "Long", "neutral": 0 },
+        { "name": "ResultKind", "type": "Text", "size": 20, "neutral": "All" },
+        { "name": "ServiceText", "type": "Text", "size": 120, "neutral": "" },
+        { "name": "ProtocolText", "type": "Text", "size": 20, "neutral": "" },
+        { "name": "Manufacturer", "type": "Text", "size": 80, "neutral": "" },
+        { "name": "ModelName", "type": "Text", "size": 120, "neutral": "" }
+      ],
+      "purpose": "Unified technical search across published documents and SOPs (BR-17)."
+    },
+
+    {
+      "name": "qryReferenceCasesList",
+      "file": "cases.sql",
+      "module": "cases",
+      "kind": "Select",
+      "parameters": [
+        { "name": "SearchText", "type": "Text", "size": 255, "neutral": "" },
+        { "name": "StatusFilter", "type": "Text", "size": 60, "neutral": "" },
+        { "name": "PriorityFilter", "type": "Text", "size": 60, "neutral": "" },
+        { "name": "CategoryID", "type": "Long", "neutral": 0 },
+        { "name": "IncludeArchived", "type": "Boolean", "neutral": false },
+        { "name": "LinkedOnly", "type": "Boolean", "neutral": false }
+      ],
+      "purpose": "Searchable Salesforce case register with link counts."
+    },
+    {
+      "name": "qryReferenceCaseDetail",
+      "file": "cases.sql",
+      "module": "cases",
+      "kind": "Select",
+      "parameters": [ { "name": "ReferenceCaseID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Full case projection for the case detail screen."
+    },
+    {
+      "name": "qryCaseProcedures",
+      "file": "cases.sql",
+      "module": "cases",
+      "kind": "Select",
+      "parameters": [ { "name": "ReferenceCaseID", "type": "Long", "neutral": 0 } ],
+      "purpose": "SOP versions associated with one case."
+    },
+    {
+      "name": "qryProcedureCases",
+      "file": "cases.sql",
+      "module": "cases",
+      "kind": "Select",
+      "parameters": [ { "name": "ProcedureVersionID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Cases resolved by one procedure version."
+    },
+    {
+      "name": "qryCaseBySalesforceId",
+      "file": "cases.sql",
+      "module": "cases",
+      "kind": "Select",
+      "parameters": [ { "name": "SalesforceID", "type": "Text", "size": 18, "neutral": "" } ],
+      "purpose": "Merge-phase lookup and timestamp comparison (BR-29)."
+    },
+    {
+      "name": "qryCaseNumberExists",
+      "file": "cases.sql",
+      "module": "cases",
+      "kind": "Select",
+      "parameters": [
+        { "name": "CaseNumber", "type": "Text", "size": 30, "neutral": "" },
+        { "name": "SalesforceID", "type": "Text", "size": 18, "neutral": "" }
+      ],
+      "purpose": "Secondary duplicate guard on case number (BR-26)."
+    },
+    {
+      "name": "qryImportHistoryList",
+      "file": "cases.sql",
+      "module": "import",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Import runs newest first with duration and error count."
+    },
+    {
+      "name": "qryImportErrors",
+      "file": "cases.sql",
+      "module": "import",
+      "kind": "Select",
+      "parameters": [ { "name": "ImportID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Row-level rejection detail for one import."
+    },
+    {
+      "name": "qryImportSummary",
+      "file": "cases.sql",
+      "module": "import",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Per-import volume split with the bucket integrity check."
+    },
+    {
+      "name": "qryImportStagingForRun",
+      "file": "cases.sql",
+      "module": "import",
+      "kind": "Select",
+      "parameters": [ { "name": "ImportID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Raw staged rows of one import run."
+    },
+    {
+      "name": "qryCaseProcedureAssociationReport",
+      "file": "cases.sql",
+      "module": "cases",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Case-to-procedure associations for the association report."
+    },
+
+    {
+      "name": "qryVersionHistory",
+      "file": "versions.sql",
+      "module": "versions",
+      "kind": "Select",
+      "parameters": [ { "name": "DocumentID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Full version history of one document."
+    },
+    {
+      "name": "qryVersionDetail",
+      "file": "versions.sql",
+      "module": "versions",
+      "kind": "Select",
+      "parameters": [ { "name": "VersionID", "type": "Long", "neutral": 0 } ],
+      "purpose": "One version in full including stored content."
+    },
+    {
+      "name": "qryPublishedVersionCount",
+      "file": "versions.sql",
+      "module": "versions",
+      "kind": "Select",
+      "parameters": [ { "name": "DocumentID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Invariant probe for the single-published-version rule (BR-10)."
+    },
+    {
+      "name": "qryCurrentPublishedVersionOf",
+      "file": "versions.sql",
+      "module": "versions",
+      "kind": "Select",
+      "parameters": [ { "name": "DocumentID", "type": "Long", "neutral": 0 } ],
+      "purpose": "The version the approval transaction must supersede."
+    },
+    {
+      "name": "qryNextVersionNumber",
+      "file": "versions.sql",
+      "module": "versions",
+      "kind": "Select",
+      "parameters": [ { "name": "DocumentID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Highest Major/Minor in use, read inside the approval transaction."
+    },
+    {
+      "name": "qryVersionExists",
+      "file": "versions.sql",
+      "module": "versions",
+      "kind": "Select",
+      "parameters": [
+        { "name": "DocumentID", "type": "Long", "neutral": 0 },
+        { "name": "MajorVersion", "type": "Long", "neutral": 0 },
+        { "name": "MinorVersion", "type": "Long", "neutral": 0 }
+      ],
+      "purpose": "Duplicate version-number guard (BR-05)."
+    },
+    {
+      "name": "qryVersionHistoryReport",
+      "file": "versions.sql",
+      "module": "versions",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Unfiltered version history across all documents."
+    },
+
+    {
+      "name": "qryLookupCategories",
+      "file": "lookups.sql",
+      "module": "lookups",
+      "kind": "Select",
+      "parameters": [ { "name": "IncludeInactive", "type": "Boolean", "neutral": false } ],
+      "purpose": "Category combo source (BR-16 hides inactive by default)."
+    },
+    {
+      "name": "qryLookupTechnicians",
+      "file": "lookups.sql",
+      "module": "lookups",
+      "kind": "Select",
+      "parameters": [ { "name": "IncludeInactive", "type": "Boolean", "neutral": false } ],
+      "purpose": "Technician combo source for authors and reviewers."
+    },
+    {
+      "name": "qryLookupDevices",
+      "file": "lookups.sql",
+      "module": "lookups",
+      "kind": "Select",
+      "parameters": [ { "name": "IncludeInactive", "type": "Boolean", "neutral": false } ],
+      "purpose": "Device combo source."
+    },
+    {
+      "name": "qryLookupDocumentTypes",
+      "file": "lookups.sql",
+      "module": "lookups",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Document type vocabulary mirroring the field validation rule."
+    },
+    {
+      "name": "qryLookupVersionStatuses",
+      "file": "lookups.sql",
+      "module": "lookups",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Workflow state vocabulary."
+    },
+    {
+      "name": "qryLookupStorageTypes",
+      "file": "lookups.sql",
+      "module": "lookups",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Storage type vocabulary."
+    },
+    {
+      "name": "qryLookupCaseStatuses",
+      "file": "lookups.sql",
+      "module": "lookups",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Case status vocabulary matching the CSV contract."
+    },
+    {
+      "name": "qryLookupCasePriorities",
+      "file": "lookups.sql",
+      "module": "lookups",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Case priority vocabulary matching the CSV contract."
+    },
+    {
+      "name": "qrySettingsList",
+      "file": "lookups.sql",
+      "module": "settings",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Configuration rows for the settings screen."
+    },
+
+    {
+      "name": "qryAuditTrail",
+      "file": "audit.sql",
+      "module": "audit",
+      "kind": "Select",
+      "parameters": [
+        { "name": "DateFrom", "type": "DateTime", "neutral": "1900-01-01" },
+        { "name": "DateTo", "type": "DateTime", "neutral": "2099-12-31" },
+        { "name": "EntityName", "type": "Text", "size": 60, "neutral": "" },
+        { "name": "WindowsUser", "type": "Text", "size": 120, "neutral": "" }
+      ],
+      "purpose": "Filtered audit view for the audit history report."
+    },
+    {
+      "name": "qryAuditRecent",
+      "file": "audit.sql",
+      "module": "audit",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Twenty most recent audited actions."
+    },
+    {
+      "name": "qryAuditSummary",
+      "file": "audit.sql",
+      "module": "audit",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Action counts by type."
+    },
+    {
+      "name": "qryAuditEntityTypes",
+      "file": "audit.sql",
+      "module": "audit",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Distinct entity names present in the log."
+    },
+    {
+      "name": "qryAuditUsers",
+      "file": "audit.sql",
+      "module": "audit",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Distinct Windows users present in the log."
+    },
+
+    {
+      "name": "qryReportSopDetails",
+      "file": "reports.sql",
+      "module": "reports",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Header rows for the SOP details report."
+    },
+    {
+      "name": "qryReportSopSteps",
+      "file": "reports.sql",
+      "module": "reports",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Step rows for the SOP details report subreport."
+    },
+    {
+      "name": "qryReportSopDevices",
+      "file": "reports.sql",
+      "module": "reports",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Device coverage rows for the SOP details report."
+    },
+    {
+      "name": "qryReportDocumentCatalog",
+      "file": "reports.sql",
+      "module": "reports",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Flat catalogue for the document catalogue report and XLSX export."
+    },
+    {
+      "name": "qryReportProcedureCoverage",
+      "file": "reports.sql",
+      "module": "reports",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Completeness metrics per published SOP."
+    },
+    {
+      "name": "qryReportSopRegister",
+      "file": "reports.sql",
+      "module": "reports",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Register of every SOP with workflow state."
+    },
+    {
+      "name": "qryReportDocumentsPendingReview",
+      "file": "reports.sql",
+      "module": "reports",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Printable review agenda with waiting age."
+    },
+    {
+      "name": "qryReportAuditHistory",
+      "file": "reports.sql",
+      "module": "reports",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Audit rows formatted for print."
+    },
+    {
+      "name": "qryReportImportSummaries",
+      "file": "reports.sql",
+      "module": "reports",
+      "kind": "Select",
+      "parameters": [],
+      "purpose": "Import runs with bucket integrity check, for print."
+    }
+  ]
+}
