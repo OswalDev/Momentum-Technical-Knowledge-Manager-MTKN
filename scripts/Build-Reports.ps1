@@ -1,0 +1,340 @@
+<#
+.SYNOPSIS
+    Creates the printable reports from source.
+
+.DESCRIPTION
+    Reports are built programmatically for the same reason the forms are: a binary
+    report object cannot be diffed, and a report whose layout exists only inside
+    the .accdb cannot be reconstructed from the repository.
+
+    Each report is bound to a saved QueryDef rather than to a table, so a report
+    shows exactly the projection the query defines, including the business rules
+    the query already applies. A report bound straight to tblDocuments would show
+    archived rows and break BR-18 the moment somebody printed it.
+
+    Field names are not written down here. The script opens the record source,
+    reads the fields the query actually returns, and lays out one column per
+    field. A report therefore cannot drift out of step with its query: if a
+    column is renamed, the report follows it, and if a column disappears the
+    report simply loses that column instead of failing to open.
+
+    Reports created:
+
+        rptDocumentCatalogue   document register with current revision
+        rptSopRegister         SOP register with workflow state
+        rptReviewAgenda        versions awaiting a review decision
+
+.PARAMETER DatabasePath
+    Full path to the ACCDB. Defaults to the database recorded by the most recent
+    Build-Database.ps1 run.
+
+.PARAMETER WhatIf
+    List the reports that would be created without touching the database.
+
+.EXAMPLE
+    .\scripts\Build-Reports.ps1
+#>
+[CmdletBinding()]
+param(
+    [string]$DatabasePath,
+    [switch]$WhatIf
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+. (Join-Path $PSScriptRoot 'lib\Mtkm.Common.ps1')
+
+Initialize-MtkmLog -Name 'build-reports' | Out-Null
+$config = Get-MtkmConfig
+
+function Get-MtkmTargetDatabase {
+    param(
+        [string]$Explicit,
+        [Parameter(Mandatory)][string]$BaseRelative
+    )
+
+    if (-not [string]::IsNullOrWhiteSpace($Explicit)) {
+        if (-not (Test-Path -LiteralPath $Explicit)) { throw "Database not found: $Explicit" }
+        return $Explicit
+    }
+
+    $pointer = Get-MtkmPath -RelativePath (Join-Path $BaseRelative 'latest-build.json')
+    if (-not (Test-Path -LiteralPath $pointer)) {
+        throw "No build state at $pointer. Run scripts\Build-Database.ps1 first."
+    }
+    $state = Get-Content -LiteralPath $pointer -Raw | ConvertFrom-Json
+    $resolved = Get-MtkmPath -RelativePath $state.DatabasePath
+    if (-not (Test-Path -LiteralPath $resolved)) { throw "Database from build state not found: $resolved" }
+    return $resolved
+}
+
+# The report catalogue is just the name and the query it prints.
+$reportDefinitions = @(
+    [pscustomobject]@{ Name = 'rptDocumentCatalogue'; RecordSource = 'qryReportDocumentCatalog';  Heading = 'Document catalogue' }
+    [pscustomobject]@{ Name = 'rptSopRegister';       RecordSource = 'qryReportSopRegister';      Heading = 'Standard operating procedures' }
+    [pscustomobject]@{ Name = 'rptReviewAgenda';      RecordSource = 'qryReportDocumentsPendingReview'; Heading = 'Review agenda' }
+)
+
+Write-MtkmStep -Number 1 -Title 'Confirm every report source is declared'
+
+$manifest = Get-Content -LiteralPath (Get-MtkmPath -RelativePath $config.QueryManifestFile) -Raw | ConvertFrom-Json
+$declaredNames = @($manifest.queries | ForEach-Object { $_.name })
+
+$undeclared = @()
+foreach ($definition in $reportDefinitions) {
+    if ($declaredNames -notcontains $definition.RecordSource) { $undeclared += $definition.RecordSource }
+}
+if ($undeclared.Count -gt 0) {
+    foreach ($name in $undeclared) { Write-MtkmLog -Level 'Error' -Message ("Report source not declared: {0}" -f $name) }
+    throw ("{0} report(s) reference a query the manifest does not declare." -f $undeclared.Count)
+}
+Write-MtkmLog -Level 'Success' -Message ("All {0} report sources are declared." -f $reportDefinitions.Count)
+
+if ($WhatIf) {
+    foreach ($definition in $reportDefinitions) {
+        Write-Host ("  {0,-26} <- {1}" -f $definition.Name, $definition.RecordSource)
+    }
+    Write-MtkmLog -Level 'Info' -Message 'WhatIf: no database change was made.'
+    return
+}
+
+Write-MtkmStep -Number 2 -Title 'Resolve the target database'
+
+$DatabasePath = Get-MtkmTargetDatabase -Explicit $DatabasePath -BaseRelative $config.BuildDirectory
+Write-MtkmLog -Level 'Info' -Message ("Target database: {0}" -f $DatabasePath)
+
+$access = Test-MtkmAccessAvailability
+if (-not $access.Available) {
+    Write-MtkmLog -Level 'Error' -Message $access.Reason
+    throw 'Cannot build reports: Microsoft Access is not installed.'
+}
+
+function Get-MtkmQueryFieldNames {
+    <#
+    .SYNOPSIS
+        Returns the column names a QueryDef actually produces.
+
+    .DESCRIPTION
+        Opening the record source is the only way to know the real projection.
+        Reading the SQL text and parsing it would duplicate the query engine's
+        work and get the aliases wrong.
+    #>
+    param(
+        [Parameter(Mandatory)][object]$Database,
+        [Parameter(Mandatory)][string]$QueryName
+    )
+
+    $recordset = $Database.QueryDefs($QueryName).OpenRecordset(4)
+    $names = New-Object System.Collections.Generic.List[string]
+    try {
+        foreach ($field in $recordset.Fields) { $names.Add([string]$field.Name) }
+    } finally {
+        $recordset.Close()
+    }
+    return ,$names
+}
+function New-MtkmReport {
+    <#
+    .SYNOPSIS
+        Creates one report bound to a query, with one column per returned field.
+
+    .DESCRIPTION
+        Access has no runtime "auto layout" call, so the columns are created here
+        from the field list. Column widths are proportional to the longest value
+        the query actually returns, capped so one long memo cannot push everything
+        else off the page.
+    #>
+    param(
+        [Parameter(Mandatory)][object]$Application,
+        [Parameter(Mandatory)][object]$Definition,
+        [Parameter(Mandatory)][System.Collections.Generic.List[string]]$FieldNames,
+        [Parameter(Mandatory)][object]$Database
+    )
+
+    $margin = 360
+    $rowHeight = 240
+    $minWidth = 900
+    $maxWidth = 3600
+
+    $report = $Application.CreateReport()
+    $report.Name = $Definition.Name
+    $report.Caption = $Definition.Heading
+    $report.RecordSource = $Definition.RecordSource
+    $report.RecordSelectors = $false
+    $report.NavigationButtons = $false
+    $report.DividingLines = $true
+
+    # Title band
+    # acLabel = 100
+    $title = $report.CreateControl(100, 'lblReportTitle', 1)
+    $title.Caption = $Definition.Heading
+    $title.Left = $margin
+    $title.Top = 120
+    $title.Width = 9000
+    $title.Height = 360
+    $title.FontName = 'Segoe UI'
+    $title.FontSize = 16
+    $title.FontBold = $true
+
+    $note = $report.CreateControl(100, 'lblReportNote', 1)
+    $note.Caption = 'Source: ' + $Definition.RecordSource + '. Business rules are already applied by the query.'
+    $note.Left = $margin
+    $note.Top = 520
+    $note.Width = 9000
+    $note.Height = 260
+    $note.FontName = 'Segoe UI'
+    $note.FontSize = 8
+    $note.ForeColor = ConvertTo-AccessColor -Hex '#52606D'
+
+    # Detail band: measure each column, then place them left to right.
+    $left = $margin
+    $detailTop = 1000
+
+    foreach ($fieldName in $FieldNames) {
+        $width = Get-MtkmColumnWidth -Database $Database -QueryName $Definition.RecordSource -FieldName $fieldName `
+            -MinWidth $minWidth -MaxWidth $maxWidth
+
+        $caption = $report.CreateControl(100, ("lblHead_{0}" -f $fieldName), 2)
+        $caption.Caption = $fieldName
+        $caption.Left = $left
+        $caption.Top = $detailTop
+        $caption.Width = $width
+        $caption.Height = $rowHeight
+        $caption.FontName = 'Segoe UI'
+        $caption.FontSize = 8
+        $caption.FontBold = $true
+
+        # acTextBox = 109, bound to the field by ControlSource.
+        $value = $report.CreateControl(109, ("txt_{0}" -f $fieldName), 2)
+        $value.ControlSource = $fieldName
+        $value.Left = $left
+        $value.Top = ($detailTop + $rowHeight)
+        $value.Width = $width
+        $value.Height = $rowHeight
+        $value.FontName = 'Segoe UI'
+        $value.FontSize = 9
+
+        $left = $left + $width + 60
+    }
+
+    return $report
+}
+
+function Get-MtkmColumnWidth {
+    <#
+    .SYNOPSIS
+        Suggests a printable width from the data actually present.
+
+    .DESCRIPTION
+        The first twenty non-null values are sampled. That is enough to size a
+        column sensibly without scanning a large table, and the clamp keeps a
+        runaway memo from consuming the page.
+    #>
+    param(
+        [Parameter(Mandatory)][object]$Database,
+        [Parameter(Mandatory)][string]$QueryName,
+        [Parameter(Mandatory)][string]$FieldName,
+        [int]$MinWidth,
+        [int]$MaxWidth
+    )
+
+    $sampleSql = "SELECT TOP 20 [{0}] AS SampleValue FROM [{1}] WHERE [{0}] Is Not Null" -f $FieldName, $QueryName
+    $longest = 0
+
+    try {
+        $recordset = $Database.OpenRecordset($sampleSql, 4)
+        try {
+            while (-not $recordset.EOF) {
+                $text = [string]$recordset.Fields('SampleValue').Value
+                if ($text.Length -gt $longest) { $longest = $text.Length }
+                $recordset.MoveNext()
+            }
+        } finally {
+            $recordset.Close()
+        }
+    } catch {
+        # A field that cannot be sampled (a calculated column, a subquery alias)
+        # simply falls back to the minimum width rather than failing the report.
+        $longest = 0
+    }
+
+    $width = $MinWidth + ($longest * 90)
+    if ($width -gt $MaxWidth) { $width = $MaxWidth }
+    if ($width -lt $MinWidth) { $width = $MinWidth }
+    return [int]$width
+}
+
+Write-MtkmStep -Number 3 -Title 'Create the reports'
+
+$session = $null
+$created = New-Object System.Collections.Generic.List[string]
+$failures = New-Object System.Collections.Generic.List[object]
+
+try {
+    $session = New-MtkmAccessSession
+    $session.Application.OpenCurrentDatabase($DatabasePath)
+    $session.IsOpenDatabase = $true
+    $session.DatabasePath = $DatabasePath
+    $db = $session.Application.CurrentDb()
+
+    foreach ($definition in $reportDefinitions) {
+        try {
+            $existing = $false
+            try {
+                $null = $session.Application.CurrentProject.AllReports($definition.Name).Name
+                $existing = $true
+            } catch {
+                $existing = $false
+            }
+            if ($existing) {
+                $session.Application.DoCmd.DeleteObject(3, $definition.Name)   # acReport = 3
+            }
+
+            $fieldNames = Get-MtkmQueryFieldNames -Database $db -QueryName $definition.RecordSource
+            if ($fieldNames.Count -eq 0) {
+                throw ("The record source {0} returns no fields." -f $definition.RecordSource)
+            }
+
+            $report = New-MtkmReport -Application $session.Application -Definition $definition `
+                -FieldNames $fieldNames -Database $db
+            $session.Application.DoCmd.Save(3, $definition.Name)
+
+            $created.Add($definition.Name)
+            Write-MtkmLog -Level 'Success' -Message ("{0} created with {1} column(s) from {2}." -f $definition.Name, $fieldNames.Count, $definition.RecordSource)
+
+        } catch {
+            $failures.Add([pscustomobject]@{ Name = $definition.Name; Message = $_.Exception.Message })
+            Write-MtkmLog -Level 'Error' -Message ("{0}: {1}" -f $definition.Name, $_.Exception.Message)
+        }
+    }
+
+    Write-MtkmStep -Number 4 -Title 'Verify the reports exist'
+
+    $verified = 0
+    foreach ($definition in $reportDefinitions) {
+        if ($created -notcontains $definition.Name) { continue }
+        $null = $session.Application.CurrentProject.AllReports($definition.Name).Name
+        $verified++
+    }
+    Write-MtkmLog -Level 'Success' -Message ("Reports present: {0}" -f $verified)
+
+    if ($failures.Count -gt 0) {
+        throw ("{0} report(s) failed to build. The first failure was {1}: {2}" -f $failures.Count, $failures[0].Name, $failures[0].Message)
+    }
+
+    $session.Application.CloseCurrentDatabase()
+    $session.IsOpenDatabase = $false
+
+} finally {
+    if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'Save' }
+}
+
+Write-MtkmLog -Level 'Success' -Message 'Build-Reports.ps1 completed.'
+
+[pscustomobject]@{
+    DatabasePath = $DatabasePath
+    Declared     = $reportDefinitions.Count
+    Created      = $created.Count
+    Failed       = $failures.Count
+}
