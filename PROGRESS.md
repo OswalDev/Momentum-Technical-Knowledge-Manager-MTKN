@@ -210,7 +210,7 @@ already covered by `scripts\Test-Preflight.ps1`.
 
 | Commit | Subject |
 |---|---|
-| `2a2994e` | Add Access-free pre-flight: verify schema, relations, seeds and all 67 queries against SQLite |
+| `3002134` | Add Access-free pre-flight: verify schema, relations, seeds and all 67 queries against SQLite |
 | `5b18eb1` | test(dashboard): compute indicators from the seed without Microsoft Access |
 | `fc4a39c` | docs(seed): state which case fields are stored and which are scenario annotations |
 | `e7f3588` | feat(build): complete the thirteen build scripts and generated documentation |
