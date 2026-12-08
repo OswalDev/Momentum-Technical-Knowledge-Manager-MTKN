@@ -4,8 +4,9 @@
 > scope. On an interrupted run, resume from the first unchecked task here, cross-checked against
 > `git log --oneline`.
 
-**Last updated:** 2026-12-06
-**Current phase:** Phase 2 — Database schema, relationships, indexes, queries, synthetic data
+**Last updated:** 2026-12-08
+**Current phase:** Phase 2 complete — the database layer is verified end to end without Access
+(`scripts/Test-Preflight.ps1`). Next: the core VBA module set (Phase 3).
 **Branch:** `main`
 
 ---
@@ -24,7 +25,8 @@ Verification date: 2026-12-06. Evidence: `build/environment-report.json`, produc
 | Git repository | PASS | branch `main`, initial commit `f715e65` |
 | Microsoft Access installed | **FAIL** | no `Access\InstallRoot` registry key, no `MSACCESS.EXE` |
 | `Access.Application` COM | **FAIL** | `0x80040154 REGDB_E_CLASSNOTREG` |
-| ACE / DAO / ACCDB creation | **BLOCKED** | dependent on the two rows above |
+| ACE / DAO / ACCDB creation | **BLOCKED** | `Microsoft.ACE.OLEDB.16.0` and `.12.0` unregistered; `ADOX.Catalog` creation fails with `Class not registered` |
+| SQL layer executed without Access | **PASS** | `scripts/Test-Preflight.ps1`: 94 checks, 67/67 QueryDefs, 0 failures, exit code 0 |
 | VBA project object model access | **BLOCKED** | dependent on Access |
 | Form / report generation | **BLOCKED** | dependent on Access |
 
@@ -37,6 +39,14 @@ Access must run.
 
 The build system is written to work unchanged on a machine that has Access: it discovers
 `git.exe` and `MSACCESS.EXE` by itself and never writes to Office security settings.
+
+The database layer is nevertheless verified here, not merely written. `scripts/Test-Preflight.ps1`
+executes the real `001_CreateTables.sql`, `001_CreateIndexes.sql`, `relationships.psd1`, the seed
+files and all 67 saved queries against SQLite, translating the Access dialect on the way in. It
+enforces the 17 DAO relations as foreign keys, loads every seed row, and asserts the application
+invariants (one published version per document, dense step numbers, balanced import buckets). That
+leaves VBA, forms, reports and field-level validation rules as the only genuinely unverified
+layers — see `tests/preflight/README.md` for exactly what is and is not covered.
 
 ---
 
@@ -72,13 +82,17 @@ The build system is written to work unchanged on a machine that has Access: it d
 
 ### Phase 2 — Database schema, relationships, indexes, queries, synthetic data
 
-- [ ] `database/schema/001_CreateTables.sql` — 16 tables
-- [ ] `database/schema/002_CreateValidationRules.sql`
-- [ ] `database/indexes/001_CreateIndexes.sql` — unique + composite
-- [ ] `database/relationships/relationships.psd1` — DAO relations
-- [ ] `database/queries/queries.json` + one `.sql` per saved query
-- [ ] `database/seeds/*.psd1` — synthetic demonstration data
-- [ ] Seed volume and referential guards
+- [x] `database/schema/001_CreateTables.sql` — 16 tables
+- [x] `database/schema/002_ColumnProperties.psd1` — DAO field properties (replaces the originally
+      planned `002_CreateValidationRules.sql`: Access DDL cannot carry defaults or validation rules,
+      so they are declared as DAO field properties and applied by the build)
+- [x] `database/indexes/001_CreateIndexes.sql` — 36 unique and composite indexes
+- [x] `database/relationships/relationships.psd1` — 17 DAO relations, no cascading deletes
+- [x] `database/queries/queries.json` + one `.sql` per saved query — 67 QueryDefs across 14 files
+- [x] `database/seeds/*.psd1` — synthetic demonstration data (8/5/15/9 reference rows, 30 documents,
+      40 versions, 20 procedures, 130 steps, 80 device links, 30 cases, 40 associations)
+- [x] Seed volume and referential guards — `tests/validation/Test-SeedData.ps1`
+- [x] Database layer verified end to end without Access — `scripts/Test-Preflight.ps1`, 94 checks
 
 ### Phase 3 — Core VBA modules
 
@@ -137,6 +151,12 @@ The build system is written to work unchanged on a machine that has Access: it d
 | — | Environment verification with JSON evidence | `scripts/Test-Environment.ps1` | Implemented, executed, exit code 1 (Access absent) |
 | — | Build configuration | `config/build.config.psd1` | Implemented |
 | — | Runtime settings template | `config/appsettings.json` | Implemented |
+| — | 16-table Access schema with DAO field properties | `database/schema/` | Implemented, executes |
+| — | 36 unique and composite indexes | `database/indexes/001_CreateIndexes.sql` | Implemented, executes |
+| — | 17 DAO relations, no cascading deletes (BR-33) | `database/relationships/relationships.psd1` | Implemented, enforced as foreign keys in the pre-flight |
+| — | 67 saved QueryDefs across 14 files | `database/queries/` | Implemented, all execute |
+| — | Synthetic demonstration data | `database/seeds/` | Implemented, loads with zero foreign key violations |
+| — | Access-free pre-flight over the whole database layer | `scripts/Test-Preflight.ps1`, `tests/preflight/` | Implemented, 94 checks pass |
 
 ---
 
@@ -146,9 +166,13 @@ Full detail: `tests/results/TEST-RESULTS.md` (generated by `scripts/Test-Applica
 
 | Category | PASS | FAIL | BLOCKED | NOT RUN |
 |---|---|---|---|---|
-| Static / build-system | — | — | — | pending suite execution |
-| Database schema | — | — | — | pending |
+| Static validators (script parsing, seed rules, query catalogue) | all | 0 | — | — |
+| Database layer end to end (pre-flight) | 94 | 0 | — | — |
 | VBA / forms / reports | 0 | 0 | all | — |
+
+"all" means every rule in that validator passed; the individual rule counts are printed by
+`tests/validation/Test-ScriptSyntax.ps1`, `Test-SeedData.ps1` and `Test-QueryCatalog.ps1`, and the
+94 is the check count printed by `scripts/Test-Preflight.ps1`.
 
 Status vocabulary is fixed: `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`. A test that was not executed is
 never recorded as `PASS`.
@@ -167,8 +191,18 @@ never recorded as `PASS`.
 
 ## 6. Next implementation task
 
-Write `database/schema/001_CreateTables.sql` (16 tables, Access data types, defaults, validation
-rules) and `database/indexes/001_CreateIndexes.sql`.
+Complete the core VBA module set for Phase 3, in dependency order:
+
+1. `modConstants.bas` — the named constants that `modDataAccess`, `modBusinessRules`,
+   `modDashboard` and `modAudit` already reference.
+2. `modDatabase.bas`, `modErrorHandler.bas`, `modUtils.bas`, `modSettings.bas`.
+3. `modValidation.bas`, `modFileManagement.bas`.
+
+Then Phase 4 (`modDocuments.bas`, `modVersionControl.bas`) and the first forms.
+
+Compiling and running any of it still needs Microsoft Access or the ACE engine
+(`winget install Microsoft.AccessDatabaseEngine2016`, elevated). The SQL layer needs neither: it is
+already covered by `scripts\Test-Preflight.ps1`.
 
 ---
 
@@ -176,6 +210,11 @@ rules) and `database/indexes/001_CreateIndexes.sql`.
 
 | Commit | Subject |
 |---|---|
+| `2a2994e` | Add Access-free pre-flight: verify schema, relations, seeds and all 67 queries against SQLite |
+| `5b18eb1` | test(dashboard): compute indicators from the seed without Microsoft Access |
+| `fc4a39c` | docs(seed): state which case fields are stored and which are scenario annotations |
+| `e7f3588` | feat(build): complete the thirteen build scripts and generated documentation |
+| `c3d78fe` | chore: remove the temporary helper script from the tree |
 | `f715e65` | Initial commit (workspace bootstrap) |
 
 Regenerate with `git log --oneline -20`.

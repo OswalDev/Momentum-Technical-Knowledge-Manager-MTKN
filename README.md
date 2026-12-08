@@ -101,6 +101,20 @@ missing, so the ACCDB cannot be generated on this machine (source-only delivery)
 
 Produces `tests/results/tests.json` and `tests/results/TEST-RESULTS.md`.
 
+### Verify the SQL without Microsoft Access
+
+```powershell
+.\scripts\Test-Preflight.ps1
+```
+
+Builds a SQLite database from the real schema, indexes, DAO relations, seed data and saved queries,
+then executes all 67 QueryDefs against it. 94 checks; exit code `0` only when every one passes.
+
+This is a pre-flight, not a substitute for `Build-All.ps1`. It proves that the DDL, the index
+statements, the 17 relations, every seed row and all 67 saved queries are internally consistent and
+actually execute — without the ACE engine. VBA, forms, reports and field validation rules still
+need a machine with Access. See [`tests/preflight/README.md`](tests/preflight/README.md).
+
 ---
 
 ## 3. Repository layout
@@ -177,6 +191,10 @@ Consequences, stated plainly:
 * Static verification that *is* real and reproducible on any machine (PowerShell script parsing,
   schema/specification consistency, CSV contract conformance, source completeness guards) is
   executed by `scripts/Test-Application.ps1` and recorded in `tests/results/`.
+* The SQL is **not** merely static-checked: `scripts/Test-Preflight.ps1` executes the real DDL,
+  indexes, relations, seeds and all 67 saved queries against SQLite, and passes 94 checks. That
+  covers the database layer end to end without Access; the VBA, form and report layers remain
+  unverified until `Build-All.ps1` runs on a machine with the ACE engine.
 
 Everything above is reported again, per test, in `tests/results/TEST-RESULTS.md` with the status
 `BLOCKED` and the exact reason.

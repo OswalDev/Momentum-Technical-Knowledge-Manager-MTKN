@@ -3,7 +3,7 @@
 
 # Inventario de mÃ³dulos VBA
 
-Generado: 2026-12-07 15:06
+Generado: 2026-12-07 22:25
 
 Los mÃ³dulos se importan en la base de datos desde los ficheros .bas versionados. El inventario siguiente se obtiene leyendo esos ficheros, de modo que no puede desviarse de lo que realmente se compila.
 

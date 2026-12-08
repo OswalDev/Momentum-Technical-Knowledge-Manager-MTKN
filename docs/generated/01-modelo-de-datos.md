@@ -3,7 +3,7 @@
 
 # Modelo de datos
 
-Generado: 2026-12-07 15:06
+Generado: 2026-12-07 22:25
 
 El esquema se compone de las siguientes tablas. La columna Â«ObligatorioÂ» indica si la columna admite nulos; una columna obligatoria no puede quedar vacÃ­a en ninguna fila.
 

@@ -3,7 +3,7 @@
 
 # CatÃ¡logo de consultas
 
-Generado: 2026-12-07 15:06
+Generado: 2026-12-07 22:25
 
 El manifiesto declara 67 consultas guardadas, agrupadas por mÃ³dulo funcional. Cada consulta se instala como QueryDef y es la Ãºnica forma en que la aplicaciÃ³n lee datos: no se construye SQL a partir de texto escrito por el usuario.
 
