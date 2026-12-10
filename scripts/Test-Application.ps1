@@ -153,7 +153,8 @@ try {
     }
     Add-MtkmCheck -Name 'Every relation enforces referential integrity' -Passed ($unenforced.Count -eq 0) `
         -Detail ("unenforced: " + ($unenforced -join ', '))
-# --- queries ------------------------------------------------------------
+
+    # --- queries ------------------------------------------------------------
     $manifest = Get-Content -LiteralPath (Get-MtkmPath -RelativePath $config.QueryManifestFile) -Raw | ConvertFrom-Json
     $declaredQueries = @($manifest.queries)
     $presentQueries = @()
@@ -166,10 +167,18 @@ try {
     # Every QueryDef is opened, not merely counted. A query that exists but no
     # longer compiles because a column changed is exactly the failure a row count
     # cannot see.
+    # Thirty of the QueryDefs take parameters. Opening one with its parameters
+    # unbound raises a parameter prompt, which is neither a defect in the query
+    # nor something a non-interactive check can answer, so the neutral values
+    # that switch each filter off are bound first - the same binding
+    # Test-Database.ps1 uses.
     $brokenQueries = @()
     foreach ($queryDefinition in $db.QueryDefs) {
         if ($queryDefinition.Name -notlike 'qry*') { continue }
         try {
+            if ($queryDefinition.Parameters.Count -gt 0) {
+                Set-MtkmNeutralParameters -QueryDef $queryDefinition
+            }
             $probe = $queryDefinition.OpenRecordset(4)
             $probe.Close()
         } catch {
@@ -227,7 +236,9 @@ try {
 
     $modulePresent = $false
     try {
-        $component = $session.Application.VBE.VBProject.VBComponents('modDashboard')
+        # VBE.VBProject does not exist on the automation object; the open project
+        # is reachable as ActiveVBProject.
+        $component = $session.Application.VBE.ActiveVBProject.VBComponents('modDashboard')
         $modulePresent = ($null -ne $component)
     } catch {
         $modulePresent = $false
@@ -238,7 +249,7 @@ try {
     $session.IsOpenDatabase = $false
 
 } finally {
-    if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'NoSave' }
+    if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'Discard' }
 }
 
 # ---------------------------------------------------------------------------
@@ -261,13 +272,34 @@ if ($failed -gt 0) {
     Write-MtkmLog -Level 'Success' -Message 'All application checks passed.'
 }
 
-[pscustomobject]@{
-    Success = ($failed -eq 0)
-    Passed  = $passed
-    Failed  = $failed
-    Total   = $checks.Count
-    Checks  = $checks
+# ---------------------------------------------------------------------------
+# Publish the results
+# ---------------------------------------------------------------------------
+# The checks are recorded so that the run leaves evidence of what it saw,
+# instead of only printing it to a terminal that nobody keeps.
+Write-MtkmStep -Number 5 -Title 'Record the results'
+
+$resultPath = Get-MtkmPath -RelativePath 'tests\results\application-tests.json'
+$resultDirectory = Split-Path -Parent $resultPath
+if (-not (Test-Path -LiteralPath $resultDirectory)) {
+    New-Item -ItemType Directory -Path $resultDirectory -Force | Out-Null
 }
+
+$outcome = [pscustomobject]@{
+    Success      = ($failed -eq 0)
+    Passed       = $passed
+    Failed       = $failed
+    Total        = $checks.Count
+    DatabasePath = $DatabasePath
+    ExecutedAt   = (Get-Date).ToString('o')
+    ScriptHost   = $PSVersionTable.PSVersion.ToString()
+    Checks       = $checks
+}
+$outcome | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $resultPath -Encoding UTF8
+Write-MtkmLog -Level 'Info' -Message ("Results written to {0}" -f $resultPath)
+Write-Host ("Results: {0}" -f $resultPath)
+
+$outcome
 
 if ($failed -gt 0) {
     throw ("The built application failed {0} check(s)." -f $failed)

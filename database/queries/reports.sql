@@ -36,17 +36,20 @@ SELECT
     author.FullName AS AuthorName,
     reviewer.FullName AS ReviewedByName,
     dv.ApprovedAt
-FROM ((((tblProcedureVersions AS pv
-         INNER JOIN tblProcedures AS p
-                 ON pv.ProcedureID = p.ProcedureID)
-        INNER JOIN tblDocumentVersions AS dv
-                ON pv.VersionID = dv.VersionID)
-       INNER JOIN tblDocuments AS d
-               ON dv.DocumentID = d.DocumentID)
-      INNER JOIN tblCategories AS c
-              ON d.CategoryID = c.CategoryID)
-     LEFT JOIN tblTechnicians AS author
-            ON d.AuthorID = author.TechnicianID
+-- The whole chain is parenthesised, with the two optional technician lookups
+-- inside the outermost parentheses. Jet/ACE rejects an outer join appended after
+-- a closed chain ("JOIN expression not supported").
+FROM (((((tblProcedureVersions AS pv
+          INNER JOIN tblProcedures AS p
+                  ON pv.ProcedureID = p.ProcedureID)
+         INNER JOIN tblDocumentVersions AS dv
+                 ON pv.VersionID = dv.VersionID)
+        INNER JOIN tblDocuments AS d
+                ON dv.DocumentID = d.DocumentID)
+       INNER JOIN tblCategories AS c
+               ON d.CategoryID = c.CategoryID)
+      LEFT JOIN tblTechnicians AS author
+             ON d.AuthorID = author.TechnicianID)
      LEFT JOIN tblTechnicians AS reviewer
             ON dv.ReviewedByID = reviewer.TechnicianID
 WHERE dv.VersionStatus = 'Approved'
@@ -113,7 +116,7 @@ SELECT
     c.CategoryCode,
     c.CategoryName,
     author.FullName AS AuthorName,
-    reviewer.FullName AS ReviewedByName,
+    dv.ReviewedByName,
     dv.MajorVersion & '.' & dv.MinorVersion AS CurrentVersion,
     IIf(dv.VersionID Is Null, 'Draft', dv.VersionStatus) AS CurrentStatus,
     d.ReviewDueDate,
@@ -122,16 +125,23 @@ SELECT
     d.CreatedAt,
     d.UpdatedAt,
     dv.ApprovedAt
+-- The version/reviewer pair is a derived table: an outer join's ON clause accepts
+-- only a single equality in Jet/ACE, and the nullable side of a LEFT JOIN cannot
+-- be a parenthesised join. Resolving the reviewer first keeps the LEFT JOIN, so a
+-- document with no published version still appears in the catalogue.
 FROM ((tblDocuments AS d
        INNER JOIN tblCategories AS c
                ON d.CategoryID = c.CategoryID)
       LEFT JOIN tblTechnicians AS author
              ON d.AuthorID = author.TechnicianID)
-     LEFT JOIN (tblDocumentVersions AS dv
-                LEFT JOIN tblTechnicians AS reviewer
-                       ON dv.ReviewedByID = reviewer.TechnicianID)
+     LEFT JOIN (SELECT dv2.VersionID, dv2.DocumentID, dv2.MajorVersion,
+                       dv2.MinorVersion, dv2.VersionStatus, dv2.ApprovedAt,
+                       rt.FullName AS ReviewedByName
+                  FROM tblDocumentVersions AS dv2
+                       LEFT JOIN tblTechnicians AS rt
+                              ON dv2.ReviewedByID = rt.TechnicianID
+                 WHERE dv2.IsCurrentPublished = True) AS dv
             ON d.DocumentID = dv.DocumentID
-           AND dv.IsCurrentPublished = True
 ORDER BY
     c.CategoryName,
     d.DocumentCode;
@@ -194,11 +204,13 @@ FROM (((tblProcedures AS p
                ON d.CategoryID = c.CategoryID)
       LEFT JOIN tblTechnicians AS author
              ON d.AuthorID = author.TechnicianID)
-     LEFT JOIN (tblDocumentVersions AS dv
-                INNER JOIN tblProcedureVersions AS pv
-                        ON pv.VersionID = dv.VersionID)
-            ON dv.DocumentID = d.DocumentID
-           AND dv.IsCurrentPublished = True
+     LEFT JOIN (SELECT dv2.DocumentID, dv2.VersionID, dv2.MajorVersion,
+                       dv2.MinorVersion, dv2.VersionStatus, dv2.IsCurrentPublished
+                  FROM tblDocumentVersions AS dv2
+                       INNER JOIN tblProcedureVersions AS pv2
+                               ON pv2.VersionID = dv2.VersionID
+                 WHERE dv2.IsCurrentPublished = True) AS dv
+            ON d.DocumentID = dv.DocumentID
 ORDER BY
     c.CategoryName,
     p.ProcedureCode;
@@ -249,19 +261,28 @@ ORDER BY
 -- @@QUERY qryReportImportSummaries
 -- Import runs formatted for the printed import summary, including the bucket
 -- integrity check computed in qryImportSummary.
+--
+-- Nz() is deliberately NOT used. It is a VBA function, not a Jet/ACE one: it
+-- resolves only when Access provides the expression service, and a database
+-- opened through the ACE engine alone answers "Undefined function 'Nz' in
+-- expression". IIf() plus an explicit Is Null test belongs to the engine and
+-- behaves identically in both hosts.
 SELECT
     ih.ImportID,
     ih.FileName,
     ih.StartedAt,
     ih.CompletedAt,
     ih.ImportStatus,
-    Nz(ih.TotalRows, 0) AS TotalRows,
-    Nz(ih.InsertedRows, 0) AS InsertedRows,
-    Nz(ih.UpdatedRows, 0) AS UpdatedRows,
-    Nz(ih.SkippedRows, 0) AS SkippedRows,
-    Nz(ih.RejectedRows, 0) AS RejectedRows,
-    IIf(Nz(ih.TotalRows, 0) = (Nz(ih.InsertedRows, 0) + Nz(ih.UpdatedRows, 0)
-                              + Nz(ih.SkippedRows, 0) + Nz(ih.RejectedRows, 0)),
+    IIf(ih.TotalRows Is Null, 0, ih.TotalRows) AS TotalRows,
+    IIf(ih.InsertedRows Is Null, 0, ih.InsertedRows) AS InsertedRows,
+    IIf(ih.UpdatedRows Is Null, 0, ih.UpdatedRows) AS UpdatedRows,
+    IIf(ih.SkippedRows Is Null, 0, ih.SkippedRows) AS SkippedRows,
+    IIf(ih.RejectedRows Is Null, 0, ih.RejectedRows) AS RejectedRows,
+    IIf(IIf(ih.TotalRows Is Null, 0, ih.TotalRows)
+        = (IIf(ih.InsertedRows Is Null, 0, ih.InsertedRows)
+           + IIf(ih.UpdatedRows Is Null, 0, ih.UpdatedRows)
+           + IIf(ih.SkippedRows Is Null, 0, ih.SkippedRows)
+           + IIf(ih.RejectedRows Is Null, 0, ih.RejectedRows)),
         'Balanced', 'Not balanced') AS BucketCheck,
     (SELECT Count(*) FROM tblImportErrors AS ie
       WHERE ie.ImportID = ih.ImportID) AS ErrorCount

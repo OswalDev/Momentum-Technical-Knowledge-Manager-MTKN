@@ -16,6 +16,11 @@ Option Explicit
 ' silently displaying the wrong number under the wrong heading.
 '==============================================================================
 
+' Why the last LoadCounters call failed, for the screen to display. The form has
+' a status label precisely so a failure is reported where the user is looking,
+' instead of in a dialog that blocks the window it belongs to.
+Public LastDashboardError As String
+
 Public Type DashboardCounters
     TotalDocuments As Long
     PublishedDocuments As Long
@@ -41,6 +46,7 @@ Public Function LoadCounters(ByRef Counters As DashboardCounters) As Boolean
     Dim rs As DAO.Recordset
 
     LoadCounters = False
+    LastDashboardError = ""
 
     On Error GoTo Failed
 
@@ -67,10 +73,17 @@ Public Function LoadCounters(ByRef Counters As DashboardCounters) As Boolean
     Exit Function
 
 Failed:
-    If Not rs Is Nothing Then
-        If rs.State <> 0 Then rs.Close
-    End If
-    Debug.Print "DASHBOARD LOAD FAILURE: " & Err.Description
+    ' Read the message before touching anything else: the close below runs under
+    ' On Error Resume Next and would otherwise overwrite Err.
+    LastDashboardError = Err.Description
+    Debug.Print "DASHBOARD LOAD FAILURE: " & LastDashboardError
+
+    ' DAO recordsets have no State property - that belongs to ADO, and using it
+    ' here is a compile error that stops the whole project compiling, which in
+    ' turn makes every form that calls this function fail with a modal dialog.
+    On Error Resume Next
+    If Not rs Is Nothing Then rs.Close
+    On Error GoTo 0
 End Function
 
 '------------------------------------------------------------------------------

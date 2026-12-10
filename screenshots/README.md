@@ -1,63 +1,69 @@
 # Screenshots
 
-**This directory is intentionally empty of images.**
+One real screenshot exists, and it is a capture of the running application.
 
-The delivery machine has no Microsoft Access installation, so the MTKM application was never
-started here and no authentic screenshot of the running user interface exists. Fabricating one —
-a mock-up, a rendered HTML approximation, or an image of a similar application — would
-misrepresent the state of the deliverable, so none is included.
+| File | Screen | Captured | Window |
+|---|---|---|---|
+| `01-frmDashboard.png` | `frmDashboard` | 2026-12-10 16:33 | 796×725, the Access window cropped to its own rectangle |
 
-## How to produce the real screenshots
+It was produced from `build/20261210-162427-final2/MomentumTechnicalKnowledgeManager.accdb`, opened
+through `Access.Application` with `Visible = $true` so that the database started through its own
+`StartupForm` — the same path a double-click takes. The window was then sized to the form and
+captured with `Graphics.CopyFromScreen` over the `OMain` window rectangle. It is not a mock-up, not
+a rendering of the HTML preview, and not a screenshot of another application.
 
-On a machine with Microsoft Access (2016 / 2019 / 2021 / Microsoft 365 Apps, desktop):
+What it shows: three rows of three indicator cards, each with its caption and its value
+(`Documents 30`, `Published 30`, `Drafts 1`, `Awaiting review 1`, `Approved SOPs 20`,
+`Reference cases 30`, `Linked cases 30`, `Reviews due (30d) 5`, `Archived excluded (BR-18) Yes`),
+the last-import line, the status line and the Refresh button. The values were read back from the
+open form at the same moment and match the capture; they are listed in
+`tests/results/TEST-RESULTS.md` §3.5.
 
-```powershell
-# 1. Build the database
-.\scripts\Build-AccessDatabase.ps1
+## The other thirteen captures
 
-# 2. Open the built database
-Start-Process -FilePath "<repo>\build\MomentumTechnicalKnowledgeManager.accdb"
+`docs/user/01-manual-usuario.md` will reference the files below. They do not exist, because the
+screens they show do not exist: `Build-Forms.ps1` creates `frmDashboard` and nothing else.
 
-# 3. Capture each screen
-```
-
-Required captures, one file per screen, named exactly as below so that
-`docs/user/01-manual-usuario.md` references stay valid:
-
-| File | Screen | What must be visible |
+| File | Screen | State |
 |---|---|---|
-| `01-dashboard.png` | `frmDashboard` | KPI cards with non-zero values, status distribution, recent documents, navigation sidebar |
-| `02-documents.png` | `frmDocuments` | Search bar, filtered grid, status indicators |
-| `03-document-details.png` | `frmDocumentDetails` | Metadata panel, version list, action buttons |
-| `04-procedures.png` | `frmProcedures` | Procedure grid with approval status |
-| `05-procedure-details.png` | `frmProcedureDetails` | SOP header, objective/scope/symptoms, ordered steps subform |
-| `06-knowledge-base.png` | `frmKnowledgeBase` | Multi-field filter panel and combined result grid |
-| `07-version-control.png` | `frmVersionControl` | Version history with status column and current-published marker |
-| `08-reference-cases.png` | `frmReferenceCases` | Case grid with import date |
-| `09-import-salesforce.png` | `frmImportSalesforce` | File picker, preview, validation summary |
-| `10-import-history.png` | `frmImportHistory` | Import runs with inserted/updated/skipped/rejected counts |
-| `11-reports.png` | `frmReports` | Report catalogue and export buttons |
-| `12-settings.png` | `frmSettings` | Repository and export paths, review period |
-| `13-categories.png` | `frmCategories` | Catalogue maintenance grid |
-| `14-pdf-report.png` | Exported PDF | A generated PDF report opened in a viewer |
+| `02-documents.png` | `frmDocuments` | Not built |
+| `03-document-details.png` | `frmDocumentDetails` | Not built |
+| `04-procedures.png` | `frmProcedures` | Not built |
+| `05-procedure-details.png` | `frmProcedureDetails` | Not built |
+| `06-knowledge-base.png` | `frmKnowledgeBase` | Not built |
+| `07-version-control.png` | `frmVersionControl` | Not built |
+| `08-reference-cases.png` | `frmReferenceCases` | Not built |
+| `09-import-salesforce.png` | `frmImportSalesforce` | Not built |
+| `10-import-history.png` | `frmImportHistory` | Not built |
+| `11-reports.png` | `frmReports` | Not built |
+| `12-settings.png` | `frmSettings` | Not built |
+| `13-categories.png` | `frmCategories` | Not built |
+| `14-pdf-report.png` | An exported PDF report | Not built — `src/reports/` is empty |
 
-Suggested capture method that keeps the window at the supported resolutions:
+`docs/generated/05-pantallas-preview.html` renders those screens from their live queries, and says
+above the first window that it is a rendering of the specification rather than a screenshot. It is
+not a substitute for one and this directory does not present it as such.
+
+## Reproducing the capture
 
 ```powershell
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-$graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-$graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-$bitmap.Save("<repo>\screenshots\01-dashboard.png", [System.Drawing.Imaging.ImageFormat]::Png)
-$graphics.Dispose(); $bitmap.Dispose()
+.\scripts\Build-All.ps1
+.\scripts\Capture-DashboardScreenshot.ps1
 ```
 
-Take the dashboard capture at 1366×768 and at 1440×900 to demonstrate both supported resolutions.
+The script opens the newest build through its `StartupForm`, reads every label back with
+`Application.Eval`, aborts if the status line reports an error, then sizes the Access window to the
+form and captures its rectangle — not the desktop. A maximised 2560-pixel window around a 736-point
+form is mostly empty grey, and the reader cannot tell what the screen actually looks like.
+
+Note the one manual step when opening the file by hand: Access shows the message bar and disables
+VBA unless the folder is a trusted location, so click **Enable Content** before capturing, otherwise
+the cards read zero. The automation route used for `01-frmDashboard.png` is not subject to that
+warning, which is why the numbers in the capture are the real ones.
 
 ## Status
 
 | Item | Status |
 |---|---|
-| Runtime screenshots captured | **BLOCKED** — Microsoft Access not installed on the delivery machine |
-| Evidence | `build/environment-report.json`: `Access InstallRoot` FAIL, `Access Executable` FAIL, `COM AccessApplication` FAIL `0x80040154` |
+| `01-frmDashboard.png` | Captured from the running application |
+| Any other screen | Does not exist; the form does not exist either |

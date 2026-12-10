@@ -42,18 +42,31 @@ SELECT
     IIf(dv.VersionID Is Null, "", dv.StorageType) AS StorageType,
     IIf(dv.VersionID Is Null, "", dv.FileLocation) AS FileLocation,
     IIf(d.ReviewDueDate Is Null, "", IIf(d.ReviewDueDate < Date(), "Overdue", "Scheduled")) AS ReviewState
+-- The "currently published version" filter is pushed into a derived table.
+-- The Jet/ACE engine accepts only a single equality in an outer join's ON clause
+-- and otherwise answers "JOIN expression not supported"; filtering inside the
+-- derived table keeps the LEFT JOIN, so a document with no published version
+-- still appears (with a Null version number and the literal status Draft).
 FROM ((tblDocuments AS d
        INNER JOIN tblCategories AS c
                ON d.CategoryID = c.CategoryID)
       LEFT JOIN tblTechnicians AS t
              ON d.AuthorID = t.TechnicianID)
-     LEFT JOIN tblDocumentVersions AS dv
+     LEFT JOIN (SELECT VersionID, DocumentID, MajorVersion, MinorVersion,
+                       VersionStatus, StorageType, FileLocation
+                  FROM tblDocumentVersions
+                 WHERE IsCurrentPublished = True) AS dv
             ON d.DocumentID = dv.DocumentID
-           AND dv.IsCurrentPublished = True
 WHERE ([IncludeArchived] = True OR d.IsArchived = False)
   AND ([CategoryID] = 0 OR d.CategoryID = [CategoryID])
-  AND ([StatusFilter] = "" OR IIf(dv.VersionID Is Null, "Draft", dv.VersionStatus) = [StatusFilter])
-  AND ([SearchText] = ""
+-- A text parameter bound to an empty string arrives at the engine as Null, and
+-- Null = '' is not true, so a neutral filter written as "[P] = ''" silently
+-- returns zero rows instead of every row. Every neutral test must therefore
+-- accept Null first: Is Null catches the neutral case, = '' catches an explicit
+-- empty string, and the equality catches a real value.
+  AND ([StatusFilter] Is Null OR [StatusFilter] = ""
+       OR IIf(dv.VersionID Is Null, "Draft", dv.VersionStatus) = [StatusFilter])
+  AND ([SearchText] Is Null OR [SearchText] = ""
        OR d.DocumentCode Like "*" & [SearchText] & "*"
        OR d.DocumentTitle Like "*" & [SearchText] & "*"
        OR d.DocumentDescription Like "*" & [SearchText] & "*"

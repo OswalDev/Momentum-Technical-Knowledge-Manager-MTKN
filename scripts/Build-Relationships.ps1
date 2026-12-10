@@ -202,23 +202,34 @@ Write-MtkmLog -Level 'Info' -Message ("Target database: {0}" -f $DatabasePath)
 
 Write-MtkmStep -Number 3 -Title 'Create the relations'
 
-$access = Test-MtkmAccessAvailability
-if (-not $access.Available) {
-    Write-MtkmLog -Level 'Error' -Message $access.Reason
-    throw 'Cannot create relations: Microsoft Access is not installed.'
+# Relations are DAO objects, so this stage needs the database engine only.
+# It runs unchanged with full Access and with the Access Runtime / ACE engine.
+$capability = Get-MtkmBuildCapability
+if ($capability.Mode -eq 'None') {
+    Write-MtkmLog -Level 'Error' -Message $capability.Reason
+    throw 'Cannot create relations: neither Microsoft Access COM nor the ACE engine is available.'
 }
 
+$useAce = ($capability.Mode -eq 'DataOnly')
+Write-MtkmLog -Level 'Info' -Message ("Engine: {0}" -f $(if ($useAce) { 'ACE through DAO' } else { 'Microsoft Access COM' }))
+
 $session = $null
+$aceSession = $null
 $created = 0
 $skipped = 0
 $failures = New-Object System.Collections.Generic.List[object]
 
 try {
-    $session = New-MtkmAccessSession
-    $session.Application.OpenCurrentDatabase($DatabasePath)
-    $session.IsOpenDatabase = $true
-    $session.DatabasePath = $DatabasePath
-    $db = $session.Application.CurrentDb()
+    if ($useAce) {
+        $aceSession = New-MtkmAceSession
+        $db = Open-MtkmAceDatabase -Session $aceSession -Path $DatabasePath
+    } else {
+        $session = New-MtkmAccessSession
+        $session.Application.OpenCurrentDatabase($DatabasePath)
+        $session.IsOpenDatabase = $true
+        $session.DatabasePath = $DatabasePath
+        $db = $session.Application.CurrentDb()
+    }
 
     $existingNames = New-Object System.Collections.Generic.List[string]
     foreach ($existing in $db.Relations) { $existingNames.Add([string]$existing.Name) }
@@ -268,10 +279,16 @@ try {
         throw ("Expected {0} enforced relations but found {1}." -f $relations.Count, $enforced)
     }
 
-    $session.Application.CloseCurrentDatabase()
-    $session.IsOpenDatabase = $false
+    if ($useAce) {
+        Close-MtkmAceSession -Session $aceSession
+        $aceSession = $null
+    } else {
+        $session.Application.CloseCurrentDatabase()
+        $session.IsOpenDatabase = $false
+    }
 
 } finally {
+    if ($aceSession) { Close-MtkmAceSession -Session $aceSession }
     if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'Save' }
 }
 

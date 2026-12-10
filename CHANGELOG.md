@@ -21,8 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `Access.Application` COM session with deterministic release, MTKM colour palette converted to
   OLE BGR, and the twips layout constants for 1366×768 and 1440×900.
 - `scripts/Test-Environment.ps1` — capability verification with a JSON evidence report
-  (`build/environment-report.json`) and exit codes 0 (`ok`), 1 (`mandatory tool missing`),
-  2 (`Access/ACE/COM unavailable`). It never modifies Office security settings.
+  (`build/environment-report.json`). It never modifies Office security settings.
 - `config/build.config.psd1` — build inputs as a pure data file (paths, Access policy, document
   rules, CSV contract, field limits, accepted status/priority vocabularies, seed volumes).
 - `config/appsettings.json` — runtime settings template seeded into `tblSettings`.
@@ -36,15 +35,136 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `.gitattributes` — CRLF for Windows-native sources, LF for Markdown, BOM-bearing CSV fixtures
   preserved, binary classification for Office and image artefacts.
 
+- `scripts/lib/Mtkm.Ace.ps1` — ACE/DAO data layer. Creates the ACCDB, tables, indexes, DAO
+  relations and saved QueryDefs through `DAO.DBEngine.120`, so the database can be built on a
+  machine that has the Access Runtime or the standalone Access Database Engine but no
+  `Access.Application` automation server.
+- `scripts/lib/Mtkm.DatabaseTest.ps1` and `scripts/Test-Database.ps1` — data-layer acceptance test.
+  Object counts against the source declarations, row counts against the seed files, BR-10 / BR-31 /
+  BR-33 against the assembled file, and real execution of every saved QueryDef with neutral
+  parameter values bound, and a row count asserted on every list query whose neutral filters must
+  return everything. 25 checks.
+- `scripts/Build-All.ps1` — two build profiles, detected rather than configured: `FullAccess` runs
+  every stage; `DataOnly` runs the data layer and records modules, forms, reports and
+  `Test-Application` as `BLOCKED` with the reason. `build/reports/build-report.json` states which
+  profile ran.
+- `scripts/Open-Database.ps1` — opens the newest build in Microsoft Access, resolving the file from
+  `build/latest-build.json`, with `-Runtime` to reproduce what an end user who has only the Runtime
+  sees and `-WhatIf` to print the command instead of running it. It exists because the Runtime has
+  no start screen: launching `MSACCESS.EXE` on its own shows "The Microsoft Access Runtime is
+  installed on this machine. You must start Microsoft Access by double-clicking a Microsoft Access
+  file, or by running Microsoft Access from a command prompt with a database specified." Verified
+  here: the window opens with the database loaded.
+- `scripts/Generate-ScreenPreview.ps1` with `scripts/lib/Mtkm.ScreenPreview.ps1` and
+  `scripts/lib/Mtkm.ScreenPreviewHtml.ps1` — renders the eight modules as a single self-contained
+  HTML document filled with the rows their own saved QueryDefs return from the built database
+  (`docs/generated/05-pantallas-preview.html`, 8 screens, 18 sections, 0 failures). Colours come
+  from `New-MtkmPalette` and geometry from `Get-MtkmLayout` (twips converted at 96 dpi), so the
+  preview and the form generators share one source. The page states above the first window that it
+  is a rendering of the specification, not a screenshot: seven of the eight screens have no form.
+  A section that fails to read is shown in the error colour rather than silently omitted, and an
+  empty list query is flagged — the defect that emptied five screens would have been visible here
+  immediately.
+- `tests/results/TEST-RESULTS.md` — the record of what was actually executed on this machine, with
+  the command behind each row: 25 environment checks, 28 scripts parsed, 43 seed rules, the query
+  catalogue, the 7-stage `FullAccess` build, 25 checks against the built ACCDB, 14 application checks
+  and 94 against SQLite. The seven screens and the reports that do not exist are marked `NOT RUN`,
+  and one report definition would have to exist before they could be.
+- `docs/technical/instalar-access-y-ejecutar-la-aplicacion.md` — the procedure that turns this
+  repository into a running screen on a machine where that is possible: which licence installs full
+  Microsoft Access and how to tell it apart from the Runtime, the exact Trust Center click path and
+  why the build refuses to set that flag itself, what each exit code of `Test-Environment.ps1`
+  means, which stages unlock, and what each failure message indicates. It states plainly that the
+  result is one screen and not eight, because `Build-Forms.ps1` creates only `frmDashboard`.
+
 ### Changed
 
 - `README.md` replaced the placeholder description with the full project documentation.
+- `Write-MtkmLog` passes `-WhatIf:$false` to `Add-Content`. Logging is bookkeeping, not the
+  operation the caller asked to simulate; without it, running any script with `-WhatIf` printed a
+  "What if: Performing the operation Add Content" line for every log entry and buried the one line
+  the user wanted to see.
+- `scripts/Build-Database.ps1`, `Build-Relationships.ps1`, `Build-Queries.ps1` and
+  `Seed-Database.ps1` no longer require `Access.Application`. Each detects the available capability
+  and drives DAO directly when automation is absent, holding one DAO `Database` object either way.
+- `scripts/Test-Environment.ps1` probes ACE on its own instead of only from inside the
+  `Access.Application` branch, and reports the two capabilities separately. Exit codes are now 0
+  (`FullAccess`), 1 (mandatory tool missing), 2 (no database engine at all) and 3 (ACE only, i.e.
+  profile `DataOnly`). It also discovers Git through `Find-MtkmGit` instead of assuming it is on
+  `PATH`.
+- `scripts/Build-All.ps1` serialises the stage results with `List.ToArray()` rather than `@(...)`:
+  in Windows PowerShell 5.1 the array subexpression operator raises "Argument types do not match"
+  on a `List[object]`, which made the report stage fail on every machine.
+- `scripts/Build-Forms.ps1` now sets `StartupForm`, `StartupShowDBWindow` and
+  `StartupShowStatusBar` on the built database. Before this the file it produced was a database with
+  a form in it, not an application: opening it showed the Navigation Pane over a table list and the
+  dashboard had to be found by hand. A new ACCDB does not carry those properties — Access adds them
+  the first time the Options dialog is used — so `Set-MtkmStartupProperty` creates the property when
+  it is absent and updates it when it is not. Verified here: the built file opens on `frmDashboard`
+  rather than on the Navigation Pane, and its eleven labels carry the seeded values.
+
+### Fixed
+
+- **List and search queries returned no rows with a neutral text filter.** Five saved queries
+  (`qryDocumentsList`, `qryProceduresList`, `qryReferenceCasesList`, `qryKnowledgeBaseSearch`,
+  `qryLookupModels`) switched a text filter off with the idiom `([Param] = '' OR <column> = [Param])`.
+  A text parameter bound to an empty string reaches the ACE engine as **Null**, and `Null = ''` is
+  never true, so instead of disabling the filter the predicate eliminated every row: the document
+  register, the SOP register, the case register, the knowledge base and the device model combo all
+  returned zero rows in their default state. The neutral test now reads
+  `([Param] Is Null OR [Param] = '' OR <column> = [Param])`. Measured before and after on the built
+  database: documents 0 → 30, SOPs 0 → 20, cases 0 → 30, knowledge base 0 → 50, models 0 → 15.
+- **`Test-Database.ps1` gained a fifth stage** so this class of defect cannot return. *Neutral
+  filters return rows* binds each list query's own neutral values and asserts a non-zero row count.
+  The existing *every QueryDef executes* check passed throughout the defect, because an empty
+  recordset opens perfectly well — opening a query proves it parses, not that it works. The run is
+  now 25 checks.
+- `Set-MtkmParameterValues` in `scripts/lib/Mtkm.DatabaseTest.ps1` centralises parameter binding for
+  the checks, and documents the two engine behaviours that make the naive form fail: the value must
+  be put through the `foreach` variable of a function that receives the QueryDef as a parameter, and
+  it must already be the .NET type the parameter declares.
+- `database/schema/001_CreateTables.sql`: `tblDocuments.Keywords TEXT(500)` → `MEMO`. ACE caps
+  `TEXT` at 255 characters so the column could not be created; the 500-character limit is a
+  `modValidation` rule, not a column width.
+- `database/queries/qryDashboardCounters.sql`: the query selected only scalar subqueries and had no
+  `FROM`. ACE accepts that when storing the query and rejects it with error 3012 when opening it;
+  it now anchors on a single-row aggregate.
+- `database/queries/lookups.sql` and `knowledgebase.sql`: six vocabulary queries built from
+  `SELECT 'x' UNION ALL SELECT 'y'` had no datasource and failed the same way; every branch now
+  carries the one-row anchor.
+- `database/queries/qryDashboardStatusDistribution.sql`: same defect, same fix.
+- `database/queries/cases.sql` (`qryImportSummary`) and `reports.sql` (`qryReportImportSummaries`):
+  `Nz()` is a VBA function, not a Jet/ACE one, and is undefined when the engine runs without
+  Access. Replaced with `IIf(x Is Null, 0, x)`, which behaves identically in both hosts.
+- `database/queries/knowledgebase.sql` (`qryKnowledgeBaseSearch`): the procedure branch put two
+  conditions in an `INNER JOIN ... ON`, which ACE rejects with "JOIN expression not supported". The
+  published-version test moved to `WHERE`, equivalent for an inner join.
+- `database/queries/documents.sql`, `qryDocumentsList.sql`, `qryDashboardDocumentsByCategory.sql`,
+  `procedures.sql` and `reports.sql`: join chains re-parenthesised and the "published version"
+  filter materialised as a derived table, because ACE allows only one equality in an outer join's
+  `ON` clause and rejects the datasource-less alternatives.
+- `scripts/Build-Database.ps1`: the baseline `tblSettings` insert named columns that do not exist
+  (`DataType`, `Description`) and omitted the `NOT NULL` `UpdatedAt`; it now matches the schema.
 
 ### Notes
 
-- Microsoft Access is **not installed** on the machine used to prepare this delivery, so the ACCDB
-  was not generated and the VBA was not compiled here. Those outcomes are recorded as `BLOCKED`
-  rather than assumed.
+- Microsoft Access **is** installed on the machine used to prepare this delivery — Microsoft 365
+  Home Premium, desktop Access 16.0.20326.20440, x64 — and `Access.Application` automation, the VBE,
+  `CreateForm` and `CreateReport` all verified present. `Build-All.ps1` therefore runs the
+  `FullAccess` profile: 7/7 stages in 238.4 s, four modules imported and compiled, `frmDashboard`
+  generated with its startup properties, and `Test-Application` run as the final stage. The file is
+  2.5 MB.
+
+  An earlier version of this section recorded only the Access Runtime present, because
+  `Access.Application` returned `0x80080005` while a second Access instance was running with a modal
+  dialog open. That finding was wrong and the sentence built on it — "the VBA is not compiled and the
+  forms are not generated" — was wrong with it. The stages are not `BLOCKED` on this machine; they
+  ran.
+- The reports are still not generated: `src/reports/` is empty and `Build-Reports.ps1` has not been
+  run. `Build-All.ps1` does not include it as a stage.
+- Ten of the 67 saved queries were accepted when created and rejected when executed. That is why
+  `Test-Database.ps1` exists: the SQLite pre-flight accepted all ten shapes, so a second engine had
+  to be asked before the query catalogue could honestly be called verified.
 
 ---
 

@@ -45,6 +45,11 @@ Public Const QUERY_VERSION_PUBLISHED_COUNT As String = "qryPublishedVersionCount
 Public Const QUERY_DOCUMENT_CODE_EXISTS As String = "qryDocumentCodeExists"
 Public Const QUERY_PROCEDURE_CODE_EXISTS As String = "qryProcedureCodeExists"
 
+' The description of the last data-access failure, for callers that present it
+' on screen. A function that answers questions about data should not be the one
+' deciding how a failure is announced.
+Public LastDataAccessError As String
+
 '------------------------------------------------------------------------------
 ' OpenParameterisedQuery
 '
@@ -101,9 +106,16 @@ Public Function OpenParameterisedQuery( _
     Exit Function
 
 Failed:
-    MsgBox "Could not open query '" & QueryName & "'." & vbCrLf & vbCrLf & _
-           Err.Description, vbCritical, "Data access"
+    ' Deliberately no MsgBox. This function is reached from form event handlers,
+    ' and a modal dialog opened inside Form_Load blocks the very window that is
+    ' meant to display it: the application looks frozen, and under COM automation
+    ' it stays frozen because nothing can press OK. The build's own verification
+    ' hung on exactly that. The failure is raised instead and the caller decides -
+    ' frmDashboard writes it into lblStatus, which the user is already looking at.
+    LastDataAccessError = "Could not open query '" & QueryName & "'. " & Err.Description
+    Debug.Print "DATA ACCESS FAILURE: " & LastDataAccessError
     Set OpenParameterisedQuery = Nothing
+    Err.Raise vbObjectError + 1210, "modDataAccess.OpenParameterisedQuery", LastDataAccessError
 End Function
 
 '------------------------------------------------------------------------------
@@ -161,9 +173,13 @@ Public Function ReadScalarLong( _
     Exit Function
 
 Failed:
-    If Not rs Is Nothing Then
-        If rs.State <> 0 Then rs.Close
-    End If
+    ' DAO recordsets have no State property - that belongs to ADO, and using it
+    ' here is a compile error that stops the whole project compiling. The
+    ' recordset is closed under On Error Resume Next instead, which is correct
+    ' whether it was opened or not.
+    On Error Resume Next
+    If Not rs Is Nothing Then rs.Close
+    On Error GoTo 0
     ReadScalarLong = DefaultValue
 End Function
 

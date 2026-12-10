@@ -46,9 +46,12 @@ FROM tblReferenceCases AS rc
             ON rc.CategoryID = c.CategoryID
 WHERE ([IncludeArchived] = True OR rc.IsArchived = False)
   AND ([CategoryID] = 0 OR rc.CategoryID = [CategoryID])
-  AND ([StatusFilter] = '' OR rc.CaseStatus = [StatusFilter])
-  AND ([PriorityFilter] = '' OR rc.CasePriority = [PriorityFilter])
-  AND ([SearchText] = ''
+-- A text parameter bound to '' reaches the engine as Null, and Null = '' is not
+-- true, so the neutral test must accept Null first or the register silently
+-- returns no rows. See qryDocumentsList.sql for the full explanation.
+  AND ([StatusFilter] Is Null OR [StatusFilter] = '' OR rc.CaseStatus = [StatusFilter])
+  AND ([PriorityFilter] Is Null OR [PriorityFilter] = '' OR rc.CasePriority = [PriorityFilter])
+  AND ([SearchText] Is Null OR [SearchText] = ''
        OR rc.CaseNumber Like '*' & [SearchText] & '*'
        OR rc.CaseSubject Like '*' & [SearchText] & '*'
        OR rc.CaseDescription Like '*' & [SearchText] & '*')
@@ -213,6 +216,12 @@ ORDER BY
 -- @@QUERY qryImportSummary
 -- Aggregate per import run for the "import summaries" report: volume, split and
 -- a computed integrity check that the four buckets add up to the row total.
+--
+-- Nz() is deliberately NOT used. It is a VBA function, not a Jet/ACE one: it
+-- resolves only when Access itself provides the expression service. A database
+-- opened through the ACE engine alone answers "Undefined function 'Nz' in
+-- expression" and the query fails. IIf() plus an explicit Is Null test is part
+-- of the engine and behaves identically in both hosts.
 SELECT
     ih.ImportID,
     ih.FileName,
@@ -223,10 +232,15 @@ SELECT
     ih.UpdatedRows,
     ih.SkippedRows,
     ih.RejectedRows,
-    (Nz(ih.InsertedRows, 0) + Nz(ih.UpdatedRows, 0)
-     + Nz(ih.SkippedRows, 0) + Nz(ih.RejectedRows, 0)) AS AccountedRows,
-    IIf(Nz(ih.TotalRows, 0) = (Nz(ih.InsertedRows, 0) + Nz(ih.UpdatedRows, 0)
-                              + Nz(ih.SkippedRows, 0) + Nz(ih.RejectedRows, 0)),
+    (IIf(ih.InsertedRows Is Null, 0, ih.InsertedRows)
+     + IIf(ih.UpdatedRows Is Null, 0, ih.UpdatedRows)
+     + IIf(ih.SkippedRows Is Null, 0, ih.SkippedRows)
+     + IIf(ih.RejectedRows Is Null, 0, ih.RejectedRows)) AS AccountedRows,
+    IIf(IIf(ih.TotalRows Is Null, 0, ih.TotalRows)
+        = (IIf(ih.InsertedRows Is Null, 0, ih.InsertedRows)
+           + IIf(ih.UpdatedRows Is Null, 0, ih.UpdatedRows)
+           + IIf(ih.SkippedRows Is Null, 0, ih.SkippedRows)
+           + IIf(ih.RejectedRows Is Null, 0, ih.RejectedRows)),
         'Balanced', 'Not balanced') AS BucketCheck,
     (SELECT Count(*) FROM tblImportErrors AS ie
       WHERE ie.ImportID = ih.ImportID) AS ErrorCount

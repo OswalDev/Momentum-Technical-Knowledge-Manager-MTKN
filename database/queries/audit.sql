@@ -33,8 +33,11 @@ SELECT
 FROM tblAuditLog AS a
 WHERE a.CreatedAt >= [DateFrom]
   AND a.CreatedAt <= [DateTo]
-  AND ([EntityName] = '' OR a.EntityName = [EntityName])
-  AND ([WindowsUser] = '' OR a.WindowsUser = [WindowsUser])
+-- A text parameter bound to '' reaches the engine as Null, and Null = '' is not
+-- true, so the neutral test must accept Null first or the trail silently returns
+-- no rows. See qryDocumentsList.sql for the full explanation.
+  AND ([EntityName] Is Null OR [EntityName] = '' OR a.EntityName = [EntityName])
+  AND ([WindowsUser] Is Null OR [WindowsUser] = '' OR a.WindowsUser = [WindowsUser])
 ORDER BY
     a.CreatedAt DESC,
     a.AuditID DESC;

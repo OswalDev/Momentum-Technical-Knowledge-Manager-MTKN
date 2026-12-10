@@ -111,17 +111,106 @@ function Save-MtkmBuildState {
 # ---------------------------------------------------------------------------
 # Preconditions
 # ---------------------------------------------------------------------------
-Write-MtkmStep -Number 1 -Title 'Verify Microsoft Access is available'
+Write-MtkmStep -Number 1 -Title 'Detect the available build capability'
 
-$access = Test-MtkmAccessAvailability
-if (-not $access.Available) {
-    Write-MtkmLog -Level 'Error' -Message 'Microsoft Access is not available on this machine.'
-    Write-MtkmLog -Level 'Error' -Message $access.Reason
-    Write-MtkmLog -Level 'Info' -Message 'This build step cannot run without Access. Nothing has been produced, and no partial database has been left behind.'
-    Write-MtkmLog -Level 'Info' -Message 'Install Microsoft Access (Microsoft 365 Apps or Access 2016 or later), then re-run this script.'
-    throw 'Cannot build the database: Microsoft Access is not installed.'
+# This stage only needs the data engine, so it accepts two modes:
+#   FullAccess  Access COM automation - the original path.
+#   DataOnly    ACE through DAO      - Access Runtime machines and machines
+#                                     with only the database engine installed.
+# Forms, reports and VBA modules are not created here, so the absence of the
+# Access automation server does not block this stage.
+$capability = Get-MtkmBuildCapability
+
+if ($capability.Mode -eq 'None') {
+    Write-MtkmLog -Level 'Error' -Message $capability.Reason
+    Write-MtkmLog -Level 'Info' -Message 'Nothing has been produced, and no partial database has been left behind.'
+    Write-MtkmLog -Level 'Info' -Message 'Install Microsoft Access, or the Access Database Engine, then re-run this script.'
+    throw 'Cannot build the database: neither Microsoft Access COM nor the ACE engine is available.'
 }
-Write-MtkmLog -Level 'Success' -Message ("Access {0} available ({1}-bit), executable: {2}" -f $access.Version, $access.Bitness, $access.Executable)
+
+$useAce = ($capability.Mode -eq 'DataOnly')
+
+if ($useAce) {
+    Write-MtkmLog -Level 'Success' -Message ("ACE engine available: {0} (version {1})" -f $capability.AceProgId, $capability.AceVersion)
+    Write-MtkmLog -Level 'Info' -Message 'Microsoft Access automation is not available, so the database is built through DAO directly. Tables, indexes, relations, queries and data are equivalent; forms, reports and VBA modules are not part of this stage.'
+} else {
+    Write-MtkmLog -Level 'Success' -Message ("Microsoft Access {0} available through COM." -f $capability.AccessVersion)
+}
+
+# ---------------------------------------------------------------------------
+# Engine abstraction
+# ---------------------------------------------------------------------------
+function Open-MtkmBuildSession {
+    <#
+    .SYNOPSIS
+        Opens the build session and returns it with the DAO database.
+
+    .DESCRIPTION
+        Both modes end up holding a DAO Database object, because
+        Access.Application.CurrentDb() returns one. Everything downstream is
+        therefore written once, against DAO, regardless of how the file was
+        created.
+    #>
+    param(
+        [Parameter(Mandatory)][bool]$UseAce,
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][bool]$Create
+    )
+
+    if ($UseAce) {
+        $aceSession = New-MtkmAceSession
+        if ($Create) {
+            $database = New-MtkmAceDatabase -Session $aceSession -Path $Path
+        } else {
+            $database = Open-MtkmAceDatabase -Session $aceSession -Path $Path
+        }
+        return [pscustomobject]@{ Mode = 'Ace'; Session = $aceSession; Database = $database }
+    }
+
+    $comSession = New-MtkmAccessSession
+    if ($Create) {
+        $comSession.Application.NewCurrentDatabase($Path)
+    } else {
+        $comSession.Application.OpenCurrentDatabase($Path)
+    }
+    $comSession.IsOpenDatabase = $true
+    $comSession.DatabasePath = $Path
+    return [pscustomobject]@{ Mode = 'Com'; Session = $comSession; Database = $comSession.Application.CurrentDb() }
+}
+
+function Invoke-MtkmBuildSql {
+    <#
+    .SYNOPSIS
+        Executes SQL through whichever engine the session uses.
+    #>
+    param(
+        [Parameter(Mandatory)][object]$Handle,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Sql,
+        [switch]$ContinueOnError
+    )
+
+    if ($Handle.Mode -eq 'Ace') {
+        return (Invoke-MtkmAceSql -Database $Handle.Database -Sql $Sql -ContinueOnError:$ContinueOnError)
+    }
+    return (Invoke-MtkmAccessSql -Session $Handle.Session -Sql $Sql -ContinueOnError:$ContinueOnError)
+}
+
+function Close-MtkmBuildSession {
+    <#
+    .SYNOPSIS
+        Releases whichever engine the session opened.
+    #>
+    param([Parameter(Mandatory)][AllowNull()][object]$Handle)
+
+    if (-not $Handle) { return }
+    if ($Handle.Mode -eq 'Ace') {
+        Close-MtkmAceSession -Session $Handle.Session
+    } else {
+        try { $Handle.Session.Application.CloseCurrentDatabase() } catch { }
+        $Handle.Session.IsOpenDatabase = $false
+        Close-MtkmAccessSession -Session $Handle.Session -DatabaseAction 'Save'
+    }
+}
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -148,9 +237,10 @@ Write-MtkmLog -Level 'Info' -Message ("Index script    : {0}" -f $config.IndexSc
 # ---------------------------------------------------------------------------
 # Create and populate
 # ---------------------------------------------------------------------------
-$session = $null
 $tableCount = 0
 $indexCount = 0
+
+$handle = $null
 
 try {
     Write-MtkmStep -Number 3 -Title 'Create the empty database'
@@ -159,59 +249,52 @@ try {
         throw "Refusing to overwrite an existing database: $databasePath"
     }
 
-    $session = New-MtkmAccessSession
-
-    # dbLangGeneral, no password, keep the file in a known format. Access
-    # creates the file; the version argument is omitted so the installed
-    # engine chooses its native format.
-    $session.Application.NewCurrentDatabase($databasePath)
-    $session.IsOpenDatabase = $true
-    $session.DatabasePath = $databasePath
+    $handle = Open-MtkmBuildSession -UseAce $useAce -Path $databasePath -Create $true
+    $db = $handle.Database
     Write-MtkmLog -Level 'Success' -Message 'Empty database created.'
 
     Write-MtkmStep -Number 4 -Title 'Create tables'
 
     $tableSql = Get-Content -LiteralPath $tableScript -Raw
-    $tableFailures = Invoke-MtkmAccessSql -Session $session -Sql $tableSql
+    # @() is required: a function that returns an empty list emits nothing, and
+    # under StrictMode reading .Count of $null raises.
+    $tableFailures = @(Invoke-MtkmBuildSql -Handle $handle -Sql $tableSql)
     if ($tableFailures.Count -gt 0) {
         throw ("Table creation reported {0} failure(s); the first was: {1}" -f $tableFailures.Count, $tableFailures[0].Message)
     }
 
-    $db = $session.Application.CurrentDb()
-    foreach ($tdef in $db.TableDefs) {
-        if ($tdef.Name -notlike 'MSys*' -and $tdef.Name -notlike '~*') { $tableCount++ }
-    }
+    $tableCount = @(Get-MtkmAceTableNames -Database $db).Count
     Write-MtkmLog -Level 'Success' -Message ("Tables created: {0}" -f $tableCount)
 
     Write-MtkmStep -Number 5 -Title 'Create indexes'
 
     $indexSql = Get-Content -LiteralPath $indexScript -Raw
-    $indexFailures = Invoke-MtkmAccessSql -Session $session -Sql $indexSql
+    $indexFailures = @(Invoke-MtkmBuildSql -Handle $handle -Sql $indexSql)
     if ($indexFailures.Count -gt 0) {
         throw ("Index creation reported {0} failure(s); the first was: {1}" -f $indexFailures.Count, $indexFailures[0].Message)
     }
 
-    foreach ($tdef in $db.TableDefs) {
-        if ($tdef.Name -like 'MSys*' -or $tdef.Name -like '~*') { continue }
-        foreach ($idx in $tdef.Indexes) { $indexCount++ }
-    }
+    $indexCount = Get-MtkmAceIndexCount -Database $db
     Write-MtkmLog -Level 'Success' -Message ("Indexes present: {0}" -f $indexCount)
 
     Write-MtkmStep -Number 6 -Title 'Record settings from the build configuration'
 
-    # The settings row set is seeded by Seed-Database.ps1, but two values must
-    # be correct before the first launch even on an unseeded database.
+    # The settings row set is completed by Seed-Database.ps1, but two values
+    # must be correct before the first launch even on an unseeded database.
+    # The column names are the schema's: tblSettings has SettingDescription and
+    # a NOT NULL UpdatedAt, and only one description column.
     $titleLiteral = ConvertTo-MtkmSqlLiteral -Value $config.ApplicationTitle
     $versionLiteral = ConvertTo-MtkmSqlLiteral -Value $config.ApplicationVersion
+    $nowLiteral = ConvertTo-MtkmSqlLiteral -Value (Get-Date)
     $settingsSql = @"
-INSERT INTO tblSettings ( SettingKey, SettingValue, DataType, Description )
-VALUES ( 'ApplicationTitle', $titleLiteral, 'String', 'Caption used by the application shell.' )
+INSERT INTO tblSettings ( SettingKey, SettingValue, SettingDescription, UpdatedAt )
+VALUES ( 'ApplicationTitle', $titleLiteral, 'Caption used by the application shell.', $nowLiteral )
 GO
-INSERT INTO tblSettings ( SettingKey, SettingValue, DataType, Description )
-VALUES ( 'ApplicationVersion', $versionLiteral, 'String', 'Informational version shown on the settings screen.' )
+INSERT INTO tblSettings ( SettingKey, SettingValue, SettingDescription, UpdatedAt )
+VALUES ( 'ApplicationVersion', $versionLiteral, 'Informational version shown on the settings screen.', $nowLiteral )
 GO
 "@
-    $settingsFailures = Invoke-MtkmAccessSql -Session $session -Sql $settingsSql -ContinueOnError
+    $settingsFailures = @(Invoke-MtkmBuildSql -Handle $handle -Sql $settingsSql -ContinueOnError)
     if ($settingsFailures.Count -gt 0) {
         Write-MtkmLog -Level 'Warn' -Message ("Settings baseline partially applied ({0} statement(s) failed). Seed-Database.ps1 will populate the full set." -f $settingsFailures.Count)
     } else {
@@ -220,12 +303,12 @@ GO
 
     Write-MtkmStep -Number 7 -Title 'Save and close'
 
-    $session.Application.CloseCurrentDatabase()
-    $session.IsOpenDatabase = $false
+    Close-MtkmBuildSession -Handle $handle
+    $handle = $null
     Write-MtkmLog -Level 'Success' -Message 'Database saved.'
 
 } finally {
-    if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'Save' }
+    if ($handle) { Close-MtkmBuildSession -Handle $handle }
 }
 
 # ---------------------------------------------------------------------------

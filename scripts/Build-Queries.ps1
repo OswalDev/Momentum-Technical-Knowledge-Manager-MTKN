@@ -203,35 +203,53 @@ if ($WhatIf) {
 # ---------------------------------------------------------------------------
 Write-MtkmStep -Number 4 -Title 'Install the QueryDefs'
 
-$access = Test-MtkmAccessAvailability
-if (-not $access.Available) {
-    Write-MtkmLog -Level 'Error' -Message $access.Reason
-    throw 'Cannot install queries: Microsoft Access is not installed.'
+# QueryDefs are DAO objects: this stage needs the database engine, not the
+# Access design surface. It therefore runs with full Access and with the Access
+# Runtime / ACE engine.
+$capability = Get-MtkmBuildCapability
+if ($capability.Mode -eq 'None') {
+    Write-MtkmLog -Level 'Error' -Message $capability.Reason
+    throw 'Cannot install queries: neither Microsoft Access COM nor the ACE engine is available.'
 }
 
+$useAce = ($capability.Mode -eq 'DataOnly')
+Write-MtkmLog -Level 'Info' -Message ("Engine: {0}" -f $(if ($useAce) { 'ACE through DAO' } else { 'Microsoft Access COM' }))
+
 $session = $null
+$aceSession = $null
 $installed = 0
 $replaced = 0
 $failures = New-Object System.Collections.Generic.List[object]
 
 try {
-    $session = New-MtkmAccessSession
-    $session.Application.OpenCurrentDatabase($DatabasePath)
-    $session.IsOpenDatabase = $true
-    $session.DatabasePath = $DatabasePath
-    $db = $session.Application.CurrentDb()
+    if ($useAce) {
+        $aceSession = New-MtkmAceSession
+        $db = Open-MtkmAceDatabase -Session $aceSession -Path $DatabasePath
+    } else {
+        $session = New-MtkmAccessSession
+        $session.Application.OpenCurrentDatabase($DatabasePath)
+        $session.IsOpenDatabase = $true
+        $session.DatabasePath = $DatabasePath
+        $db = $session.Application.CurrentDb()
+    }
 
     $existingNames = New-Object System.Collections.Generic.List[string]
     foreach ($qdef in $db.QueryDefs) { $existingNames.Add([string]$qdef.Name) }
 
     foreach ($definition in $resolved) {
         try {
+            # The SQL files are heavily commented. DAO's parser rejects a
+            # statement whose first token is a comment, so the comments are
+            # removed before the text is handed over - the saved QueryDef keeps
+            # only executable SQL, which is what Access itself would store.
+            $cleanSql = (Remove-MtkmSqlComments -Sql $definition.Sql).Trim()
+
             if ($existingNames.Contains($definition.Name)) {
                 $db.QueryDefs.Delete($definition.Name)
                 $existingNames.Remove($definition.Name)
                 $replaced++
             }
-            $created = $db.CreateQueryDef($definition.Name, $definition.Sql)
+            $created = $db.CreateQueryDef($definition.Name, $cleanSql)
             $created.Close()
             $existingNames.Add($definition.Name)
             $installed++
@@ -263,10 +281,16 @@ try {
         throw ("Expected at least {0} qry* QueryDefs but found {1}." -f $resolved.Count, $present)
     }
 
-    $session.Application.CloseCurrentDatabase()
-    $session.IsOpenDatabase = $false
+    if ($useAce) {
+        Close-MtkmAceSession -Session $aceSession
+        $aceSession = $null
+    } else {
+        $session.Application.CloseCurrentDatabase()
+        $session.IsOpenDatabase = $false
+    }
 
 } finally {
+    if ($aceSession) { Close-MtkmAceSession -Session $aceSession }
     if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'Save' }
 }
 

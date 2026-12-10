@@ -16,6 +16,26 @@
     name is deleted first, which means a control removed from this script really
     does disappear from the built application.
 
+    Four Access automation constraints shape the code below. Each one was
+    established by probing the object model, not assumed:
+
+      1. Form.Name is read-only. A form created by CreateForm() is called
+         "Form1" and the only way to give it another name is DoCmd.Rename after
+         it has been saved and closed.
+      2. Form.CreateControl does not exist. Controls are added with
+         Application.CreateControl(FormName, ControlType, Section, Parent,
+         ControlName, Left, Top, Width, Height), and the section for a form's
+         body is acDetail = 0, not 1.
+      3. The VBA component behind a form is named "Form_<formname>", not
+         "<formname>". Looking it up by the form name raises "Subscript out of
+         range".
+      4. StartupForm and friends do not exist on a fresh ACCDB; they are created
+         on first use, which is what Set-MtkmStartupProperty handles.
+      5. CreateControl's ControlName argument is accepted and ignored. Access
+         names the new control Label0, Command1, Box2 and so on, so the name has
+         to be assigned to the control afterwards. Skipping that leaves a form
+         whose controls the code-behind cannot address.
+
 .PARAMETER DatabasePath
     Full path to the ACCDB. Defaults to the database recorded by the most recent
     Build-Database.ps1 run.
@@ -40,6 +60,19 @@ $ErrorActionPreference = 'Stop'
 Initialize-MtkmLog -Name 'build-forms' | Out-Null
 $config = Get-MtkmConfig
 
+# Access enumerations used below. Named rather than written as bare numbers,
+# because acRectangle = 101 and acOptionButton = 105 are one digit apart and the
+# wrong one produces a control that looks plausible and has no BackColor.
+$script:AcLabel = 100
+$script:AcRectangle = 101
+$script:AcCommandButton = 104
+$script:AcForm = 2
+$script:AcReport = 3
+$script:AcDetail = 0
+$script:AcDesign = 1
+$script:AcSaveNo = 2
+$script:AcCmdCompileAllModules = 126
+
 function Get-MtkmTargetDatabase {
     param(
         [string]$Explicit,
@@ -61,10 +94,44 @@ function Get-MtkmTargetDatabase {
     return $resolved
 }
 
+function Add-MtkmControl {
+    <#
+    .SYNOPSIS
+        Adds one control to an open form in design view.
+
+    .DESCRIPTION
+        Application.CreateControl is the only API that adds a control; the Form
+        object has no CreateControl method. The signature is
+            (FormName, ControlType, Section, Parent, ControlName, Left, Top, Width, Height)
+        and Section must be acDetail (0) for a control on the form body.
+    #>
+    param(
+        [Parameter(Mandatory)][object]$Application,
+        [Parameter(Mandatory)][string]$FormName,
+        [Parameter(Mandatory)][int]$ControlType,
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][int]$Left,
+        [Parameter(Mandatory)][int]$Top,
+        [Parameter(Mandatory)][int]$Width,
+        [Parameter(Mandatory)][int]$Height
+    )
+
+    $control = $Application.CreateControl(
+        $FormName, $ControlType, $script:AcDetail, '', $Name, $Left, $Top, $Width, $Height)
+
+    # The ControlName argument above is accepted and ignored: Access names the
+    # new control itself (Label0, Command1, Box2) and the name has to be assigned
+    # afterwards. Without this the code-behind could not reference any control,
+    # because none of them would be called what the script asked for.
+    $control.Name = $Name
+
+    return $control
+}
+
 function Add-MtkmLabel {
     <#
     .SYNOPSIS
-        Adds a label to a form section and returns the control.
+        Adds a label to a form and returns the control.
 
     .DESCRIPTION
         Access measures form controls in twips: 1440 twips to the inch. Every
@@ -72,9 +139,12 @@ function Add-MtkmLabel {
         resolution independent.
     #>
     param(
-        [Parameter(Mandatory)][object]$Form,
+        [Parameter(Mandatory)][object]$Application,
+        [Parameter(Mandatory)][string]$FormName,
         [Parameter(Mandatory)][string]$Name,
-        [Parameter(Mandatory)][string]$Caption,
+        # AllowEmptyString because lblStatus exists precisely to be blank until
+        # the dashboard fails; a Mandatory string parameter rejects '' otherwise.
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Caption,
         [int]$Left,
         [int]$Top,
         [int]$Width = 2400,
@@ -85,21 +155,25 @@ function Add-MtkmLabel {
         [string]$Align = 'Left'
     )
 
-    # acLabel = 100
-    $label = $Form.CreateControl(100, $Name, 1)
+    $label = Add-MtkmControl -Application $Application -FormName $FormName `
+        -ControlType $script:AcLabel -Name $Name -Left $Left -Top $Top -Width $Width -Height $Height
+
     $label.Caption = $Caption
-    $label.Left = $Left
-    $label.Top = $Top
+
+    # Geometry is re-applied after the caption because Access auto-sizes a label
+    # to its text: a 3000-twip-wide label created empty and then given a caption
+    # comes back 795 twips wide, which silently destroys the layout.
     $label.Width = $Width
     $label.Height = $Height
+
     $label.FontName = 'Segoe UI'
     $label.FontSize = $FontSize
     $label.FontBold = $Bold
 
     switch ($Align) {
-        'Right'  { $label.TextAlign = 3 }   # right align
-        'Center' { $label.TextAlign = 2 }   # centre
-        default  { $label.TextAlign = 1 }   # left
+        'Right'  { $label.TextAlign = 3 }
+        'Center' { $label.TextAlign = 2 }
+        default  { $label.TextAlign = 1 }
     }
 
     if (-not [string]::IsNullOrWhiteSpace($ForeColour)) {
@@ -109,39 +183,62 @@ function Add-MtkmLabel {
     return $label
 }
 
-Write-MtkmStep -Number 1 -Title 'Resolve the target database'
+function Set-MtkmStartupProperty {
+    <#
+    .SYNOPSIS
+        Writes one of the database properties Access reads when it opens the file.
 
-if ($WhatIf) {
-    Write-Host '  frmDashboard'
-    Write-MtkmLog -Level 'Info' -Message 'WhatIf: no database change was made.'
-    return
-}
+    .DESCRIPTION
+        StartupForm, StartupShowDBWindow and StartupShowStatusBar are not created with
+        a new database: Access adds them only after the Options dialog has been used
+        once. Setting one therefore means creating the property first, and the first
+        attempt on a fresh ACCDB throws because the property genuinely does not exist.
 
-$DatabasePath = Get-MtkmTargetDatabase -Explicit $DatabasePath -BaseRelative $config.BuildDirectory
-Write-MtkmLog -Level 'Info' -Message ("Target database: {0}" -f $DatabasePath)
+        Without these three the file opens the way it did before this function
+        existed — Navigation Pane in front, a list of tables behind — which is a
+        database, not the application.
+    #>
+    param(
+        [Parameter(Mandatory)][object]$Database,
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][object]$Value,
+        [Parameter(Mandatory)][int]$Type   # DAO DataTypeEnum: 1 = dbBoolean, 10 = dbText
+    )
 
-$access = Test-MtkmAccessAvailability
-if (-not $access.Available) {
-    Write-MtkmLog -Level 'Error' -Message $access.Reason
-    throw 'Cannot build forms: Microsoft Access is not installed.'
+    $property = $null
+    try { $property = $Database.Properties($Name) } catch { $property = $null }
+
+    if ($null -eq $property) {
+        $property = $Database.CreateProperty($Name, $Type, $Value)
+        $Database.Properties.Append($property)
+        Write-MtkmLog -Level 'Info' -Message ("Created the startup property {0}." -f $Name)
+    } else {
+        $property.Value = $Value
+    }
 }
 function New-MtkmDashboardForm {
     <#
     .SYNOPSIS
-        Creates frmDashboard and returns the new form object.
+        Creates the dashboard form and returns the new form object.
 
     .DESCRIPTION
         Nine indicators in a 3x3 grid of cards. Each card is a caption label and
         a value label; the value labels are the ones the code-behind writes to, so
         their names are part of the form's contract with modDashboard.
 
+        Returns nothing. The caller reads the name of the new form from
+        Screen.ActiveForm, because reading Name back from the form object after
+        controls have been added returned every control name concatenated.
+
         The layout is computed from one column width and one row height rather
         than typed as thirty coordinates, so adding a tenth indicator is a
         one-line change instead of a re-layout.
+
+        The form arrives named "Form1" and Name is read-only, so the caller
+        renames it after saving. Nothing here depends on the final name.
     #>
     param(
-        [Parameter(Mandatory)][object]$Application,
-        [Parameter(Mandatory)][string]$FormName
+        [Parameter(Mandatory)][object]$Application
     )
 
     $margin = 480
@@ -149,11 +246,16 @@ function New-MtkmDashboardForm {
     $cardHeight = 1500
     $gap = 240
 
-    # acForm = 0
     $form = $Application.CreateForm()
-    $form.Name = $FormName
+    $form.HasModule = $true
     $form.Caption = 'MTKM - Dashboard'
     $form.Width = ($margin * 2) + ($cardWidth * 3) + ($gap * 2)
+
+    # The detail section has to be tall enough for three card rows, the footer,
+    # the status line and the button. Left to its default a form keeps the
+    # section height it was created with, which put the Refresh button on the
+    # window's bottom edge where only its top half was visible.
+    $form.Detail.Height = 8400
     $form.RecordSelectors = $false
     $form.NavigationButtons = $false
     $form.DividingLines = $false
@@ -161,11 +263,15 @@ function New-MtkmDashboardForm {
     $form.ScrollBars = 0                  # none
     $form.Detail.BackColor = (ConvertTo-AccessColor -Hex '#F7F8FA')
 
-    [void](Add-MtkmLabel -Form $form -Name 'lblTitle' -Caption 'Technical Knowledge Manager' `
-        -Left $margin -Top 360 -Width 8000 -Height 420 -FontSize 18 -Bold $true -ForeColour '#1F2933')
+    $formName = [string]$form.Name
 
-    [void](Add-MtkmLabel -Form $form -Name 'lblSubtitle' -Caption 'Document and procedure control panel' `
-        -Left $margin -Top 780 -Width 8000 -Height 300 -FontSize 10 -ForeColour '#52606D')
+    [void](Add-MtkmLabel -Application $Application -FormName $formName -Name 'lblTitle' `
+        -Caption 'Technical Knowledge Manager' -Left $margin -Top 360 -Width 8000 -Height 420 `
+        -FontSize 18 -Bold $true -ForeColour '#1F2933')
+
+    [void](Add-MtkmLabel -Application $Application -FormName $formName -Name 'lblSubtitle' `
+        -Caption 'Document and procedure control panel' -Left $margin -Top 780 -Width 8000 -Height 300 `
+        -FontSize 10 -ForeColour '#52606D')
 
     $indicators = @(
         @{ Caption = 'Documents';           ValueLabel = 'lblTotalDocuments' },
@@ -176,69 +282,74 @@ function New-MtkmDashboardForm {
         @{ Caption = 'Reference cases';     ValueLabel = 'lblReferenceCases' },
         @{ Caption = 'Linked cases';        ValueLabel = 'lblLinkedCases' },
         @{ Caption = 'Reviews due (30d)';   ValueLabel = 'lblUpcomingReviews' },
-        @{ Caption = 'Archived excluded';   ValueLabel = 'lblArchivePolicy' }
+        # The policy code belongs in the caption, not the value: the value label
+        # is 32 pt in a 2720-twip column, and "Yes - BR-18" does not fit there -
+        # it was rendered clipped to "Yes - BR-".
+        @{ Caption = 'Archived excluded (BR-18)'; ValueLabel = 'lblArchivePolicy' }
     )
 
     $gridTop = 1320
     for ($index = 0; $index -lt $indicators.Count; $index++) {
         $column = $index % 3
         $row = [math]::Floor($index / 3)
-        $left = $margin + ($column * ($cardWidth + $gap))
-        $top = $gridTop + ($row * ($cardHeight + $gap))
+        $cardLeft = $margin + ($column * ($cardWidth + $gap))
+        $cardTop = $gridTop + ($row * ($cardHeight + $gap))
 
-        $cardLeft = $left
-        $cardTop = $top
-
-        # acRectangle = 105: a flat card behind the two labels.
-        $card = $form.CreateControl(105, ("card{0}" -f $index), 1)
-        $card.Left = $cardLeft
-        $card.Top = $cardTop
-        $card.Width = $cardWidth
-        $card.Height = $cardHeight
+        # A flat card behind the two labels: acRectangle, which is 101. It is not
+        # 105 - that is acOptionButton, and a form built with 105 produces radio
+        # buttons where the cards should be.
+        $card = Add-MtkmControl -Application $Application -FormName $formName `
+            -ControlType $script:AcRectangle -Name ("card{0}" -f $index) `
+            -Left $cardLeft -Top $cardTop -Width $cardWidth -Height $cardHeight
         $card.BackColor = (ConvertTo-AccessColor -Hex '#FFFFFF')
         $card.BorderColor = (ConvertTo-AccessColor -Hex '#D9E2EC')
         $card.BorderWidth = 1
 
-        [void](Add-MtkmLabel -Form $form -Name ("lblCaption{0}" -f $index) -Caption $indicators[$index].Caption `
+        [void](Add-MtkmLabel -Application $Application -FormName $formName `
+            -Name ("lblCaption{0}" -f $index) -Caption $indicators[$index].Caption `
             -Left ($cardLeft + 240) -Top ($cardTop + 200) -Width ($cardWidth - 480) -Height 300 `
             -FontSize 10 -ForeColour '#52606D')
 
-        [void](Add-MtkmLabel -Form $form -Name $indicators[$index].ValueLabel -Caption '0' `
+        [void](Add-MtkmLabel -Application $Application -FormName $formName `
+            -Name $indicators[$index].ValueLabel -Caption '0' `
             -Left ($cardLeft + 240) -Top ($cardTop + 600) -Width ($cardWidth - 480) -Height 720 `
             -FontSize 32 -Bold $true -ForeColour '#1F2933')
     }
 
     $footerTop = $gridTop + (3 * ($cardHeight + $gap)) + 120
 
-    [void](Add-MtkmLabel -Form $form -Name 'lblLastImport' -Caption 'No import has been recorded yet.' `
-        -Left $margin -Top $footerTop -Width 7200 -Height 300 -FontSize 9 -ForeColour '#7B8794')
+    [void](Add-MtkmLabel -Application $Application -FormName $formName -Name 'lblLastImport' `
+        -Caption 'No import has been recorded yet.' -Left $margin -Top $footerTop -Width 7200 -Height 300 `
+        -FontSize 9 -ForeColour '#7B8794')
 
-    [void](Add-MtkmLabel -Form $form -Name 'lblStatus' -Caption '' `
-        -Left $margin -Top ($footerTop + 360) -Width 7200 -Height 300 -FontSize 9 -ForeColour '#B44D12')
+    [void](Add-MtkmLabel -Application $Application -FormName $formName -Name 'lblStatus' `
+        -Caption '' -Left $margin -Top ($footerTop + 360) -Width 7200 -Height 300 `
+        -FontSize 9 -ForeColour '#B44D12')
 
-    # acCommandButton = 104
-    $refresh = $form.CreateControl(104, 'cmdRefresh', 1)
+    $refresh = Add-MtkmControl -Application $Application -FormName $formName `
+        -ControlType $script:AcCommandButton -Name 'cmdRefresh' `
+        -Left $margin -Top ($footerTop + 780) -Width 1800 -Height 480
     $refresh.Caption = 'Refresh'
-    $refresh.Left = $margin
-    $refresh.Top = ($footerTop + 780)
-    $refresh.Width = 1800
-    $refresh.Height = 480
     $refresh.OnClick = '[Event Procedure]'
     $refresh.FontName = 'Segoe UI'
     $refresh.FontSize = 10
 
-    return $form
+    # The caller reads the name from Screen.ActiveForm, not from this object:
+    # reading Name back from a form that has had controls added to it returned
+    # the concatenation of every control name, which is not a name at all.
+    [void]$formName
 }
+
 function Set-MtkmFormCode {
     <#
     .SYNOPSIS
         Replaces the code-behind of a form with the supplied source.
 
     .DESCRIPTION
-        Access keeps a form's module as a VBComponent. Adding from a string rather
-        than importing a .formexport means the code lives in this script next to
-        the controls it references, so a renamed control and its handler cannot
-        drift apart.
+        Access keeps a form's module as a VBComponent named "Form_<formname>".
+        Asking the project for "<formname>" raises "Subscript out of range" even
+        when the form exists, because the component and the form are different
+        objects that merely share a suffix.
 
         The existing code is cleared first: appending on every build would
         duplicate every procedure and fail to compile on the second run.
@@ -249,13 +360,15 @@ function Set-MtkmFormCode {
         [Parameter(Mandatory)][string]$Source
     )
 
-    $component = $Application.VBE.VBProject.VBComponents($FormName)
+    $componentName = 'Form_' + $FormName
+    $component = $Application.VBE.ActiveVBProject.VBComponents($componentName)
     $module = $component.CodeModule
 
     if ($module.CountOfLines -gt 0) {
         $module.DeleteLines(1, $module.CountOfLines)
     }
     $module.AddFromString($Source)
+    return [int]$module.CountOfLines
 }
 
 $dashboardCode = @'
@@ -296,7 +409,9 @@ Private Sub RefreshDashboard()
     loaded = LoadCounters(counters)
 
     If Not loaded Then
-        Me!lblStatus.Caption = "The dashboard could not be refreshed. The values shown are from the last successful load."
+        ' modDashboard records why. Saying only "could not be refreshed" would
+        ' leave the reader with a number-shaped hole and no next step.
+        Me!lblStatus.Caption = "The dashboard could not be refreshed. " & LastDashboardError
         Exit Sub
     End If
 
@@ -311,7 +426,7 @@ Private Sub RefreshDashboard()
 
     ' BR-18 is a policy, not a count. The card states the policy so a reader of
     ' the screen knows archived documents are deliberately absent from the totals.
-    Me!lblArchivePolicy.Caption = "Yes - BR-18"
+    Me!lblArchivePolicy.Caption = "Yes"
 
     Me!lblLastImport.Caption = FormatLastImport(counters.LastImportAt)
     Me!lblStatus.Caption = ""
@@ -323,6 +438,23 @@ Failed:
     Me!lblStatus.Caption = "Unexpected error while loading the dashboard: " & Err.Description
 End Sub
 '@
+
+Write-MtkmStep -Number 1 -Title 'Resolve the target database'
+
+if ($WhatIf) {
+    Write-Host '  frmDashboard'
+    Write-MtkmLog -Level 'Info' -Message 'WhatIf: no database change was made.'
+    return
+}
+
+$DatabasePath = Get-MtkmTargetDatabase -Explicit $DatabasePath -BaseRelative $config.BuildDirectory
+Write-MtkmLog -Level 'Info' -Message ("Target database: {0}" -f $DatabasePath)
+
+$access = Test-MtkmAccessAvailability
+if (-not $access.Available) {
+    Write-MtkmLog -Level 'Error' -Message $access.Reason
+    throw 'Cannot build forms: Microsoft Access is not installed.'
+}
 
 Write-MtkmStep -Number 2 -Title 'Create frmDashboard'
 
@@ -345,22 +477,43 @@ try {
             $exists = $false
         }
         if ($exists) {
-            $session.Application.DoCmd.DeleteObject(2, $formName)   # acForm = 2
+            $session.Application.DoCmd.DeleteObject($script:AcForm, $formName)
             Write-MtkmLog -Level 'Info' -Message ("Removed the previous {0}" -f $formName)
         }
     }
 
-    $form = New-MtkmDashboardForm -Application $session.Application -FormName 'frmDashboard'
-    $session.Application.DoCmd.Save(2, 'frmDashboard')
+    New-MtkmDashboardForm -Application $session.Application
+    $defaultName = [string]$session.Application.Screen.ActiveForm.Name
+    Write-MtkmLog -Level 'Debug' -Message ("Access named the new form {0}; renaming it to frmDashboard." -f $defaultName)
+
+    # Save under the name Access chose, close it, then rename. Name is read-only,
+    # so this is the only route to a form that is called what the rest of the
+    # application expects.
+    $session.Application.DoCmd.Save($script:AcForm, $defaultName)
+    $session.Application.DoCmd.Close($script:AcForm, $defaultName, $script:AcSaveNo)
+    $session.Application.DoCmd.Rename('frmDashboard', $script:AcForm, $defaultName)
     Write-MtkmLog -Level 'Success' -Message 'frmDashboard created with nine indicator cards.'
 
     Write-MtkmStep -Number 3 -Title 'Attach the code-behind'
 
-    Set-MtkmFormCode -Application $session.Application -FormName 'frmDashboard' -Source $dashboardCode
-    $session.Application.DoCmd.Save(2, 'frmDashboard')
-    Write-MtkmLog -Level 'Success' -Message 'Event handlers attached to frmDashboard.'
+    $session.Application.DoCmd.OpenForm('frmDashboard', $script:AcDesign)
+    $lineCount = Set-MtkmFormCode -Application $session.Application -FormName 'frmDashboard' -Source $dashboardCode
+    Write-MtkmLog -Level 'Debug' -Message ("Code-behind holds {0} line(s)." -f $lineCount)
 
-    Write-MtkmStep -Number 4 -Title 'Verify the form exists'
+    $session.Application.RunCommand($script:AcCmdCompileAllModules)
+    $session.Application.DoCmd.Save($script:AcForm, 'frmDashboard')
+    $session.Application.DoCmd.Close($script:AcForm, 'frmDashboard', $script:AcSaveNo)
+    Write-MtkmLog -Level 'Success' -Message 'Event handlers attached to frmDashboard, project compiled.'
+
+    Write-MtkmStep -Number 4 -Title 'Make the database open as an application'
+
+    $startupDb = $session.Application.CurrentDb()
+    Set-MtkmStartupProperty -Database $startupDb -Name 'StartupForm' -Value 'frmDashboard' -Type 10
+    Set-MtkmStartupProperty -Database $startupDb -Name 'StartupShowDBWindow' -Value $false -Type 1
+    Set-MtkmStartupProperty -Database $startupDb -Name 'StartupShowStatusBar' -Value $false -Type 1
+    Write-MtkmLog -Level 'Success' -Message 'Double-clicking the ACCDB now opens frmDashboard, without the Navigation Pane.'
+
+    Write-MtkmStep -Number 5 -Title 'Verify the form exists'
 
     $verified = $false
     try {
@@ -372,9 +525,20 @@ try {
     if (-not $verified) {
         throw 'frmDashboard was not found after the build.'
     }
-    Write-MtkmLog -Level 'Success' -Message 'frmDashboard is present in the database.'
 
-    Write-MtkmStep -Number 5 -Title 'Save and close'
+    # Reopen in design view only to count the controls: a form that saved but
+    # lost its controls would still pass the name check above.
+    $controlCount = 0
+    try {
+        $session.Application.DoCmd.OpenForm('frmDashboard', $script:AcDesign)
+        $controlCount = [int]$session.Application.Screen.ActiveForm.Controls.Count
+        $session.Application.DoCmd.Close($script:AcForm, 'frmDashboard', $script:AcSaveNo)
+    } catch {
+        Write-MtkmLog -Level 'Warn' -Message ("Could not count the controls: {0}" -f $_.Exception.Message)
+    }
+    Write-MtkmLog -Level 'Success' -Message ("frmDashboard is present in the database with {0} control(s)." -f $controlCount)
+
+    Write-MtkmStep -Number 6 -Title 'Save and close'
 
     $session.Application.CloseCurrentDatabase()
     $session.IsOpenDatabase = $false

@@ -112,7 +112,11 @@ CREATE TABLE tblDocuments
     DocumentType        TEXT(40)  NOT NULL,
     AuthorID            LONG      NOT NULL,
     ReviewDueDate       DATETIME,
-    Keywords            TEXT(500),
+    -- MEMO, not TEXT(500): the ACE engine caps TEXT at 255 characters and
+    -- rejects a larger declared size outright. The 500-character limit stated
+    -- in build.config.psd1 (MaxKeywordsLength) is a rule enforced by
+    -- modValidation, not a column width.
+    Keywords            MEMO,
     CreatedAt           DATETIME  NOT NULL,
     UpdatedAt           DATETIME,
     IsArchived          YESNO     NOT NULL,

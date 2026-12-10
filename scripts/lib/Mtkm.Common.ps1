@@ -327,7 +327,11 @@ function Write-MtkmLog {
         }
     }
     if ($script:MtkmLogFile) {
-        Add-Content -LiteralPath $script:MtkmLogFile -Value $line -Encoding UTF8
+        # -WhatIf:$false because this is bookkeeping, not the operation the
+        # caller asked to simulate. Without it, a script invoked with -WhatIf
+        # prints a "What if: Performing the operation Add Content" line for
+        # every log entry and buries the one line the user wanted to see.
+        Add-Content -LiteralPath $script:MtkmLogFile -Value $line -Encoding UTF8 -WhatIf:$false
     }
 }
 
@@ -650,15 +654,22 @@ function Invoke-MtkmAccessSql {
     $executed = 0
 
     foreach ($statement in (Split-MtkmSqlBatch -Content $Sql)) {
-        $effective = Remove-MtkmSqlComments -Sql $statement
+        # Access SQL has no comment syntax: a leading "-- ..." line is parsed as
+        # an object name, and the engine answers "cannot find the input table or
+        # query '-- ====...'". The stripped text must therefore be what is
+        # executed, not merely what is tested for emptiness. This path only runs
+        # when Access automation is present, which is why the bug survived: on an
+        # Access Runtime machine the DAO builder in Mtkm.Ace.ps1 handles the file
+        # instead, and that one always stripped comments before executing.
+        $effective = (Remove-MtkmSqlComments -Sql $statement).Trim()
         if ([string]::IsNullOrWhiteSpace($effective)) { continue }
         try {
             # dbFailOnError = 128
-            $db.Execute($statement, 128)
+            $db.Execute($effective, 128)
             $executed++
         } catch {
             $failure = [pscustomobject]@{
-                Statement = ($statement -replace '\s+', ' ')
+                Statement = ($effective -replace '\s+', ' ')
                 Message   = $_.Exception.Message
             }
             if ($ContinueOnError) {
@@ -677,6 +688,34 @@ function Invoke-MtkmAccessSql {
 # ============================================================================
 # Design palette (mirrors modConstants.bas)
 # ============================================================================
+
+function ConvertTo-AccessColor {
+    <#
+    .SYNOPSIS
+        Converts #RRGGBB to the little-endian BGR long Access stores.
+
+    .DESCRIPTION
+        Access control colours are OLE_COLOR values: 0x00BBGGRR. Assigning the
+        hexadecimal form directly swaps red and blue on screen, which is why every
+        colour in this project goes through this function.
+
+        It lives at module level rather than inside New-MtkmPalette because the
+        form generators call it directly for colours that are not in the palette.
+        While it was nested, those calls failed with "not recognized as the name of
+        a cmdlet" - a nested function is only visible inside its parent.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$Hex
+    )
+
+    $clean = $Hex.TrimStart('#')
+    if ($clean.Length -ne 6) { throw "Colour must be #RRGGBB: $Hex" }
+    $r = [Convert]::ToInt32($clean.Substring(0, 2), 16)
+    $g = [Convert]::ToInt32($clean.Substring(2, 2), 16)
+    $b = [Convert]::ToInt32($clean.Substring(4, 2), 16)
+    return [int]($b * 65536 + $g * 256 + $r)
+}
 
 function New-MtkmPalette {
     <#
@@ -704,17 +743,6 @@ function New-MtkmPalette {
     #>
     [CmdletBinding()]
     param()
-
-    function ConvertTo-AccessColor {
-        param([Parameter(Mandatory)][string]$Hex)
-        $clean = $Hex.TrimStart('#')
-        if ($clean.Length -ne 6) { throw "Colour must be #RRGGBB: $Hex" }
-        $r = [Convert]::ToInt32($clean.Substring(0, 2), 16)
-        $g = [Convert]::ToInt32($clean.Substring(2, 2), 16)
-        $b = [Convert]::ToInt32($clean.Substring(4, 2), 16)
-        # OLE_COLOR = 0x00BBGGRR
-        return [int]($b * 65536 + $g * 256 + $r)
-    }
 
     $hex = [ordered]@{
         PrimaryNavy   = '#102A43'
@@ -884,3 +912,23 @@ function Get-MtkmFileRelativePath {
     }
     return $full
 }
+# ============================================================================
+# ACE / DAO data layer (Access-free build path)
+# ============================================================================
+# Dot-sourced here so every script that loads the common library also gains the
+# data-layer primitives. See Mtkm.Ace.ps1 for why both a COM path and an ACE
+# path exist: the Access Runtime ships the engine but not the automation server.
+. (Join-Path $PSScriptRoot 'Mtkm.Ace.ps1')
+# ============================================================================
+# Post-build database verification
+# ============================================================================
+# The Access-free half of Test-Application.ps1: object counts, row volumes,
+# business invariants and, most importantly, execution of every saved QueryDef.
+. (Join-Path $PSScriptRoot 'Mtkm.DatabaseTest.ps1')
+# ============================================================================
+# Screen preview (what each module would show, read from the built database)
+# ============================================================================
+# The forms do not exist yet, but the queries behind them do. These turn the
+# real rows into a document a reader can look at, labelled for what it is.
+. (Join-Path $PSScriptRoot 'Mtkm.ScreenPreview.ps1')
+. (Join-Path $PSScriptRoot 'Mtkm.ScreenPreviewHtml.ps1')

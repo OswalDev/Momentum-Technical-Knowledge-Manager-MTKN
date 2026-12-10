@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentum Technical Knowledge Manager &mdash; screen preview</title>
+<style>
+:root {
+  --navy: #102A43;
+  --blue: #1769AA;
+  --blue2: #2684C7;
+  --bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --text: #172B4D;
+  --text2: #64748B;
+  --ok: #21875B;
+  --warn: #D97706;
+  --err: #B42318;
+  --border: #DCE3EB;
+  --sidebar-active: #1C3D5A;
+  --muted: #9AA5B1;
+  --sidebar-w: 208px;
+  --header-h: 72px;
+  --card-w: 208px;
+  --card-h: 88px;
+  --card-gap: 20px;
+  --margin: 12px;
+  --frame-w: 1366px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 28px;
+  background: #0f1b26;
+  font-family: 'Segoe UI', 'Segoe UI Web (West European)', Tahoma, sans-serif;
+  color: var(--text);
+}
+.doc-head { max-width: var(--frame-w); margin: 0 auto 26px; color: #e8eef5; }
+.doc-head h1 { font-size: 22px; margin: 0 0 8px; font-weight: 600; letter-spacing: .2px; }
+.doc-head p { margin: 0 0 6px; font-size: 13px; line-height: 1.55; color: #b7c6d4; }
+.doc-head .meta { font-size: 12px; color: #8ea3b6; font-family: Consolas, monospace; }
+.badge-warn {
+  display: inline-block; margin: 10px 0 0; padding: 7px 12px; border-radius: 4px;
+  background: rgba(217,119,6,.16); border: 1px solid rgba(217,119,6,.5);
+  color: #f0b268; font-size: 12.5px; line-height: 1.5;
+}
+.screen { max-width: var(--frame-w); margin: 0 auto 34px; }
+.screen-caption {
+  color: #cbd8e4; font-size: 12px; margin: 0 0 8px 2px; font-family: Consolas, monospace;
+}
+.frame {
+  width: var(--frame-w); height: 700px; overflow: hidden; display: flex;
+  background: var(--bg); border: 1px solid #2c3e50; border-radius: 3px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+}
+.sidebar {
+  width: var(--sidebar-w); flex: 0 0 var(--sidebar-w); background: var(--navy);
+  padding: 14px 12px; color: #cfe0ee; display: flex; flex-direction: column; gap: 3px;
+}
+.brand {
+  font-size: 14px; font-weight: 700; color: #fff; letter-spacing: .4px;
+  padding: 4px 8px 14px; border-bottom: 1px solid rgba(255,255,255,.14); margin-bottom: 10px;
+}
+.brand small { display: block; font-size: 9.5px; font-weight: 400; color: #8fb0cb; letter-spacing: .3px; margin-top: 4px; }
+.nav-item { font-size: 12px; padding: 8px 10px; border-radius: 3px; color: #cfe0ee; }
+.nav-item.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+.main { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.header {
+  height: var(--header-h); flex: 0 0 var(--header-h); background: var(--surface);
+  border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex;
+  align-items: center; justify-content: space-between;
+}
+.header h2 { margin: 0; font-size: 17px; font-weight: 600; color: var(--text); }
+.header .form-name { font-size: 11px; color: var(--text2); font-family: Consolas, monospace; }
+/* The window is the specified 700px, but the content area scrolls: a dashboard
+   with nine indicators and four grids does not fit in 700px, and hiding the
+   overflow would silently drop the last two sections. */
+.content { flex: 1 1 auto; overflow-y: auto; padding: var(--margin); }
+.blurb { font-size: 11.5px; color: var(--text2); margin: 0 0 10px; }
+.cards { display: flex; flex-wrap: wrap; gap: var(--card-gap); margin-bottom: 12px; }
+.card {
+  width: var(--card-w); height: var(--card-h); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 3px; padding: 10px 12px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.card .value { font-size: 24px; font-weight: 700; color: var(--blue); line-height: 1; }
+.card .value.small { font-size: 13px; font-weight: 600; line-height: 1.25; word-break: break-word; }
+.card .label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: .6px; margin-top: 8px; }
+.section { margin-bottom: 12px; }
+.section h3 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .7px; color: var(--text2);
+  margin: 0 0 5px; font-weight: 600;
+}
+.section h3 span.q { color: var(--muted); font-family: Consolas, monospace; text-transform: none; letter-spacing: 0; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); }
+th {
+  text-align: left; font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--text2); background: #eef2f6; padding: 4px 7px; border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td { font-size: 11px; padding: 4px 7px; border-bottom: 1px solid #eef2f6; color: var(--text); }
+tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:nth-child(even) td { background: #fbfcfd; }
+.note { font-size: 10.5px; color: var(--text2); margin-top: 4px; }
+.err {
+  font-size: 11px; color: var(--err); background: #fdf2f1; border: 1px solid #f3c9c5;
+  padding: 6px 8px; border-radius: 3px;
+}
+.empty { font-size: 11px; color: var(--err); background: #fdf2f1; border: 1px solid #f3c9c5; padding: 6px 8px; border-radius: 3px; }
+.footer { max-width: var(--frame-w); margin: 0 auto; color: #8ea3b6; font-size: 11.5px; line-height: 1.6; }
+@media print {
+  body { background: #fff; padding: 0; }
+  .doc-head, .screen-caption, .footer { color: #000; }
+  /* On paper the window expands to its content, so nothing is clipped. */
+  .frame { box-shadow: none; border-color: #999; height: auto; }
+  .content { overflow: visible; }
+  .screen { page-break-after: always; }
+}
+</style>
+</head>
+<body>
+<div class="doc-head">
+<h1>Momentum Technical Knowledge Manager &mdash; screen preview</h1>
+<p>Eight screens, each showing the rows its own saved QueryDef returns from the built database. The layout, colours and spacing come from the same shared library the Access form generators use (<code>New-MtkmPalette</code>, <code>Get-MtkmLayout</code>), so this is what the interface is specified to look like. Each window is the specified 1366x700; where a screen holds more than fits, its content area scrolls, and printing expands the window so nothing is lost.</p>
+<p class="badge-warn"><strong>This is not the running application.</strong> The Access forms do not exist yet: <code>src/forms/</code> is empty and this machine has the Access Runtime, which cannot create forms. Every value below is real data read from the ACCDB; the window around it is a rendering of the specification, not a screenshot.</p>
+<p class="meta">Database: G:\VBackpack\Library\Projects\Momentum-Technical-Knowledge-Manager-MTKN\build\20261210-162427-final2\MomentumTechnicalKnowledgeManager.accdb<br>Generated: 2026-12-10 16:41 &middot; 8 screens</p>
+</div>
+<div class="screen">
+  <p class="screen-caption">frmDashboard &nbsp;&middot;&nbsp; Dashboard</p>
+  <div class="frame">
+    <div class="sidebar">
+      <div class="brand">Momentum Technical Knowledge Manager<small>Technical knowledge</small></div>
+      <div class="nav-item active">Dashboard</div>
+      <div class="nav-item">Documents</div>
+      <div class="nav-item">Procedures</div>
+      <div class="nav-item">Knowledge base</div>
+      <div class="nav-item">Salesforce cases</div>
+      <div class="nav-item">Version control</div>
+      <div class="nav-item">Reports</div>
+      <div class="nav-item">Settings</div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h2>Dashboard</h2>
+        <div class="form-name">frmDashboard</div>
+      </div>
+      <div class="content">
+        <p class="blurb">Live indicators read from the database on open; no cached figures.</p>
+<div class="section">
+  <h3>Key indicators <span class="q">qryDashboardCounters</span></h3>
+  <div class="cards">
+    <div class="card"><div class="value">30</div><div class="label">Total Documents</div></div>
+    <div class="card"><div class="value">30</div><div class="label">Published Documents</div></div>
+    <div class="card"><div class="value">1</div><div class="label">Draft Documents</div></div>
+    <div class="card"><div class="value">1</div><div class="label">Pending Review Documents</div></div>
+    <div class="card"><div class="value">20</div><div class="label">Approved Procedures</div></div>
+    <div class="card"><div class="value">30</div><div class="label">Reference Cases</div></div>
+    <div class="card"><div class="value">30</div><div class="label">Linked Cases</div></div>
+    <div class="card"><div class="value small">12/10/2026 16:26:34</div><div class="label">Last Import At</div></div>
+    <div class="card"><div class="value">5</div><div class="label">Upcoming Reviews</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Status distribution <span class="q">qryDashboardStatusDistribution</span></h3>
+  <table>
+    <thead><tr><th>Version Status</th><th>Status Count</th></tr></thead>
+    <tbody>
+      <tr><td>Draft</td><td class="num">1</td></tr>
+      <tr><td>Under Review</td><td class="num">1</td></tr>
+      <tr><td>Approved</td><td class="num">33</td></tr>
+      <tr><td>Archived</td><td class="num">5</td></tr>
+    </tbody>
+  </table>
+  <div class="note">4 row(s).</div>
+</div>
+
+<div class="section">
+  <h3>Documents by category <span class="q">qryDashboardDocumentsByCategory</span></h3>
+  <table>
+    <thead><tr><th>Category ID</th><th>Category Code</th><th>Category Name</th><th>Document Count</th></tr></thead>
+    <tbody>
+      <tr><td class="num">3</td><td>NETW</td><td>Networking</td><td class="num">6</td></tr>
+      <tr><td class="num">4</td><td>SIPX</td><td>SIP</td><td class="num">5</td></tr>
+      <tr><td class="num">6</td><td>DEVC</td><td>Device Configuration</td><td class="num">4</td></tr>
+      <tr><td class="num">5</td><td>RTPQ</td><td>RTP and Call Quality</td><td class="num">4</td></tr>
+      <tr><td class="num">8</td><td>ESCA</td><td>Technical Escalation</td><td class="num">4</td></tr>
+      <tr><td class="num">1</td><td>VOIP</td><td>VoIP</td><td class="num">3</td></tr>
+      <tr><td class="num">7</td><td>MONI</td><td>Monitoring</td><td class="num">2</td></tr>
+      <tr><td class="num">2</td><td>UCAA</td><td>UCaaS</td><td class="num">2</td></tr>
+    </tbody>
+  </table>
+  <div class="note">8 row(s).</div>
+</div>
+
+<div class="section">
+  <h3>Recently updated <span class="q">qryDashboardRecentlyUpdated</span></h3>
+  <table>
+    <thead><tr><th>Version ID</th><th>Document Code</th><th>Document Title</th><th>Major Version</th><th>Minor Version</th><th>Version Status</th><th>Created At</th><th>Approved At</th><th>Created By Name</th></tr></thead>
+    <tbody>
+      <tr><td class="num">32</td><td>DOC-DEV-004</td><td>Conference device audio tuning</td><td class="num">1</td><td class="num">1</td><td>Draft</td><td>12/05/2026 00:00:00</td><td></td><td>Camila Restrepo</td></tr>
+      <tr><td class="num">28</td><td>DOC-UCAA-002</td><td>Presence and messaging troubleshooting</td><td class="num">1</td><td class="num">1</td><td>Under Review</td><td>11/20/2026 00:00:00</td><td></td><td>Camila Restrepo</td></tr>
+      <tr><td class="num">20</td><td>DOC-ESC-003</td><td>Service restoration verification</td><td class="num">1</td><td class="num">0</td><td>Approved</td><td>10/11/2026 00:00:00</td><td>10/21/2026 00:00:00</td><td>Elena Marquez</td></tr>
+      <tr><td class="num">40</td><td>DOC-NET-006</td><td>SD-WAN path selection and voice quality</td><td class="num">1</td><td class="num">1</td><td>Approved</td><td>10/01/2026 00:00:00</td><td>10/11/2026 00:00:00</td><td>Diego Fuentes</td></tr>
+      <tr><td class="num">10</td><td>DOC-NET-003</td><td>DHCP scope and option verification</td><td class="num">1</td><td class="num">0</td><td>Approved</td><td>09/26/2026 00:00:00</td><td>10/06/2026 00:00:00</td><td>Diego Fuentes</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Showing 5 of 10 rows.</div>
+</div>
+
+<div class="section">
+  <h3>Upcoming reviews <span class="q">qryDashboardUpcomingReviews</span></h3>
+  <table>
+    <thead><tr><th>Document ID</th><th>Document Code</th><th>Document Title</th><th>Category Name</th><th>Review Due Date</th><th>Review State</th><th>Days Remaining</th><th>Author Name</th></tr></thead>
+    <tbody>
+      <tr><td class="num">3</td><td>DOC-NET-001</td><td>Packet loss investigation on the voice VLAN</td><td>Networking</td><td>11/25/2026 00:00:00</td><td>Overdue</td><td class="num">-15</td><td>Diego Fuentes</td></tr>
+      <tr><td class="num">24</td><td>DOC-UCAA-002</td><td>Presence and messaging troubleshooting</td><td>UCaaS</td><td>12/25/2026 00:00:00</td><td>Due soon</td><td class="num">15</td><td>Camila Restrepo</td></tr>
+      <tr><td class="num">15</td><td>DOC-SIP-004</td><td>SIP trunk connectivity verification</td><td>SIP</td><td>12/30/2026 00:00:00</td><td>Due soon</td><td class="num">20</td><td>Bruno Villalobos</td></tr>
+      <tr><td class="num">8</td><td>DOC-DEV-001</td><td>IP phone connectivity verification</td><td>Device Configuration</td><td>01/04/2027 00:00:00</td><td>Due soon</td><td class="num">25</td><td>Camila Restrepo</td></tr>
+      <tr><td class="num">20</td><td>DOC-ESC-003</td><td>Service restoration verification</td><td>Technical Escalation</td><td>01/09/2027 00:00:00</td><td>Due soon</td><td class="num">30</td><td>Elena Marquez</td></tr>
+    </tbody>
+  </table>
+  <div class="note">5 row(s).</div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen">
+  <p class="screen-caption">frmDocuments &nbsp;&middot;&nbsp; Documents</p>
+  <div class="frame">
+    <div class="sidebar">
+      <div class="brand">Momentum Technical Knowledge Manager<small>Technical knowledge</small></div>
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item active">Documents</div>
+      <div class="nav-item">Procedures</div>
+      <div class="nav-item">Knowledge base</div>
+      <div class="nav-item">Salesforce cases</div>
+      <div class="nav-item">Version control</div>
+      <div class="nav-item">Reports</div>
+      <div class="nav-item">Settings</div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h2>Documents</h2>
+        <div class="form-name">frmDocuments</div>
+      </div>
+      <div class="content">
+        <p class="blurb">The document register with an empty search box: every published document must appear.</p>
+<div class="section">
+  <h3>Register <span class="q">qryDocumentsList</span></h3>
+  <table>
+    <thead><tr><th>Document ID</th><th>Document Code</th><th>Document Title</th><th>Document Type</th><th>Category ID</th><th>Category Code</th><th>Category Name</th><th>Author Name</th><th>Review Due Date</th><th>Keywords</th><th>Is Archived</th><th>Created At</th><th>Updated At</th><th>Version ID</th><th>Major Version</th><th>Minor Version</th><th>Current Version</th><th>Current Status</th><th>Storage Type</th><th>File Location</th><th>Review State</th></tr></thead>
+    <tbody>
+      <tr><td class="num">8</td><td>DOC-DEV-001</td><td>IP phone connectivity verification</td><td>Runbook</td><td class="num">6</td><td>DEVC</td><td>Device Configuration</td><td>Camila Restrepo</td><td>01/04/2027 00:00:00</td><td>ip phone, dhcp option 66, provisioning, tftp, https, registration, power</td><td>False</td><td>04/24/2026 00:00:00</td><td></td><td class="num">8</td><td class="num">1</td><td class="num">1</td><td class="num">1.1</td><td>Approved</td><td>LocalFile</td><td>devices\DOC-DEV-001-v1.1.txt</td><td>Scheduled</td></tr>
+      <tr><td class="num">16</td><td>DOC-DEV-002</td><td>Device reboot and post-reboot verification</td><td>Checklist</td><td class="num">6</td><td>DEVC</td><td>Device Configuration</td><td>Camila Restrepo</td><td>09/16/2027 00:00:00</td><td>reboot, power cycle, provisioning, registration, firmware, verification</td><td>False</td><td>09/06/2026 00:00:00</td><td></td><td class="num">16</td><td class="num">1</td><td class="num">1</td><td class="num">1.1</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">25</td><td>DOC-DEV-003</td><td>Provisioning template reference</td><td>Configuration Guide</td><td class="num">6</td><td>DEVC</td><td>Device Configuration</td><td>Camila Restrepo</td><td>10/26/2027 00:00:00</td><td>provisioning, template, configuration, parameter, firmware, device family</td><td>False</td><td>08/17/2025 00:00:00</td><td></td><td class="num">30</td><td class="num">1</td><td class="num">1</td><td class="num">1.1</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">26</td><td>DOC-DEV-004</td><td>Conference device audio tuning</td><td>Configuration Guide</td><td class="num">6</td><td>DEVC</td><td>Device Configuration</td><td>Camila Restrepo</td><td>06/28/2027 00:00:00</td><td>conference, microphone, placement, echo, gain, tuning, trio</td><td>False</td><td>10/26/2025 00:00:00</td><td></td><td class="num">31</td><td class="num">1</td><td class="num">0</td><td class="num">1.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">18</td><td>DOC-ESC-001</td><td>Incident documentation standard</td><td>Policy</td><td class="num">8</td><td>ESCA</td><td>Technical Escalation</td><td>Elena Marquez</td><td>04/09/2027 00:00:00</td><td>documentation, case notes, evidence, closure, escalation, standard</td><td>False</td><td>02/13/2026 00:00:00</td><td></td><td class="num">18</td><td class="num">1</td><td class="num">0</td><td class="num">1.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">19</td><td>DOC-ESC-002</td><td>Salesforce case escalation criteria</td><td>Policy</td><td class="num">8</td><td>ESCA</td><td>Technical Escalation</td><td>Elena Marquez</td><td>01/24/2027 00:00:00</td><td>escalation, criteria, tier, vendor, evidence, salesforce, sla</td><td>False</td><td>05/14/2026 00:00:00</td><td></td><td class="num">19</td><td class="num">1</td><td class="num">2</td><td class="num">1.2</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">20</td><td>DOC-ESC-003</td><td>Service restoration verification</td><td>Checklist</td><td class="num">8</td><td>ESCA</td><td>Technical Escalation</td><td>Elena Marquez</td><td>01/09/2027 00:00:00</td><td>restoration, verification, soak, test call, monitoring, closure</td><td>False</td><td>10/11/2026 00:00:00</td><td></td><td class="num">20</td><td class="num">1</td><td class="num">0</td><td class="num">1.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">28</td><td>DOC-ESC-004</td><td>Evidence collection checklist for carrier escalation</td><td>Checklist</td><td class="num">8</td><td>ESCA</td><td>Technical Escalation</td><td>Elena Marquez</td><td>03/20/2027 00:00:00</td><td>carrier, escalation, evidence, capture, ladder, timestamps, ticket</td><td>False</td><td>01/14/2026 00:00:00</td><td></td><td class="num">36</td><td class="num">1</td><td class="num">1</td><td class="num">1.1</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">17</td><td>DOC-MON-001</td><td>Monitoring alert review procedure</td><td>Runbook</td><td class="num">7</td><td>MONI</td><td>Monitoring</td><td>Adriana Salcedo</td><td>02/18/2027 00:00:00</td><td>monitoring, alert, threshold, triage, noise, suppression, escalation</td><td>False</td><td>03/10/2025 00:00:00</td><td></td><td class="num">17</td><td class="num">2</td><td class="num">2</td><td class="num">2.2</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">27</td><td>DOC-MON-002</td><td>Threshold catalogue for voice monitoring</td><td>Reference</td><td class="num">7</td><td>MONI</td><td>Monitoring</td><td>Adriana Salcedo</td><td>02/03/2027 00:00:00</td><td>monitoring, threshold, metric, warning, critical, action, catalogue</td><td>False</td><td>11/10/2024 00:00:00</td><td></td><td class="num">34</td><td class="num">2</td><td class="num">0</td><td class="num">2.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">3</td><td>DOC-NET-001</td><td>Packet loss investigation on the voice VLAN</td><td>Runbook</td><td class="num">3</td><td>NETW</td><td>Networking</td><td>Diego Fuentes</td><td>11/25/2026 00:00:00</td><td>packet loss, voice vlan, qos, wan, handover, jitter buffer</td><td>False</td><td>11/05/2025 00:00:00</td><td></td><td class="num">3</td><td class="num">1</td><td class="num">1</td><td class="num">1.1</td><td>Approved</td><td>LocalFile</td><td>network\DOC-NET-001-v1.1.txt</td><td>Overdue</td></tr>
+      <tr><td class="num">9</td><td>DOC-NET-002</td><td>DNS resolution failure procedure</td><td>Troubleshooting Guide</td><td class="num">3</td><td>NETW</td><td>Networking</td><td>Diego Fuentes</td><td>04/19/2027 00:00:00</td><td>dns, resolution, srv, a record, resolver, nslookup, timeout</td><td>False</td><td>01/04/2026 00:00:00</td><td></td><td class="num">9</td><td class="num">2</td><td class="num">1</td><td class="num">2.1</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">10</td><td>DOC-NET-003</td><td>DHCP scope and option verification</td><td>Checklist</td><td class="num">3</td><td>NETW</td><td>Networking</td><td>Diego Fuentes</td><td>10/06/2027 00:00:00</td><td>dhcp, scope, option 66, option 150, lease, reservation, vlan</td><td>False</td><td>09/26/2026 00:00:00</td><td></td><td class="num">10</td><td class="num">1</td><td class="num">0</td><td class="num">1.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">11</td><td>DOC-NET-004</td><td>VLAN segmentation verification for voice</td><td>Runbook</td><td class="num">3</td><td>NETW</td><td>Networking</td><td>Diego Fuentes</td><td>06/03/2027 00:00:00</td><td>vlan, tagging, trunk, access port, native vlan, voice vlan, lldp</td><td>False</td><td>03/30/2025 00:00:00</td><td></td><td class="num">11</td><td class="num">1</td><td class="num">4</td><td class="num">1.4</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">12</td><td>DOC-NET-005</td><td>NAT and firewall review for hosted voice</td><td>Reference</td><td class="num">3</td><td>NETW</td><td>Networking</td><td>Diego Fuentes</td><td>11/15/2027 00:00:00</td><td>nat, firewall, alg, sip, rtp, port range, session timeout, hairpin</td><td>False</td><td>10/01/2024 00:00:00</td><td></td><td class="num">12</td><td class="num">3</td><td class="num">0</td><td class="num">3.0</td><td>Approved</td><td>LocalFile</td><td>network\DOC-NET-005-v3.0.txt</td><td>Scheduled</td></tr>
+      <tr><td class="num">30</td><td>DOC-NET-006</td><td>SD-WAN path selection and voice quality</td><td>Reference</td><td class="num">3</td><td>NETW</td><td>Networking</td><td>Diego Fuentes</td><td>09/11/2027 00:00:00</td><td>sd-wan, path selection, policy, probe, failover, voice quality, dscp</td><td>False</td><td>07/03/2026 00:00:00</td><td></td><td class="num">40</td><td class="num">1</td><td class="num">1</td><td class="num">1.1</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">2</td><td>DOC-RTP-001</td><td>One-way audio isolation procedure</td><td>Troubleshooting Guide</td><td class="num">5</td><td>RTPQ</td><td>RTP and Call Quality</td><td>Bruno Villalobos</td><td>01/19/2027 00:00:00</td><td>one-way audio, sdp, rtp, nat, codec, media path</td><td>False</td><td>06/13/2026 00:00:00</td><td></td><td class="num">2</td><td class="num">1</td><td class="num">3</td><td class="num">1.3</td><td>Approved</td><td>LocalFile</td><td>rtp\DOC-RTP-001-v1.3.txt</td><td>Scheduled</td></tr>
+      <tr><td class="num">4</td><td>DOC-RTP-002</td><td>High latency triage</td><td>Troubleshooting Guide</td><td class="num">5</td><td>RTPQ</td><td>RTP and Call Quality</td><td>Adriana Salcedo</td><td>07/08/2027 00:00:00</td><td>latency, rtt, one-way delay, mos, codec, threshold</td><td>False</td><td>07/13/2026 00:00:00</td><td></td><td class="num">4</td><td class="num">1</td><td class="num">0</td><td class="num">1.0</td><td>Approved</td><td>LocalFile</td><td>rtp\DOC-RTP-002-v1.0.txt</td><td>Scheduled</td></tr>
+      <tr><td class="num">5</td><td>DOC-RTP-003</td><td>Jitter diagnosis and buffer behaviour</td><td>Reference</td><td class="num">5</td><td>RTPQ</td><td>RTP and Call Quality</td><td>Adriana Salcedo</td><td>05/09/2027 00:00:00</td><td>jitter, adaptive buffer, rtp, burst, mos</td><td>False</td><td>07/08/2025 00:00:00</td><td></td><td class="num">5</td><td class="num">2</td><td class="num">0</td><td class="num">2.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">13</td><td>DOC-RTP-004</td><td>RTP troubleshooting with packet captures</td><td>Troubleshooting Guide</td><td class="num">5</td><td>RTPQ</td><td>RTP and Call Quality</td><td>Adriana Salcedo</td><td>08/07/2027 00:00:00</td><td>rtp, capture, wireshark, ssrc, codec, payload type, stream, mos</td><td>False</td><td>10/16/2025 00:00:00</td><td></td><td class="num">13</td><td class="num">1</td><td class="num">2</td><td class="num">1.2</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">1</td><td>DOC-SIP-001</td><td>SIP registration failure diagnostics</td><td>Troubleshooting Guide</td><td class="num">4</td><td>SIPX</td><td>SIP</td><td>Bruno Villalobos</td><td>03/15/2027 00:00:00</td><td>sip, registration, registrar, 401, 403, 408, transport, udp, tls</td><td>False</td><td>01/24/2026 00:00:00</td><td></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1.0</td><td>Approved</td><td>LocalFile</td><td>sip\DOC-SIP-001-v1.0.txt</td><td>Scheduled</td></tr>
+      <tr><td class="num">6</td><td>DOC-SIP-002</td><td>Inbound call failure triage</td><td>Troubleshooting Guide</td><td class="num">4</td><td>SIPX</td><td>SIP</td><td>Bruno Villalobos</td><td>02/08/2027 00:00:00</td><td>inbound, did, invite, trunk, translation, 404, 480, 503</td><td>False</td><td>03/25/2026 00:00:00</td><td></td><td class="num">6</td><td class="num">1</td><td class="num">2</td><td class="num">1.2</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">7</td><td>DOC-SIP-003</td><td>Outbound call failure triage</td><td>Troubleshooting Guide</td><td class="num">4</td><td>SIPX</td><td>SIP</td><td>Bruno Villalobos</td><td>08/17/2027 00:00:00</td><td>outbound, dial plan, authorisation, 403, 407, trunk, prefix</td><td>False</td><td>08/22/2026 00:00:00</td><td></td><td class="num">7</td><td class="num">1</td><td class="num">0</td><td class="num">1.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">15</td><td>DOC-SIP-004</td><td>SIP trunk connectivity verification</td><td>Runbook</td><td class="num">4</td><td>SIPX</td><td>SIP</td><td>Bruno Villalobos</td><td>12/30/2026 00:00:00</td><td>sip trunk, options ping, registration, credentials, capacity, sbc</td><td>False</td><td>07/28/2025 00:00:00</td><td></td><td class="num">15</td><td class="num">1</td><td class="num">5</td><td class="num">1.5</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">29</td><td>DOC-SIP-005</td><td>SIP response code reference</td><td>Reference</td><td class="num">4</td><td>SIPX</td><td>SIP</td><td>Bruno Villalobos</td><td>07/28/2027 00:00:00</td><td>sip, response code, 401, 403, 404, 408, 480, 486, 503, reference</td><td>False</td><td>12/25/2025 00:00:00</td><td></td><td class="num">38</td><td class="num">1</td><td class="num">1</td><td class="num">1.1</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">23</td><td>DOC-UCAA-001</td><td>Softphone deployment guide</td><td>Configuration Guide</td><td class="num">2</td><td>UCAA</td><td>UCaaS</td><td>Camila Restrepo</td><td>03/05/2027 00:00:00</td><td>softphone, ucaas, headset, presence, firewall, audio device, qos</td><td>False</td><td>05/29/2025 00:00:00</td><td></td><td class="num">26</td><td class="num">1</td><td class="num">1</td><td class="num">1.1</td><td>Approved</td><td>LocalFile</td><td>ucaas\DOC-UCAA-001-v1.1.txt</td><td>Scheduled</td></tr>
+      <tr><td class="num">24</td><td>DOC-UCAA-002</td><td>Presence and messaging troubleshooting</td><td>Troubleshooting Guide</td><td class="num">2</td><td>UCAA</td><td>UCaaS</td><td>Camila Restrepo</td><td>12/25/2026 00:00:00</td><td>presence, messaging, ucaas, subscription, websocket, cache, sync</td><td>False</td><td>03/25/2026 00:00:00</td><td></td><td class="num">27</td><td class="num">1</td><td class="num">0</td><td class="num">1.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">14</td><td>DOC-VOIP-001</td><td>Hosted PBX feature verification</td><td>Checklist</td><td class="num">1</td><td>VOIP</td><td>VoIP</td><td>Camila Restrepo</td><td>06/18/2027 00:00:00</td><td>hosted pbx, feature, hunt group, auto attendant, voicemail, forwarding, site</td><td>False</td><td>05/24/2026 00:00:00</td><td></td><td class="num">14</td><td class="num">1</td><td class="num">0</td><td class="num">1.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">21</td><td>DOC-VOIP-002</td><td>Dial plan reference for the hosted voice platform</td><td>Reference</td><td class="num">1</td><td>VOIP</td><td>VoIP</td><td>Camila Restrepo</td><td>05/19/2027 00:00:00</td><td>dial plan, prefix, destination class, transformation, national, international</td><td>False</td><td>01/09/2025 00:00:00</td><td></td><td class="num">22</td><td class="num">2</td><td class="num">0</td><td class="num">2.0</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+      <tr><td class="num">22</td><td>DOC-VOIP-003</td><td>Codec selection and bandwidth planning</td><td>Reference</td><td class="num">1</td><td>VOIP</td><td>VoIP</td><td>Adriana Salcedo</td><td>08/27/2027 00:00:00</td><td>codec, g711, g729, opus, bandwidth, overhead, dscp, planning</td><td>False</td><td>06/23/2024 00:00:00</td><td></td><td class="num">24</td><td class="num">1</td><td class="num">1</td><td class="num">1.1</td><td>Approved</td><td>InlineText</td><td></td><td>Scheduled</td></tr>
+    </tbody>
+  </table>
+  <div class="note">30 row(s).</div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen">
+  <p class="screen-caption">frmProcedures &nbsp;&middot;&nbsp; Standard Operating Procedures</p>
+  <div class="frame">
+    <div class="sidebar">
+      <div class="brand">Momentum Technical Knowledge Manager<small>Technical knowledge</small></div>
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item">Documents</div>
+      <div class="nav-item active">Procedures</div>
+      <div class="nav-item">Knowledge base</div>
+      <div class="nav-item">Salesforce cases</div>
+      <div class="nav-item">Version control</div>
+      <div class="nav-item">Reports</div>
+      <div class="nav-item">Settings</div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h2>Standard Operating Procedures</h2>
+        <div class="form-name">frmProcedures</div>
+      </div>
+      <div class="content">
+        <p class="blurb">The SOP register, then one procedure broken into its ordered steps and covered devices.</p>
+<div class="section">
+  <h3>Register <span class="q">qryProceduresList</span></h3>
+  <table>
+    <thead><tr><th>Procedure ID</th><th>Procedure Code</th><th>Is Active</th><th>Document ID</th><th>Document Code</th><th>Document Title</th><th>Is Archived</th><th>Category ID</th><th>Category Name</th><th>Version ID</th><th>Version Number</th><th>Version Status</th><th>Is Current Published</th><th>Procedure Version ID</th><th>Estimated Minutes</th><th>Author Name</th><th>Step Count</th><th>Device Count</th></tr></thead>
+    <tbody>
+      <tr><td class="num">8</td><td>SOP-DEV-001</td><td>True</td><td class="num">8</td><td>DOC-DEV-001</td><td>IP phone connectivity verification</td><td>False</td><td class="num">6</td><td>Device Configuration</td><td class="num">8</td><td class="num">1.1</td><td>Approved</td><td>True</td><td class="num">8</td><td class="num">30</td><td>Camila Restrepo</td><td class="num">7</td><td class="num">5</td></tr>
+      <tr><td class="num">16</td><td>SOP-DEV-002</td><td>True</td><td class="num">16</td><td>DOC-DEV-002</td><td>Device reboot and post-reboot verification</td><td>False</td><td class="num">6</td><td>Device Configuration</td><td class="num">16</td><td class="num">1.1</td><td>Approved</td><td>True</td><td class="num">16</td><td class="num">20</td><td>Camila Restrepo</td><td class="num">6</td><td class="num">6</td></tr>
+      <tr><td class="num">18</td><td>SOP-ESC-001</td><td>True</td><td class="num">18</td><td>DOC-ESC-001</td><td>Incident documentation standard</td><td>False</td><td class="num">8</td><td>Technical Escalation</td><td class="num">18</td><td class="num">1.0</td><td>Approved</td><td>True</td><td class="num">18</td><td class="num">10</td><td>Elena Marquez</td><td class="num">6</td><td class="num">3</td></tr>
+      <tr><td class="num">19</td><td>SOP-ESC-002</td><td>True</td><td class="num">19</td><td>DOC-ESC-002</td><td>Salesforce case escalation criteria</td><td>False</td><td class="num">8</td><td>Technical Escalation</td><td class="num">19</td><td class="num">1.2</td><td>Approved</td><td>True</td><td class="num">19</td><td class="num">15</td><td>Elena Marquez</td><td class="num">6</td><td class="num">4</td></tr>
+      <tr><td class="num">20</td><td>SOP-ESC-003</td><td>True</td><td class="num">20</td><td>DOC-ESC-003</td><td>Service restoration verification</td><td>False</td><td class="num">8</td><td>Technical Escalation</td><td class="num">20</td><td class="num">1.0</td><td>Approved</td><td>True</td><td class="num">20</td><td class="num">20</td><td>Elena Marquez</td><td class="num">5</td><td class="num">4</td></tr>
+      <tr><td class="num">17</td><td>SOP-MON-001</td><td>True</td><td class="num">17</td><td>DOC-MON-001</td><td>Monitoring alert review procedure</td><td>False</td><td class="num">7</td><td>Monitoring</td><td class="num">17</td><td class="num">2.2</td><td>Approved</td><td>True</td><td class="num">17</td><td class="num">15</td><td>Adriana Salcedo</td><td class="num">6</td><td class="num">3</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Showing 6 of 20 rows.</div>
+</div>
+
+<div class="section">
+  <h3>Steps of SOP-ID 1 <span class="q">qryProcedureSteps</span></h3>
+  <table>
+    <thead><tr><th>Step ID</th><th>Procedure Version ID</th><th>Step Number</th><th>Step Title</th><th>Step Instructions</th><th>Expected Result</th><th>Is Mandatory</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="num">1</td><td class="num">1</td><td>Confirm the endpoint has a valid network address</td><td>Read the IP address, mask and gateway from the endpoint menu. Confirm the address belongs to the voice scope, not the data scope.</td><td>An address inside the voice subnet with the voice VLAN gateway.</td><td>True</td></tr>
+      <tr><td class="num">2</td><td class="num">1</td><td class="num">2</td><td>Confirm the endpoint can reach the registrar</td><td>Ping the registrar name from the endpoint diagnostics if available. If not, capture traffic on the switch port and confirm the DNS query and the response.</td><td>The registrar name resolves and the address is reachable.</td><td>True</td></tr>
+      <tr><td class="num">3</td><td class="num">1</td><td class="num">3</td><td>Confirm the registrar address and transport</td><td>Compare the configured registrar, port and transport with the site profile in the platform. TLS requires port 5061 and a valid certificate chain.</td><td>Configuration matches the site profile exactly.</td><td>True</td></tr>
+      <tr><td class="num">4</td><td class="num">1</td><td class="num">4</td><td>Read the registration response code</td><td>Capture the REGISTER transaction. Identify whether a response was received and which code it carried.</td><td>A response code is identified, or its absence is proven.</td><td>True</td></tr>
+      <tr><td class="num">5</td><td class="num">1</td><td class="num">5</td><td>Interpret the response code</td><td>401 indicates a challenge not answered with credentials. 403 indicates rejected credentials. 408 indicates no answer at all. A repeated 5xx is a platform-side condition.</td><td>A cause category is identified from the response code.</td><td>True</td></tr>
+      <tr><td class="num">6</td><td class="num">1</td><td class="num">6</td><td>Verify credentials and account state</td><td>Check the auth identifier, the secret and whether the account is enabled in the platform. Re-enter the secret rather than assuming it is correct.</td><td>Credentials and account state confirmed.</td><td>False</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Showing 6 of 8 rows.</div>
+</div>
+
+<div class="section">
+  <h3>Devices covered by SOP-ID 1 <span class="q">qryProcedureDevices</span></h3>
+  <table>
+    <thead><tr><th>Procedure Device ID</th><th>Procedure Version ID</th><th>Device ID</th><th>Manufacturer</th><th>Model Name</th><th>Device Type</th><th>Is Active</th></tr></thead>
+    <tbody>
+      <tr><td class="num">5</td><td class="num">1</td><td class="num">15</td><td>AudioCodes</td><td>MP-114</td><td>Gateway</td><td>True</td></tr>
+      <tr><td class="num">1</td><td class="num">1</td><td class="num">1</td><td>Cisco</td><td>CP-8841</td><td>IP Phone</td><td>True</td></tr>
+      <tr><td class="num">4</td><td class="num">1</td><td class="num">8</td><td>Poly</td><td>Edge E350</td><td>IP Phone</td><td>True</td></tr>
+      <tr><td class="num">3</td><td class="num">1</td><td class="num">7</td><td>Poly</td><td>VVX 450</td><td>IP Phone</td><td>True</td></tr>
+      <tr><td class="num">2</td><td class="num">1</td><td class="num">5</td><td>Yealink</td><td>T54W</td><td>IP Phone</td><td>True</td></tr>
+    </tbody>
+  </table>
+  <div class="note">5 row(s).</div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen">
+  <p class="screen-caption">frmKnowledgeBase &nbsp;&middot;&nbsp; Knowledge base</p>
+  <div class="frame">
+    <div class="sidebar">
+      <div class="brand">Momentum Technical Knowledge Manager<small>Technical knowledge</small></div>
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item">Documents</div>
+      <div class="nav-item">Procedures</div>
+      <div class="nav-item active">Knowledge base</div>
+      <div class="nav-item">Salesforce cases</div>
+      <div class="nav-item">Version control</div>
+      <div class="nav-item">Reports</div>
+      <div class="nav-item">Settings</div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h2>Knowledge base</h2>
+        <div class="form-name">frmKnowledgeBase</div>
+      </div>
+      <div class="content">
+        <p class="blurb">One search field over documents and procedures. Here it is typed &quot;SIP&quot;.</p>
+<div class="section">
+  <h3>Results for &quot;SIP&quot; <span class="q">qryKnowledgeBaseSearch</span></h3>
+  <table>
+    <thead><tr><th>Result Kind</th><th>Entity ID</th><th>Version ID</th><th>Procedure Version ID</th><th>Result Code</th><th>Result Title</th><th>Category ID</th><th>Category Name</th><th>Version Status</th><th>Version Number</th><th>Result Summary</th><th>Result Keywords</th><th>Symptom Text</th><th>Cause Text</th><th>Step Count</th><th>Device Count</th><th>Published At</th></tr></thead>
+    <tbody>
+      <tr><td>Document</td><td class="num">28</td><td class="num">36</td><td class="num">0</td><td>DOC-ESC-004</td><td>Evidence collection checklist for carrier escalation</td><td class="num">8</td><td>Technical Escalation</td><td>Approved</td><td class="num">1.1</td><td>Adds the requirement to state the fault domain in the ticket subject.</td><td>carrier, escalation, evidence, capture, ladder, timestamps, ticket</td><td></td><td></td><td class="num">0</td><td class="num">0</td><td>09/21/2026 00:00:00</td></tr>
+      <tr><td>Document</td><td class="num">9</td><td class="num">9</td><td class="num">0</td><td>DOC-NET-002</td><td>DNS resolution failure procedure</td><td class="num">3</td><td>Networking</td><td>Approved</td><td class="num">2.1</td><td>Resolver-path verification for SIP service discovery.</td><td>dns, resolution, srv, a record, resolver, nslookup, timeout</td><td></td><td></td><td class="num">0</td><td class="num">0</td><td>01/19/2026 00:00:00</td></tr>
+      <tr><td>Document</td><td class="num">12</td><td class="num">12</td><td class="num">0</td><td>DOC-NET-005</td><td>NAT and firewall review for hosted voice</td><td class="num">3</td><td>Networking</td><td>Approved</td><td class="num">3.0</td><td>Port matrix and NAT behaviour requirements for the hosted voice service.</td><td>nat, firewall, alg, sip, rtp, port range, session timeout, hairpin</td><td></td><td></td><td class="num">0</td><td class="num">0</td><td>10/21/2024 00:00:00</td></tr>
+      <tr><td>Document</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td>DOC-SIP-001</td><td>SIP registration failure diagnostics</td><td class="num">4</td><td>SIP</td><td>Approved</td><td class="num">1.0</td><td>Baseline diagnostic sequence for registration failures on the hosted voice platform.</td><td>sip, registration, registrar, 401, 403, 408, transport, udp, tls</td><td></td><td></td><td class="num">0</td><td class="num">0</td><td>02/13/2026 00:00:00</td></tr>
+      <tr><td>Document</td><td class="num">6</td><td class="num">6</td><td class="num">0</td><td>DOC-SIP-002</td><td>Inbound call failure triage</td><td class="num">4</td><td>SIP</td><td>Approved</td><td class="num">1.2</td><td>Trunk-side versus platform-side isolation for inbound call failures.</td><td>inbound, did, invite, trunk, translation, 404, 480, 503</td><td></td><td></td><td class="num">0</td><td class="num">0</td><td>04/09/2026 00:00:00</td></tr>
+      <tr><td>Document</td><td class="num">7</td><td class="num">7</td><td class="num">0</td><td>DOC-SIP-003</td><td>Outbound call failure triage</td><td class="num">4</td><td>SIP</td><td>Approved</td><td class="num">1.0</td><td>Dial-plan, authorisation and trunk-capacity causes for outbound failures.</td><td>outbound, dial plan, authorisation, 403, 407, trunk, prefix</td><td></td><td></td><td class="num">0</td><td class="num">0</td><td>09/06/2026 00:00:00</td></tr>
+      <tr><td>Document</td><td class="num">15</td><td class="num">15</td><td class="num">0</td><td>DOC-SIP-004</td><td>SIP trunk connectivity verification</td><td class="num">4</td><td>SIP</td><td>Approved</td><td class="num">1.5</td><td>Trunk-side verification sequence including OPTIONS keepalive.</td><td>sip trunk, options ping, registration, credentials, capacity, sbc</td><td></td><td></td><td class="num">0</td><td class="num">0</td><td>08/12/2025 00:00:00</td></tr>
+      <tr><td>Document</td><td class="num">29</td><td class="num">38</td><td class="num">0</td><td>DOC-SIP-005</td><td>SIP response code reference</td><td class="num">4</td><td>SIP</td><td>Approved</td><td class="num">1.1</td><td>Adds 488 and the codec-negotiation note.</td><td>sip, response code, 401, 403, 404, 408, 480, 486, 503, reference</td><td></td><td></td><td class="num">0</td><td class="num">0</td><td>09/11/2026 00:00:00</td></tr>
+      <tr><td>Procedure</td><td class="num">8</td><td class="num">8</td><td class="num">8</td><td>SOP-DEV-001</td><td>IP phone connectivity verification</td><td class="num">6</td><td>Device Configuration</td><td>Approved</td><td class="num">1.1</td><td>Bring a new or replacement desk phone online by verifying each layer from power delivery to registration.</td><td>ip phone, dhcp option 66, provisioning, tftp, https, registration, power</td><td>The phone displays no service, is stuck on a provisioning screen, or boots to a default configuration. No extension number appears.</td><td>No PoE power on the port; port on the wrong VLAN; DHCP option for provisioning missing or wrong; provisioning service unreachable; firewall blocking the provisioning transport; firmware incompatible with the template.</td><td class="num">7</td><td class="num">5</td><td>05/09/2026 00:00:00</td></tr>
+      <tr><td>Procedure</td><td class="num">12</td><td class="num">12</td><td class="num">12</td><td>SOP-NET-005</td><td>NAT and firewall review for hosted voice</td><td class="num">3</td><td>Networking</td><td>Approved</td><td class="num">3.0</td><td>Verify that a customer firewall and NAT device permit hosted voice correctly, and identify whether NAT or filtering is the cause of a media fault.</td><td>nat, firewall, alg, sip, rtp, port range, session timeout, hairpin</td><td>Registration succeeds but calls have no audio. Calls drop after a fixed interval. Audio works inbound but not outbound, or the reverse.</td><td>Inbound RTP not permitted; SIP ALG rewriting addresses incorrectly; session timeout shorter than the registration or media interval; hairpin NAT not enabled for internal-to-internal calls through the public address.</td><td class="num">7</td><td class="num">4</td><td>10/21/2024 00:00:00</td></tr>
+      <tr><td>Procedure</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td>SOP-RTP-001</td><td>One-way audio isolation procedure</td><td class="num">5</td><td>RTP and Call Quality</td><td>Approved</td><td class="num">1.3</td><td>Determine why a connected call has audio in only one direction and restore two-way media.</td><td>one-way audio, sdp, rtp, nat, codec, media path</td><td>The call connects and rings, both parties answer, but only one party can be heard. The affected direction may be consistent or intermittent.</td><td>SDP offering an unreachable media address; one-way NAT binding because only the originating side sends media first; firewall permitting outbound but not inbound RTP; asymmetric return path; codec mismatch causing silent decode failure.</td><td class="num">8</td><td class="num">5</td><td>06/28/2026 00:00:00</td></tr>
+      <tr><td>Procedure</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td>SOP-SIP-001</td><td>SIP registration failure diagnostics</td><td class="num">4</td><td>SIP</td><td>Approved</td><td class="num">1.0</td><td>Determine why an endpoint is not registered with the hosted voice platform and either restore registration or escalate with evidence.</td><td>sip, registration, registrar, 401, 403, 408, transport, udp, tls</td><td>The endpoint shows no service, registration failed or a red icon. The extension is unreachable for internal and external calls. A previously working phone stops registering after a network or configuration change.</td><td>Transport blocked between endpoint and registrar; wrong registrar address or port; incorrect credentials or auth identifier; expired or invalid certificate on TLS; endpoint clock outside certificate validity; account disabled on the platform; provisioning not applied.</td><td class="num">8</td><td class="num">5</td><td>02/13/2026 00:00:00</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Showing 12 of 15 rows.</div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen">
+  <p class="screen-caption">frmReferenceCases &nbsp;&middot;&nbsp; Salesforce references</p>
+  <div class="frame">
+    <div class="sidebar">
+      <div class="brand">Momentum Technical Knowledge Manager<small>Technical knowledge</small></div>
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item">Documents</div>
+      <div class="nav-item">Procedures</div>
+      <div class="nav-item">Knowledge base</div>
+      <div class="nav-item active">Salesforce cases</div>
+      <div class="nav-item">Version control</div>
+      <div class="nav-item">Reports</div>
+      <div class="nav-item">Settings</div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h2>Salesforce references</h2>
+        <div class="form-name">frmReferenceCases</div>
+      </div>
+      <div class="content">
+        <p class="blurb">Read-only import of synthetic cases, with the run history that produced them.</p>
+<div class="section">
+  <h3>Cases <span class="q">qryReferenceCasesList</span></h3>
+  <table>
+    <thead><tr><th>Reference Case ID</th><th>Salesforce ID</th><th>Case Number</th><th>Case Subject</th><th>Case Status</th><th>Case Priority</th><th>Category ID</th><th>Category Name</th><th>Created Date</th><th>Closed Date</th><th>Source Modified At</th><th>Imported At</th><th>Is Archived</th><th>Linked Procedure Count</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>5001A000001Ab01QAA</td><td class="num">00001001</td><td>Desk phone will not register after office move</td><td>Closed</td><td>High</td><td></td><td></td><td>10/25/2026 00:00:00</td><td>10/27/2026 00:00:00</td><td>10/25/2026 00:00:00</td><td>12/10/2026 00:00:00</td><td>False</td><td class="num">2</td></tr>
+      <tr><td class="num">2</td><td>5001A000001Ab02QAA</td><td class="num">00001002</td><td>One-way audio on inbound calls only</td><td>Closed</td><td>Critical</td><td></td><td></td><td>10/27/2026 00:00:00</td><td>10/29/2026 00:00:00</td><td>10/27/2026 00:00:00</td><td>12/10/2026 00:00:00</td><td>False</td><td class="num">3</td></tr>
+      <tr><td class="num">3</td><td>5001A000001Ab03QAA</td><td class="num">00001003</td><td>Choppy audio every afternoon between 14:00 and 16:00</td><td>Closed</td><td>Medium</td><td></td><td></td><td>10/30/2026 00:00:00</td><td>11/06/2026 00:00:00</td><td>10/30/2026 00:00:00</td><td>12/10/2026 00:00:00</td><td>False</td><td class="num">1</td></tr>
+      <tr><td class="num">4</td><td>5001A000001Ab04QAA</td><td class="num">00001004</td><td>External calls fail from one department only</td><td>Closed</td><td>High</td><td></td><td></td><td>11/02/2026 00:00:00</td><td>11/03/2026 00:00:00</td><td>11/02/2026 00:00:00</td><td>12/10/2026 00:00:00</td><td>False</td><td class="num">1</td></tr>
+      <tr><td class="num">5</td><td>5001A000001Ab05QAA</td><td class="num">00001005</td><td>New handset stuck on provisioning screen</td><td>Closed</td><td>Medium</td><td></td><td></td><td>11/04/2026 00:00:00</td><td>11/04/2026 00:00:00</td><td>11/04/2026 00:00:00</td><td>12/10/2026 00:00:00</td><td>False</td><td class="num">2</td></tr>
+      <tr><td class="num">6</td><td>5001A000001Ab06QAA</td><td class="num">00001006</td><td>Calls drop after exactly thirty minutes</td><td>Closed</td><td>High</td><td></td><td></td><td>11/07/2026 00:00:00</td><td>11/09/2026 00:00:00</td><td>11/07/2026 00:00:00</td><td>12/10/2026 00:00:00</td><td>False</td><td class="num">1</td></tr>
+      <tr><td class="num">7</td><td>5001A000001Ab07QAA</td><td class="num">00001007</td><td>Conference room audio has echo at the far end</td><td>Closed</td><td>Low</td><td></td><td></td><td>11/09/2026 00:00:00</td><td>11/11/2026 00:00:00</td><td>11/09/2026 00:00:00</td><td>12/10/2026 00:00:00</td><td>False</td><td class="num">1</td></tr>
+      <tr><td class="num">8</td><td>5001A000001Ab08QAA</td><td class="num">00001008</td><td>Inbound number rings out for all callers</td><td>Closed</td><td>Critical</td><td></td><td></td><td>11/11/2026 00:00:00</td><td>11/12/2026 00:00:00</td><td>11/11/2026 00:00:00</td><td>12/10/2026 00:00:00</td><td>False</td><td class="num">1</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Showing 8 of 30 rows.</div>
+</div>
+
+<div class="section">
+  <h3>Import history <span class="q">qryImportHistoryList</span></h3>
+  <table>
+    <thead><tr><th>Import ID</th><th>File Name</th><th>Started At</th><th>Completed At</th><th>Duration Seconds</th><th>Total Rows</th><th>Inserted Rows</th><th>Updated Rows</th><th>Skipped Rows</th><th>Rejected Rows</th><th>Import Status</th><th>Import Notes</th><th>Error Count</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>database/seeds (synthetic demonstration data)</td><td>12/10/2026 16:26:34</td><td>12/10/2026 16:26:34</td><td class="num">0</td><td class="num">230</td><td class="num">230</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td>Completed</td><td>Seeded from the versioned seed files. All content is synthetic and fictional.</td><td class="num">0</td></tr>
+    </tbody>
+  </table>
+  <div class="note">1 row(s).</div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen">
+  <p class="screen-caption">frmVersionControl &nbsp;&middot;&nbsp; Version control</p>
+  <div class="frame">
+    <div class="sidebar">
+      <div class="brand">Momentum Technical Knowledge Manager<small>Technical knowledge</small></div>
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item">Documents</div>
+      <div class="nav-item">Procedures</div>
+      <div class="nav-item">Knowledge base</div>
+      <div class="nav-item">Salesforce cases</div>
+      <div class="nav-item active">Version control</div>
+      <div class="nav-item">Reports</div>
+      <div class="nav-item">Settings</div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h2>Version control</h2>
+        <div class="form-name">frmVersionControl</div>
+      </div>
+      <div class="content">
+        <p class="blurb">Every document version with its state. BR-10 allows at most one published version per document.</p>
+<div class="section">
+  <h3>Versions <span class="q">qryVersionHistoryReport</span></h3>
+  <table>
+    <thead><tr><th>Document Code</th><th>Document Title</th><th>Version Number</th><th>Version Status</th><th>Is Current Published</th><th>Change Summary</th><th>Created At</th><th>Reviewed At</th><th>Approved At</th><th>Created By Name</th><th>Reviewed By Name</th></tr></thead>
+    <tbody>
+      <tr><td>DOC-DEV-001</td><td>IP phone connectivity verification</td><td class="num">1.1</td><td>Approved</td><td>True</td><td>Added the HTTPS provisioning check used by newer firmware.</td><td>04/24/2026 00:00:00</td><td>05/04/2026 00:00:00</td><td>05/09/2026 00:00:00</td><td>Camila Restrepo</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-DEV-002</td><td>Device reboot and post-reboot verification</td><td class="num">1.1</td><td>Approved</td><td>True</td><td>Added the mandatory post-reboot registration check.</td><td>09/06/2026 00:00:00</td><td>09/11/2026 00:00:00</td><td>09/16/2026 00:00:00</td><td>Camila Restrepo</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-DEV-003</td><td>Provisioning template reference</td><td class="num">1.1</td><td>Approved</td><td>True</td><td>HTTPS provisioning default and the certificate validation note.</td><td>06/13/2026 00:00:00</td><td>06/23/2026 00:00:00</td><td>06/28/2026 00:00:00</td><td>Camila Restrepo</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-DEV-003</td><td>Provisioning template reference</td><td class="num">1.0</td><td>Archived</td><td>False</td><td>Initial approved version.</td><td>08/17/2025 00:00:00</td><td>08/27/2025 00:00:00</td><td>09/01/2025 00:00:00</td><td>Camila Restrepo</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-DEV-004</td><td>Conference device audio tuning</td><td class="num">1.1</td><td>Draft</td><td>False</td><td>Draft: dual-device rooms and gain balancing between the two units.</td><td>12/05/2026 00:00:00</td><td></td><td></td><td>Camila Restrepo</td><td></td></tr>
+      <tr><td>DOC-DEV-004</td><td>Conference device audio tuning</td><td class="num">1.0</td><td>Approved</td><td>True</td><td>Initial approved version.</td><td>10/26/2025 00:00:00</td><td>11/05/2025 00:00:00</td><td>11/10/2025 00:00:00</td><td>Camila Restrepo</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-ESC-001</td><td>Incident documentation standard</td><td class="num">1.0</td><td>Approved</td><td>True</td><td>Initial approved version.</td><td>02/13/2026 00:00:00</td><td>02/18/2026 00:00:00</td><td>02/23/2026 00:00:00</td><td>Elena Marquez</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-ESC-002</td><td>Salesforce case escalation criteria</td><td class="num">1.2</td><td>Approved</td><td>True</td><td>Clarified that MTKM does not compute or enforce an SLA.</td><td>05/14/2026 00:00:00</td><td>05/24/2026 00:00:00</td><td>05/29/2026 00:00:00</td><td>Elena Marquez</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-ESC-003</td><td>Service restoration verification</td><td class="num">1.0</td><td>Approved</td><td>True</td><td>Initial approved version.</td><td>10/11/2026 00:00:00</td><td>10/16/2026 00:00:00</td><td>10/21/2026 00:00:00</td><td>Elena Marquez</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-ESC-004</td><td>Evidence collection checklist for carrier escalation</td><td class="num">1.1</td><td>Approved</td><td>True</td><td>Added the fault-domain requirement in the ticket subject line.</td><td>09/11/2026 00:00:00</td><td>09/16/2026 00:00:00</td><td>09/21/2026 00:00:00</td><td>Elena Marquez</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-ESC-004</td><td>Evidence collection checklist for carrier escalation</td><td class="num">1.0</td><td>Approved</td><td>False</td><td>Initial approved version.</td><td>01/14/2026 00:00:00</td><td>01/24/2026 00:00:00</td><td>01/29/2026 00:00:00</td><td>Elena Marquez</td><td>Elena Marquez</td></tr>
+      <tr><td>DOC-MON-001</td><td>Monitoring alert review procedure</td><td class="num">2.2</td><td>Approved</td><td>True</td><td>Documented the maintenance-window suppression behaviour.</td><td>03/10/2025 00:00:00</td><td>03/20/2025 00:00:00</td><td>03/30/2025 00:00:00</td><td>Adriana Salcedo</td><td>Elena Marquez</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Showing 12 of 40 rows.</div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen">
+  <p class="screen-caption">frmReports &nbsp;&middot;&nbsp; Reports</p>
+  <div class="frame">
+    <div class="sidebar">
+      <div class="brand">Momentum Technical Knowledge Manager<small>Technical knowledge</small></div>
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item">Documents</div>
+      <div class="nav-item">Procedures</div>
+      <div class="nav-item">Knowledge base</div>
+      <div class="nav-item">Salesforce cases</div>
+      <div class="nav-item">Version control</div>
+      <div class="nav-item active">Reports</div>
+      <div class="nav-item">Settings</div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h2>Reports</h2>
+        <div class="form-name">frmReports</div>
+      </div>
+      <div class="content">
+        <p class="blurb">The saved queries each printable report is bound to.</p>
+<div class="section">
+  <h3>SOP register (rptSopRegister) <span class="q">qryReportSopRegister</span></h3>
+  <table>
+    <thead><tr><th>Procedure Code</th><th>Document Code</th><th>Document Title</th><th>Category Name</th><th>Sop Version</th><th>Sop Status</th><th>Is Published</th><th>Author Name</th><th>Review Due Date</th><th>Is Active</th></tr></thead>
+    <tbody>
+      <tr><td>SOP-DEV-001</td><td>DOC-DEV-001</td><td>IP phone connectivity verification</td><td>Device Configuration</td><td class="num">1.1</td><td>Approved</td><td>Yes</td><td>Camila Restrepo</td><td>01/04/2027 00:00:00</td><td>True</td></tr>
+      <tr><td>SOP-DEV-002</td><td>DOC-DEV-002</td><td>Device reboot and post-reboot verification</td><td>Device Configuration</td><td class="num">1.1</td><td>Approved</td><td>Yes</td><td>Camila Restrepo</td><td>09/16/2027 00:00:00</td><td>True</td></tr>
+      <tr><td>SOP-MON-001</td><td>DOC-MON-001</td><td>Monitoring alert review procedure</td><td>Monitoring</td><td class="num">2.2</td><td>Approved</td><td>Yes</td><td>Adriana Salcedo</td><td>02/18/2027 00:00:00</td><td>True</td></tr>
+      <tr><td>SOP-NET-001</td><td>DOC-NET-001</td><td>Packet loss investigation on the voice VLAN</td><td>Networking</td><td class="num">1.1</td><td>Approved</td><td>Yes</td><td>Diego Fuentes</td><td>11/25/2026 00:00:00</td><td>True</td></tr>
+      <tr><td>SOP-NET-002</td><td>DOC-NET-002</td><td>DNS resolution failure procedure</td><td>Networking</td><td class="num">2.1</td><td>Approved</td><td>Yes</td><td>Diego Fuentes</td><td>04/19/2027 00:00:00</td><td>True</td></tr>
+      <tr><td>SOP-NET-003</td><td>DOC-NET-003</td><td>DHCP scope and option verification</td><td>Networking</td><td class="num">1.0</td><td>Approved</td><td>Yes</td><td>Diego Fuentes</td><td>10/06/2027 00:00:00</td><td>True</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Showing 6 of 20 rows.</div>
+</div>
+
+<div class="section">
+  <h3>Procedure coverage (rptProcedureCoverage) <span class="q">qryReportProcedureCoverage</span></h3>
+  <table>
+    <thead><tr><th>Procedure Code</th><th>Document Code</th><th>Document Title</th><th>Category Name</th><th>Sop Version</th><th>Approved At</th><th>Step Count</th><th>Mandatory Step Count</th><th>Device Count</th><th>Case Count</th><th>Estimated Minutes</th></tr></thead>
+    <tbody>
+      <tr><td>SOP-DEV-001</td><td>DOC-DEV-001</td><td>IP phone connectivity verification</td><td>Device Configuration</td><td class="num">1.1</td><td>05/09/2026 00:00:00</td><td class="num">7</td><td class="num">6</td><td class="num">5</td><td class="num">2</td><td class="num">30</td></tr>
+      <tr><td>SOP-DEV-002</td><td>DOC-DEV-002</td><td>Device reboot and post-reboot verification</td><td>Device Configuration</td><td class="num">1.1</td><td>09/16/2026 00:00:00</td><td class="num">6</td><td class="num">6</td><td class="num">6</td><td class="num">2</td><td class="num">20</td></tr>
+      <tr><td>SOP-MON-001</td><td>DOC-MON-001</td><td>Monitoring alert review procedure</td><td>Monitoring</td><td class="num">2.2</td><td>03/30/2025 00:00:00</td><td class="num">6</td><td class="num">5</td><td class="num">3</td><td class="num">1</td><td class="num">15</td></tr>
+      <tr><td>SOP-NET-001</td><td>DOC-NET-001</td><td>Packet loss investigation on the voice VLAN</td><td>Networking</td><td class="num">1.1</td><td>11/20/2025 00:00:00</td><td class="num">8</td><td class="num">7</td><td class="num">4</td><td class="num">2</td><td class="num">35</td></tr>
+      <tr><td>SOP-NET-002</td><td>DOC-NET-002</td><td>DNS resolution failure procedure</td><td>Networking</td><td class="num">2.1</td><td>01/19/2026 00:00:00</td><td class="num">6</td><td class="num">5</td><td class="num">3</td><td class="num">1</td><td class="num">20</td></tr>
+      <tr><td>SOP-NET-003</td><td>DOC-NET-003</td><td>DHCP scope and option verification</td><td>Networking</td><td class="num">1.0</td><td>10/06/2026 00:00:00</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="num">2</td><td class="num">15</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Showing 6 of 20 rows.</div>
+</div>
+
+<div class="section">
+  <h3>Document catalogue (rptDocumentCatalog) <span class="q">qryReportDocumentCatalog</span></h3>
+  <table>
+    <thead><tr><th>Document Code</th><th>Document Title</th><th>Document Type</th><th>Category Code</th><th>Category Name</th><th>Author Name</th><th>Reviewed By Name</th><th>Current Version</th><th>Current Status</th><th>Review Due Date</th><th>Is Archived</th><th>Keywords</th><th>Created At</th><th>Updated At</th><th>Approved At</th></tr></thead>
+    <tbody>
+      <tr><td>DOC-DEV-001</td><td>IP phone connectivity verification</td><td>Runbook</td><td>DEVC</td><td>Device Configuration</td><td>Camila Restrepo</td><td>Elena Marquez</td><td class="num">1.1</td><td>Approved</td><td>01/04/2027 00:00:00</td><td>False</td><td>ip phone, dhcp option 66, provisioning, tftp, https, registration, power</td><td>04/24/2026 00:00:00</td><td></td><td>05/09/2026 00:00:00</td></tr>
+      <tr><td>DOC-DEV-002</td><td>Device reboot and post-reboot verification</td><td>Checklist</td><td>DEVC</td><td>Device Configuration</td><td>Camila Restrepo</td><td>Elena Marquez</td><td class="num">1.1</td><td>Approved</td><td>09/16/2027 00:00:00</td><td>False</td><td>reboot, power cycle, provisioning, registration, firmware, verification</td><td>09/06/2026 00:00:00</td><td></td><td>09/16/2026 00:00:00</td></tr>
+      <tr><td>DOC-DEV-003</td><td>Provisioning template reference</td><td>Configuration Guide</td><td>DEVC</td><td>Device Configuration</td><td>Camila Restrepo</td><td>Elena Marquez</td><td class="num">1.1</td><td>Approved</td><td>10/26/2027 00:00:00</td><td>False</td><td>provisioning, template, configuration, parameter, firmware, device family</td><td>08/17/2025 00:00:00</td><td></td><td>06/28/2026 00:00:00</td></tr>
+      <tr><td>DOC-DEV-004</td><td>Conference device audio tuning</td><td>Configuration Guide</td><td>DEVC</td><td>Device Configuration</td><td>Camila Restrepo</td><td>Elena Marquez</td><td class="num">1.0</td><td>Approved</td><td>06/28/2027 00:00:00</td><td>False</td><td>conference, microphone, placement, echo, gain, tuning, trio</td><td>10/26/2025 00:00:00</td><td></td><td>11/10/2025 00:00:00</td></tr>
+      <tr><td>DOC-MON-001</td><td>Monitoring alert review procedure</td><td>Runbook</td><td>MONI</td><td>Monitoring</td><td>Adriana Salcedo</td><td>Elena Marquez</td><td class="num">2.2</td><td>Approved</td><td>02/18/2027 00:00:00</td><td>False</td><td>monitoring, alert, threshold, triage, noise, suppression, escalation</td><td>03/10/2025 00:00:00</td><td></td><td>03/30/2025 00:00:00</td></tr>
+      <tr><td>DOC-MON-002</td><td>Threshold catalogue for voice monitoring</td><td>Reference</td><td>MONI</td><td>Monitoring</td><td>Adriana Salcedo</td><td>Elena Marquez</td><td class="num">2.0</td><td>Approved</td><td>02/03/2027 00:00:00</td><td>False</td><td>monitoring, threshold, metric, warning, critical, action, catalogue</td><td>11/10/2024 00:00:00</td><td></td><td>05/09/2026 00:00:00</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Showing 6 of 30 rows.</div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen">
+  <p class="screen-caption">frmSettings &nbsp;&middot;&nbsp; Settings and catalogs</p>
+  <div class="frame">
+    <div class="sidebar">
+      <div class="brand">Momentum Technical Knowledge Manager<small>Technical knowledge</small></div>
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item">Documents</div>
+      <div class="nav-item">Procedures</div>
+      <div class="nav-item">Knowledge base</div>
+      <div class="nav-item">Salesforce cases</div>
+      <div class="nav-item">Version control</div>
+      <div class="nav-item">Reports</div>
+      <div class="nav-item active">Settings</div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h2>Settings and catalogs</h2>
+        <div class="form-name">frmSettings</div>
+      </div>
+      <div class="content">
+        <p class="blurb">Runtime configuration stored in the database, and the category catalogue.</p>
+<div class="section">
+  <h3>Settings <span class="q">qrySettingsList</span></h3>
+  <table>
+    <thead><tr><th>Setting ID</th><th>Setting Key</th><th>Setting Value</th><th>Setting Description</th><th>Updated At</th></tr></thead>
+    <tbody>
+      <tr><td class="num">7</td><td>AllowNetworkPaths</td><td>False</td><td>Whether UNC paths may be used for local documents. False keeps files inside the configured repository.</td><td>12/10/2026 00:00:00</td></tr>
+      <tr><td class="num">1</td><td>ApplicationTitle</td><td>Momentum Technical Knowledge Manager</td><td>Caption used by the application shell and by exported report headers.</td><td>12/10/2026 00:00:00</td></tr>
+      <tr><td class="num">2</td><td>ApplicationVersion</td><td>1.0.0</td><td>Informational version shown on the settings screen.</td><td>12/10/2026 00:00:00</td></tr>
+      <tr><td class="num">5</td><td>DefaultReviewPeriodDays</td><td class="num">180</td><td>Number of days from approval until a document falls due for review.</td><td>12/10/2026 00:00:00</td></tr>
+      <tr><td class="num">3</td><td>DocumentRepositoryPath</td><td>..\..\data\documents</td><td>Root folder that holds local document files. Relative paths in tblDocumentVersions resolve against it.</td><td>12/10/2026 00:00:00</td></tr>
+      <tr><td class="num">4</td><td>ExportDirectoryPath</td><td>..\..\build\exports</td><td>Folder where PDF and XLSX exports are written by modReports.</td><td>12/10/2026 00:00:00</td></tr>
+      <tr><td class="num">6</td><td>ImportBatchSize</td><td class="num">250</td><td>Number of staged rows processed per transaction batch during a CSV import.</td><td>12/10/2026 00:00:00</td></tr>
+      <tr><td class="num">8</td><td>LastBackupAt</td><td></td><td>Timestamp of the last operator-performed database backup. Informational only.</td><td>12/10/2026 00:00:00</td></tr>
+      <tr><td class="num">9</td><td>SchemaVersion</td><td>1.0.0</td><td>Database schema version, used by the maintenance manual upgrade procedure.</td><td>12/10/2026 00:00:00</td></tr>
+    </tbody>
+  </table>
+  <div class="note">9 row(s).</div>
+</div>
+
+<div class="section">
+  <h3>Categories <span class="q">qryLookupCategories</span></h3>
+  <table>
+    <thead><tr><th>Category ID</th><th>Category Code</th><th>Category Name</th><th>Is Active</th></tr></thead>
+    <tbody>
+      <tr><td class="num">6</td><td>DEVC</td><td>Device Configuration</td><td>True</td></tr>
+      <tr><td class="num">7</td><td>MONI</td><td>Monitoring</td><td>True</td></tr>
+      <tr><td class="num">3</td><td>NETW</td><td>Networking</td><td>True</td></tr>
+      <tr><td class="num">5</td><td>RTPQ</td><td>RTP and Call Quality</td><td>True</td></tr>
+      <tr><td class="num">4</td><td>SIPX</td><td>SIP</td><td>True</td></tr>
+      <tr><td class="num">8</td><td>ESCA</td><td>Technical Escalation</td><td>True</td></tr>
+      <tr><td class="num">2</td><td>UCAA</td><td>UCaaS</td><td>True</td></tr>
+      <tr><td class="num">1</td><td>VOIP</td><td>VoIP</td><td>True</td></tr>
+    </tbody>
+  </table>
+  <div class="note">8 row(s).</div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+<p>Regenerate with <code>.\scripts\Generate-ScreenPreview.ps1</code>. The data is synthetic: every technician, device, document and case in this database is fictional.</p>
+</div>
+</body>
+</html>

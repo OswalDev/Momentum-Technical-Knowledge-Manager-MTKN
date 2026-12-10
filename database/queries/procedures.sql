@@ -28,17 +28,21 @@ SELECT
     d.IsArchived,
     c.CategoryID,
     c.CategoryName,
-    dv.VersionID,
-    dv.MajorVersion & "." & dv.MinorVersion AS VersionNumber,
-    dv.VersionStatus,
-    dv.IsCurrentPublished,
-    pv.ProcedureVersionID,
-    pv.EstimatedMinutes,
+    v.VersionID,
+    v.MajorVersion & "." & v.MinorVersion AS VersionNumber,
+    v.VersionStatus,
+    v.IsCurrentPublished,
+    v.ProcedureVersionID,
+    v.EstimatedMinutes,
     t.FullName AS AuthorName,
     (SELECT Count(*) FROM tblProcedureSteps AS s
-      WHERE s.ProcedureVersionID = pv.ProcedureVersionID) AS StepCount,
+      WHERE s.ProcedureVersionID = v.ProcedureVersionID) AS StepCount,
     (SELECT Count(*) FROM tblProcedureDevices AS pd
-      WHERE pd.ProcedureVersionID = pv.ProcedureVersionID) AS DeviceCount
+      WHERE pd.ProcedureVersionID = v.ProcedureVersionID) AS DeviceCount
+-- The "published version + its SOP content" pair is materialised as a derived
+-- table: the Jet/ACE engine allows only a single equality in an outer join's ON
+-- clause (otherwise "JOIN expression not supported"), so the IsCurrentPublished
+-- filter cannot sit next to the key comparison.
 FROM (((tblProcedures AS p
         INNER JOIN tblDocuments AS d
                 ON p.DocumentID = d.DocumentID)
@@ -46,20 +50,26 @@ FROM (((tblProcedures AS p
                ON d.CategoryID = c.CategoryID)
       LEFT JOIN tblTechnicians AS t
              ON d.AuthorID = t.TechnicianID)
-     LEFT JOIN (tblDocumentVersions AS dv
-                INNER JOIN tblProcedureVersions AS pv
-                        ON pv.VersionID = dv.VersionID)
-            ON dv.DocumentID = d.DocumentID
-           AND dv.IsCurrentPublished = True
+     LEFT JOIN (SELECT dv2.VersionID, dv2.DocumentID, dv2.MajorVersion,
+                       dv2.MinorVersion, dv2.VersionStatus, dv2.IsCurrentPublished,
+                       pv2.ProcedureVersionID, pv2.EstimatedMinutes,
+                       pv2.Symptoms, pv2.PossibleCauses, pv2.ProcedureObjective
+                  FROM tblDocumentVersions AS dv2
+                       INNER JOIN tblProcedureVersions AS pv2
+                               ON pv2.VersionID = dv2.VersionID
+                 WHERE dv2.IsCurrentPublished = True) AS v
+            ON d.DocumentID = v.DocumentID
 WHERE ([IncludeInactive] = True OR p.IsActive = True)
   AND ([CategoryID] = 0 OR d.CategoryID = [CategoryID])
-  AND ([StatusFilter] = "" OR dv.VersionStatus = [StatusFilter])
-  AND ([SearchText] = ""
+-- See qryDocumentsList.sql: a text parameter bound to '' reaches the engine as
+-- Null, so the neutral test must accept Null or it silently returns no rows.
+  AND ([StatusFilter] Is Null OR [StatusFilter] = "" OR v.VersionStatus = [StatusFilter])
+  AND ([SearchText] Is Null OR [SearchText] = ""
        OR p.ProcedureCode Like "*" & [SearchText] & "*"
        OR d.DocumentTitle Like "*" & [SearchText] & "*"
-       OR pv.Symptoms Like "*" & [SearchText] & "*"
-       OR pv.PossibleCauses Like "*" & [SearchText] & "*"
-       OR pv.ProcedureObjective Like "*" & [SearchText] & "*")
+       OR v.Symptoms Like "*" & [SearchText] & "*"
+       OR v.PossibleCauses Like "*" & [SearchText] & "*"
+       OR v.ProcedureObjective Like "*" & [SearchText] & "*")
 ORDER BY
     p.ProcedureCode;
 
@@ -98,17 +108,20 @@ SELECT
     pv.EstimatedMinutes,
     author.FullName AS AuthorName,
     reviewer.FullName AS ReviewedByName
-FROM ((((tblProcedureVersions AS pv
-         INNER JOIN tblProcedures AS p
-                 ON pv.ProcedureID = p.ProcedureID)
-        INNER JOIN tblDocumentVersions AS dv
-                ON pv.VersionID = dv.VersionID)
-       INNER JOIN tblDocuments AS d
-               ON dv.DocumentID = d.DocumentID)
-      INNER JOIN tblCategories AS c
-              ON d.CategoryID = c.CategoryID)
-     LEFT JOIN tblTechnicians AS author
-            ON dv.CreatedByID = author.TechnicianID
+-- Every join in the chain is parenthesised, and the two optional lookups sit
+-- inside the outermost parentheses. Jet/ACE rejects a join chain written flat, or
+-- an outer join appended after a closed chain ("JOIN expression not supported").
+FROM (((((tblProcedureVersions AS pv
+          INNER JOIN tblProcedures AS p
+                  ON pv.ProcedureID = p.ProcedureID)
+         INNER JOIN tblDocumentVersions AS dv
+                 ON pv.VersionID = dv.VersionID)
+        INNER JOIN tblDocuments AS d
+                ON dv.DocumentID = d.DocumentID)
+       INNER JOIN tblCategories AS c
+               ON d.CategoryID = c.CategoryID)
+      LEFT JOIN tblTechnicians AS author
+             ON dv.CreatedByID = author.TechnicianID)
      LEFT JOIN tblTechnicians AS reviewer
             ON dv.ReviewedByID = reviewer.TechnicianID
 WHERE pv.ProcedureVersionID = [ProcedureVersionID];
@@ -157,12 +170,19 @@ ORDER BY
 -- @@QUERY qryProcedureCoverage
 -- Procedure coverage matrix for the "procedure coverage" report: how many SOPs
 -- cover each device model, and how many steps a technician faces on that model.
+-- Access SQL has no Count(DISTINCT ...). The distinct count is expressed as
+-- Count(*) over the device's coverage rows, which is the same number because
+-- UX_ProcedureDevices_Pair makes (ProcedureVersionID, DeviceID) unique, so one
+-- device cannot list the same procedure version twice. Expressing it this way
+-- also removes the self-join the previous shape needed.
 SELECT
     dv.Manufacturer,
     dv.ModelName,
     dv.DeviceType,
     dv.IsActive,
-    Count(DISTINCT pd.ProcedureVersionID) AS ProcedureCount,
+    (SELECT Count(*)
+       FROM tblProcedureDevices AS pdc
+      WHERE pdc.DeviceID = dv.DeviceID) AS ProcedureCount,
     (SELECT Count(*)
        FROM tblProcedureSteps AS s
       WHERE s.ProcedureVersionID In
@@ -170,14 +190,6 @@ SELECT
                FROM tblProcedureDevices AS pd2
               WHERE pd2.DeviceID = dv.DeviceID)) AS TotalSteps
 FROM tblDevices AS dv
-     LEFT JOIN tblProcedureDevices AS pd
-            ON dv.DeviceID = pd.DeviceID
-GROUP BY
-    dv.DeviceID,
-    dv.Manufacturer,
-    dv.ModelName,
-    dv.DeviceType,
-    dv.IsActive
 ORDER BY
     dv.Manufacturer,
     dv.ModelName;

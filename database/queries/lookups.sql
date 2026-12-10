@@ -61,51 +61,104 @@ ORDER BY
     dv.ModelName;
 
 
+-- ----------------------------------------------------------------------------
+--  Vocabulary lookups
+-- ----------------------------------------------------------------------------
+--  The four queries below return a fixed list of allowed values rather than
+--  rows from a table. That is deliberate: a validation rule is enforced by the
+--  engine, so the control must offer every permitted value, including ones no
+--  record currently uses. Deriving the list from the data would silently shrink
+--  it.
+--
+--  Two engine constraints shape the text.
+--
+--  1. Every UNION branch carries a FROM. ACE rejects a saved query in which
+--     every branch selects only literals, answering error 3012 "Query input
+--     must contain at least one table or query" when the query is opened - not
+--     when it is created. SQLite accepts the datasource-less form, so the
+--     defect only appears against the real engine.
+--
+--  2. The anchor is an aggregate with no GROUP BY, so it yields exactly one row
+--     even when tblSettings is empty. The vocabulary length is therefore fixed
+--     regardless of any data.
+-- ----------------------------------------------------------------------------
+
+
 -- @@QUERY qryLookupDocumentTypes
 -- Document type vocabulary. Mirrors the ValidationRule on
 -- tblDocuments.DocumentType, so the combo can never offer a value the field
 -- would reject.
 SELECT 'Reference' AS DocumentType
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor01
 UNION ALL SELECT 'Runbook'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor02
 UNION ALL SELECT 'Network Diagram'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor03
 UNION ALL SELECT 'Configuration Guide'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor04
 UNION ALL SELECT 'Troubleshooting Guide'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor05
 UNION ALL SELECT 'Policy'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor06
 UNION ALL SELECT 'Standard Operating Procedure'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor07
 UNION ALL SELECT 'Checklist'
-UNION ALL SELECT 'Vendor Bulletin';
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor08
+UNION ALL SELECT 'Vendor Bulletin'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor09;
 
 
 -- @@QUERY qryLookupVersionStatuses
--- Workflow state vocabulary for filter combos.
+-- Workflow state vocabulary for filter combos. The four states are the only
+-- values tblDocumentVersions.VersionStatus accepts.
 SELECT 'Draft' AS VersionStatus
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor01
 UNION ALL SELECT 'Under Review'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor02
 UNION ALL SELECT 'Approved'
-UNION ALL SELECT 'Archived';
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor03
+UNION ALL SELECT 'Archived'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor04;
 
 
 -- @@QUERY qryLookupStorageTypes
+-- Storage vocabulary for tblDocumentVersions.StorageType.
 SELECT 'InlineText' AS StorageType
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor01
 UNION ALL SELECT 'LocalFile'
-UNION ALL SELECT 'ExternalLink';
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor02
+UNION ALL SELECT 'ExternalLink'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor03;
 
 
 -- @@QUERY qryLookupCaseStatuses
 -- Case status vocabulary, matching CsvAcceptedStatuses in build.config.psd1.
 SELECT 'New' AS CaseStatus
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor01
 UNION ALL SELECT 'Open'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor02
 UNION ALL SELECT 'In Progress'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor03
 UNION ALL SELECT 'Pending Customer'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor04
 UNION ALL SELECT 'Escalated'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor05
 UNION ALL SELECT 'Resolved'
-UNION ALL SELECT 'Closed';
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor06
+UNION ALL SELECT 'Closed'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor07;
 
 
 -- @@QUERY qryLookupCasePriorities
+-- Case priority vocabulary for tblReferenceCases.CasePriority.
 SELECT 'Critical' AS CasePriority
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor01
 UNION ALL SELECT 'High'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor02
 UNION ALL SELECT 'Medium'
-UNION ALL SELECT 'Low';
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor03
+UNION ALL SELECT 'Low'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor04;
 
 
 -- @@QUERY qrySettingsList

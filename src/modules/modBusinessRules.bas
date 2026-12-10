@@ -103,6 +103,7 @@ Public Function CanApproveVersion(ByVal VersionID As Long, _
 
     Dim db As DAO.Database
     Dim rs As DAO.Recordset
+    Dim precheckFailure As String
 
     Reason = ""
     CanApproveVersion = False
@@ -135,10 +136,15 @@ Public Function CanApproveVersion(ByVal VersionID As Long, _
     Exit Function
 
 Failed:
-    If Not rs Is Nothing Then
-        If rs.State <> 0 Then rs.Close
-    End If
-    Reason = "The approval pre-check could not run: " & Err.Description
+    precheckFailure = Err.Description
+
+    ' DAO recordsets have no State property - that is ADO - and using it here is
+    ' a compile error that stops the entire project compiling.
+    On Error Resume Next
+    If Not rs Is Nothing Then rs.Close
+    On Error GoTo 0
+
+    Reason = "The approval pre-check could not run: " & precheckFailure
 End Function
 '------------------------------------------------------------------------------
 ' PromoteVersion  (BR-10)
@@ -245,9 +251,12 @@ Public Function IsStepNumberAvailable(ByVal ProcedureVersionID As Long, _
     Exit Function
 
 Failed:
-    If Not rs Is Nothing Then
-        If rs.State <> 0 Then rs.Close
-    End If
+    ' DAO recordsets have no State property - that is ADO - and using it here is
+    ' a compile error that stops the entire project compiling.
+    On Error Resume Next
+    If Not rs Is Nothing Then rs.Close
+    On Error GoTo 0
+
     IsStepNumberAvailable = False
 End Function
 

@@ -38,21 +38,41 @@ ORDER BY
 -- Controlled vocabulary of protocols and transports a support technician
 -- recognises. Fixed reference data: the schema does not model protocols as
 -- entities, and adding a seventeenth table is outside the specified design.
-SELECT
-    'SIP' AS ProtocolName
+--
+-- Every UNION branch carries a FROM. ACE rejects a saved query whose branches
+-- select only literals, answering error 3012 "Query input must contain at least
+-- one table or query" when the query is opened - not when it is created, so the
+-- defect is invisible until the query is actually run. The anchor is an
+-- aggregate without GROUP BY, which is exactly one row even for an empty
+-- tblSettings, so the vocabulary length never depends on data.
+SELECT 'SIP' AS ProtocolName
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor01
 UNION ALL SELECT 'SDP'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor02
 UNION ALL SELECT 'RTP'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor03
 UNION ALL SELECT 'SRTP'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor04
 UNION ALL SELECT 'TLS'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor05
 UNION ALL SELECT 'TCP'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor06
 UNION ALL SELECT 'UDP'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor07
 UNION ALL SELECT 'DNS'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor08
 UNION ALL SELECT 'DHCP'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor09
 UNION ALL SELECT 'NTP'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor10
 UNION ALL SELECT 'HTTP'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor11
 UNION ALL SELECT 'MGCP'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor12
 UNION ALL SELECT 'SCCP'
-UNION ALL SELECT 'H.323';
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor13
+UNION ALL SELECT 'H.323'
+  FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor14;
 
 
 -- @@QUERY qryLookupManufacturers
@@ -76,7 +96,9 @@ SELECT
     dv.DeviceType
 FROM tblDevices AS dv
 WHERE dv.IsActive = True
-  AND ([Manufacturer] = '' OR dv.Manufacturer = [Manufacturer])
+-- A text parameter bound to '' reaches the engine as Null, so the neutral test
+-- must accept Null first. See qryDocumentsList.sql for the full explanation.
+  AND ([Manufacturer] Is Null OR [Manufacturer] = '' OR dv.Manufacturer = [Manufacturer])
 ORDER BY
     dv.Manufacturer,
     dv.ModelName;
@@ -132,18 +154,18 @@ WHERE d.IsArchived = False
   AND dv.IsCurrentPublished = True
   AND ([ResultKind] = 'All' OR [ResultKind] = 'Document')
   AND ([CategoryID] = 0 OR d.CategoryID = [CategoryID])
-  AND ([ServiceText] = '' OR c.CategoryName = [ServiceText])
-  AND ([SearchText] = ''
+  AND ([ServiceText] Is Null OR [ServiceText] = '' OR c.CategoryName = [ServiceText])
+  AND ([SearchText] Is Null OR [SearchText] = ''
        OR d.DocumentCode Like '*' & [SearchText] & '*'
        OR d.DocumentTitle Like '*' & [SearchText] & '*'
        OR d.Keywords Like '*' & [SearchText] & '*'
        OR dv.VersionSummary Like '*' & [SearchText] & '*'
        OR dv.DocumentContent Like '*' & [SearchText] & '*')
-  AND ([ProtocolText] = ''
+  AND ([ProtocolText] Is Null OR [ProtocolText] = ''
        OR d.Keywords Like '*' & [ProtocolText] & '*'
        OR dv.VersionSummary Like '*' & [ProtocolText] & '*'
        OR dv.DocumentContent Like '*' & [ProtocolText] & '*')
-  AND ([Manufacturer] = ''
+  AND ([Manufacturer] Is Null OR [Manufacturer] = ''
        OR d.DocumentID In
           (SELECT p1.DocumentID
              FROM (tblProcedures AS p1
@@ -183,31 +205,35 @@ FROM (((tblProcedures AS p
        INNER JOIN tblCategories AS c
                ON d.CategoryID = c.CategoryID)
       INNER JOIN tblDocumentVersions AS dv
-              ON dv.DocumentID = d.DocumentID
-             AND dv.IsCurrentPublished = True)
+              ON dv.DocumentID = d.DocumentID)
      INNER JOIN tblProcedureVersions AS pv
              ON pv.VersionID = dv.VersionID
+-- "Is the published version" is a filter, not a join predicate. Jet/ACE allows
+-- only a single equality in an outer join's ON clause, and it rejects a
+-- compound ON with "JOIN expression not supported". Putting the test in WHERE
+-- is equivalent for an INNER JOIN and is accepted.
 WHERE p.IsActive = True
   AND d.IsArchived = False
   AND dv.VersionStatus = 'Approved'
+  AND dv.IsCurrentPublished = True
   AND ([ResultKind] = 'All' OR [ResultKind] = 'Procedure')
   AND ([CategoryID] = 0 OR d.CategoryID = [CategoryID])
-  AND ([ServiceText] = '' OR c.CategoryName = [ServiceText])
-  AND ([Manufacturer] = ''
+  AND ([ServiceText] Is Null OR [ServiceText] = '' OR c.CategoryName = [ServiceText])
+  AND ([Manufacturer] Is Null OR [Manufacturer] = ''
        OR pv.ProcedureVersionID In
           (SELECT pdm.ProcedureVersionID
              FROM tblProcedureDevices AS pdm
                   INNER JOIN tblDevices AS devm
                           ON pdm.DeviceID = devm.DeviceID
             WHERE devm.Manufacturer = [Manufacturer]))
-  AND ([ModelName] = ''
+  AND ([ModelName] Is Null OR [ModelName] = ''
        OR pv.ProcedureVersionID In
           (SELECT pdn.ProcedureVersionID
              FROM tblProcedureDevices AS pdn
                   INNER JOIN tblDevices AS devn
                           ON pdn.DeviceID = devn.DeviceID
             WHERE devn.ModelName = [ModelName]))
-  AND ([SearchText] = ''
+  AND ([SearchText] Is Null OR [SearchText] = ''
        OR p.ProcedureCode Like '*' & [SearchText] & '*'
        OR d.DocumentTitle Like '*' & [SearchText] & '*'
        OR d.Keywords Like '*' & [SearchText] & '*'
@@ -224,7 +250,7 @@ WHERE p.IsActive = True
             WHERE sx.StepTitle Like '*' & [SearchText] & '*'
                OR sx.StepInstructions Like '*' & [SearchText] & '*'
                OR sx.ExpectedResult Like '*' & [SearchText] & '*'))
-  AND ([ProtocolText] = ''
+  AND ([ProtocolText] Is Null OR [ProtocolText] = ''
        OR pv.Symptoms Like '*' & [ProtocolText] & '*'
        OR pv.PossibleCauses Like '*' & [ProtocolText] & '*'
        OR pv.ProcedureObjective Like '*' & [ProtocolText] & '*'

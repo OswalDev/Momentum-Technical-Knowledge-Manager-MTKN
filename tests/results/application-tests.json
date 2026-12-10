@@ -1,0 +1,81 @@
+﻿{
+    "Success":  true,
+    "Passed":  14,
+    "Failed":  0,
+    "Total":  14,
+    "DatabasePath":  "G:\\VBackpack\\Library\\Projects\\Momentum-Technical-Knowledge-Manager-MTKN\\build\\20261210-162427-final2\\MomentumTechnicalKnowledgeManager.accdb",
+    "ExecutedAt":  "2026-12-10T16:37:27.9317571-05:00",
+    "ScriptHost":  "5.1.19041.6456",
+    "Checks":  [
+                   {
+                       "Check":  "Build report exists",
+                       "Passed":  true,
+                       "Detail":  "build\\reports\\build-report.json"
+                   },
+                   {
+                       "Check":  "VBA module sources present",
+                       "Passed":  true,
+                       "Detail":  "4 file(s)"
+                   },
+                   {
+                       "Check":  "Every module is an importable export",
+                       "Passed":  true,
+                       "Detail":  ""
+                   },
+                   {
+                       "Check":  "All 16 tables exist",
+                       "Passed":  true,
+                       "Detail":  "missing: "
+                   },
+                   {
+                       "Check":  "All 17 relations exist",
+                       "Passed":  true,
+                       "Detail":  "missing: "
+                   },
+                   {
+                       "Check":  "Every relation enforces referential integrity",
+                       "Passed":  true,
+                       "Detail":  "unenforced: "
+                   },
+                   {
+                       "Check":  "All 67 QueryDefs exist",
+                       "Passed":  true,
+                       "Detail":  "missing: "
+                   },
+                   {
+                       "Check":  "Every QueryDef executes",
+                       "Passed":  true,
+                       "Detail":  "failed: "
+                   },
+                   {
+                       "Check":  "Dashboard query returns a row",
+                       "Passed":  true,
+                       "Detail":  ""
+                   },
+                   {
+                       "Check":  "Dashboard row carries nine indicators",
+                       "Passed":  true,
+                       "Detail":  "9 field(s)"
+                   },
+                   {
+                       "Check":  "BR-10: at most one published version per document",
+                       "Passed":  true,
+                       "Detail":  ""
+                   },
+                   {
+                       "Check":  "No orphaned document versions",
+                       "Passed":  true,
+                       "Detail":  "0 orphan(s)"
+                   },
+                   {
+                       "Check":  "frmDashboard exists",
+                       "Passed":  true,
+                       "Detail":  ""
+                   },
+                   {
+                       "Check":  "modDashboard is installed",
+                       "Passed":  true,
+                       "Detail":  ""
+                   }
+               ]
+}

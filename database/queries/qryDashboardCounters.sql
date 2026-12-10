@@ -57,4 +57,13 @@ SELECT
        FROM tblDocuments
       WHERE IsArchived = False
         AND ReviewDueDate Is Not Null
-        AND ReviewDueDate <= (Date() + 30)) AS UpcomingReviews;
+        AND ReviewDueDate <= (Date() + 30)) AS UpcomingReviews
+-- ACE requires a datasource for every saved query: a statement whose SELECT list
+-- holds only scalar subqueries is rejected when it is opened, with error 3012
+-- "Query input must contain at least one table or query". SQLite accepts such a
+-- statement, which is why this only surfaced against the real engine.
+--
+-- The anchor is an aggregate with no GROUP BY, so it yields exactly one row even
+-- when tblSettings is empty. That keeps the dashboard at one row / nine
+-- indicators without depending on any particular settings row existing.
+FROM (SELECT Count(*) AS AnchorValue FROM tblSettings) AS anchor;

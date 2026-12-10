@@ -64,6 +64,7 @@ Public Sub WriteAuditEntry( _
 
     Dim db As DAO.Database
     Dim rs As DAO.Recordset
+    Dim failureReason As String
 
     On Error GoTo Failed
 
@@ -83,12 +84,19 @@ Public Sub WriteAuditEntry( _
     Exit Sub
 
 Failed:
-    If Not rs Is Nothing Then
-        If rs.State <> 0 Then rs.Close
-    End If
+    ' Capture the message first: the close below runs under On Error Resume Next
+    ' and would otherwise replace Err.
+    failureReason = Err.Description
+
+    ' DAO recordsets have no State property - that is ADO - and using it here is
+    ' a compile error that stops the entire project compiling.
+    On Error Resume Next
+    If Not rs Is Nothing Then rs.Close
+    On Error GoTo 0
+
     ' Deliberately swallowed: see the module header. The failure is visible in
     ' the Immediate window rather than interrupting the user's operation.
-    Debug.Print "AUDIT FAILURE (" & ActionType & " " & EntityName & "): " & Err.Description
+    Debug.Print "AUDIT FAILURE (" & ActionType & " " & EntityName & "): " & failureReason
 End Sub
 
 '------------------------------------------------------------------------------

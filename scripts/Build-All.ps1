@@ -20,6 +20,23 @@
     that already violates it fails, and a build that only discovers the violation
     at the end wastes the whole run.
 
+    Two build profiles
+    ------------------
+    The application is split between a data layer, which the ACE database engine
+    can create on its own, and a presentation layer - forms, reports and VBA
+    standard modules - which consists of design-time objects owned by the Access
+    VBE and therefore requires the Microsoft Access automation object model.
+
+    FullAccess  Microsoft Access COM is available. All seven stages run.
+    DataOnly    Only the ACE engine is present, as on a machine running the free
+                Access Runtime or the standalone Access Database Engine. Stages
+                1-4 run and Test-Database.ps1 verifies the result; modules,
+                forms, reports and Test-Application are recorded as blocked,
+                with the reason, instead of being silently skipped.
+
+    The profile is detected, never configured, so the same command behaves
+    correctly on either machine and the build report states which one ran.
+
 .PARAMETER SkipSeed
     Build the schema without the demonstration data. Useful when checking that
     the DDL itself is valid.
@@ -114,17 +131,30 @@ function Invoke-MtkmStage {
 # ---------------------------------------------------------------------------
 Write-MtkmStep -Number 1 -Title 'Check the build environment'
 
-$access = Test-MtkmAccessAvailability
-if (-not $access.Available) {
-    Write-MtkmLog -Level 'Error' -Message $access.Reason
-    Write-MtkmLog -Level 'Error' -Message 'A full build needs Microsoft Access. Nothing has been changed.'
-    throw 'Microsoft Access is not available, so the build cannot start.'
+$capability = Get-MtkmBuildCapability
+if ($capability.Mode -eq 'None') {
+    Write-MtkmLog -Level 'Error' -Message $capability.Reason
+    Write-MtkmLog -Level 'Error' -Message 'Nothing has been changed.'
+    throw 'Neither Microsoft Access nor the ACE engine is available, so the build cannot start.'
 }
-Write-MtkmLog -Level 'Success' -Message ("Access {0} ({1}-bit)" -f $access.Version, $access.Bitness)
+
+# Two profiles, because the design-time objects are owned by the Access VBE:
+#   FullAccess  data layer + forms + reports + VBA modules.
+#   DataOnly    data layer only (ACE through DAO).
+$canBuildPresentation = $capability.CanBuildPresentation
+
+if ($canBuildPresentation) {
+    Write-MtkmLog -Level 'Success' -Message ("Microsoft Access {0} automation available: full build." -f $capability.AccessVersion)
+} else {
+    Write-MtkmLog -Level 'Warn' -Message 'Microsoft Access automation is not available (the Access Runtime and the standalone ACE engine do not expose it).'
+    Write-MtkmLog -Level 'Warn' -Message 'This run builds the complete data layer and records the module, form and report stages as BLOCKED.'
+    Write-MtkmLog -Level 'Info' -Message ("Data engine: {0} (version {1})." -f $capability.AceProgId, $capability.AceVersion)
+}
 
 $required = @(
     'Build-Database.ps1', 'Build-Relationships.ps1', 'Build-Queries.ps1',
-    'Seed-Database.ps1', 'Build-Modules.ps1', 'Build-Forms.ps1'
+    'Seed-Database.ps1', 'Build-Modules.ps1', 'Build-Forms.ps1',
+    'Test-Database.ps1'
 )
 foreach ($script in $required) {
     $path = Join-Path $PSScriptRoot $script
@@ -150,16 +180,39 @@ if ($SkipSeed) {
     Invoke-MtkmStage -Name 'Seed' -ScriptPath (Join-Path $PSScriptRoot 'Seed-Database.ps1')
 }
 
-Invoke-MtkmStage -Name 'Modules' -ScriptPath (Join-Path $PSScriptRoot 'Build-Modules.ps1')
+# ---------------------------------------------------------------------------
+# Design-time objects: only possible with full Microsoft Access
+# ---------------------------------------------------------------------------
+$script:BlockedStages = New-Object System.Collections.Generic.List[string]
 
-Invoke-MtkmStage -Name 'Forms' -ScriptPath (Join-Path $PSScriptRoot 'Build-Forms.ps1')
+if ($canBuildPresentation) {
+    Invoke-MtkmStage -Name 'Modules' -ScriptPath (Join-Path $PSScriptRoot 'Build-Modules.ps1')
+    Invoke-MtkmStage -Name 'Forms' -ScriptPath (Join-Path $PSScriptRoot 'Build-Forms.ps1')
 
-if (-not $SkipTests) {
-    $testScript = Join-Path $PSScriptRoot 'Test-Application.ps1'
-    if (Test-Path -LiteralPath $testScript) {
-        Invoke-MtkmStage -Name 'Tests' -ScriptPath $testScript
-    } else {
-        Write-MtkmLog -Level 'Warn' -Message 'Test-Application.ps1 is not present, so the built application was not exercised.'
+    if (-not $SkipTests) {
+        $testScript = Join-Path $PSScriptRoot 'Test-Application.ps1'
+        if (Test-Path -LiteralPath $testScript) {
+            Invoke-MtkmStage -Name 'Tests' -ScriptPath $testScript
+        } else {
+            Write-MtkmLog -Level 'Warn' -Message 'Test-Application.ps1 is not present, so the built application was not exercised.'
+        }
+    }
+} else {
+    Write-MtkmLog -Level 'Warn' -Message '--- BLOCKED: VBA modules, forms and reports ---'
+    Write-MtkmLog -Level 'Warn' -Message 'These artefacts are design-time Access objects created through the VBA object model (VBE.ActiveVBProject).'
+    Write-MtkmLog -Level 'Warn' -Message 'The Access Runtime and the standalone ACE engine run databases but cannot author them, so this build stops at the data layer.'
+    Write-MtkmLog -Level 'Info' -Message 'To complete the build, run it on a machine with Microsoft Access (Microsoft 365 Apps or Access 2016 or later) and the "Trust access to the VBA project object model" setting enabled.'
+
+    $script:BlockedStages.Add('Modules (VBA standard modules)')
+    $script:BlockedStages.Add('Forms (presentation layer)')
+    $script:BlockedStages.Add('Reports')
+
+    # The data layer still gets verified: Test-Database.ps1 proves the objects,
+    # the volumes, the invariants and the executability of every saved query.
+    # Only the checks that drive the UI through Access automation are skipped.
+    if (-not $SkipTests) {
+        Invoke-MtkmStage -Name 'Tests (database)' -ScriptPath (Join-Path $PSScriptRoot 'Test-Database.ps1')
+        $script:BlockedStages.Add('Test-Application (drives the screens through Access automation)')
     }
 }
 
@@ -181,16 +234,23 @@ Write-Host ("Build finished in {0:N1}s" -f $totalSeconds)
 $reportDirectory = Get-MtkmPath -RelativePath $config.BuildReportDirectory -EnsureParent
 $reportPath = Get-MtkmPath -RelativePath $config.BuildReportFile -EnsureParent
 
+# ToArray(), not @(...): in Windows PowerShell 5.1 the array subexpression
+# operator raises "Argument types do not match" when applied to a
+# List[object], which is what the stage accumulator is.
+$stageArray = $script:StageResults.ToArray()
+
 $report = [ordered]@{
-    Application    = $config.ApplicationTitle
-    Version        = $config.ApplicationVersion
-    Label          = $Label
-    StartedAt      = $script:BuildStarted.ToString('o')
-    FinishedAt     = (Get-Date).ToString('o')
+    Application     = $config.ApplicationTitle
+    Version         = $config.ApplicationVersion
+    Label           = $Label
+    StartedAt       = $script:BuildStarted.ToString('o')
+    FinishedAt      = (Get-Date).ToString('o')
     DurationSeconds = [math]::Round($totalSeconds, 1)
-    SkipSeed       = [bool]$SkipSeed
-    SkipTests      = [bool]$SkipTests
-    Stages         = @($script:StageResults)
+    BuildMode       = $capability.Mode
+    SkipSeed        = [bool]$SkipSeed
+    SkipTests       = [bool]$SkipTests
+    Stages          = $stageArray
+    BlockedStages   = $script:BlockedStages.ToArray()
 }
 $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $reportPath -Encoding UTF8
 Write-MtkmLog -Level 'Info' -Message ("Build report written to {0}" -f $config.BuildReportFile)
@@ -198,8 +258,10 @@ Write-MtkmLog -Level 'Info' -Message ("Build report written to {0}" -f $config.B
 Write-MtkmLog -Level 'Success' -Message 'Build-All.ps1 completed.'
 
 [pscustomobject]@{
-    Success        = $true
+    Success         = $true
+    BuildMode       = $capability.Mode
     DurationSeconds = [math]::Round($totalSeconds, 1)
-    Stages         = @($script:StageResults)
-    ReportPath     = $reportPath
+    Stages          = $stageArray
+    BlockedStages   = $script:BlockedStages.ToArray()
+    ReportPath      = $reportPath
 }

@@ -93,18 +93,27 @@ SELECT
     d.UpdatedAt,
     dv.MajorVersion & "." & dv.MinorVersion AS CurrentVersion,
     IIf(dv.VersionID Is Null, "Draft", dv.VersionStatus) AS CurrentStatus,
-    reviewer.FullName AS ReviewedByName,
+    dv.ReviewedByName,
     dv.ApprovedAt
+-- The version/reviewer pair is materialised as a derived table. Two reasons,
+-- both enforced by the Jet/ACE engine: an outer join's ON clause accepts only a
+-- single equality ("JOIN expression not supported" otherwise), and the nullable
+-- side of a LEFT JOIN cannot itself be a parenthesised join. The derived table
+-- resolves the reviewer first and keeps the LEFT JOIN, so a document without a
+-- published version still appears.
 FROM ((tblDocuments AS d
        INNER JOIN tblCategories AS c
                ON d.CategoryID = c.CategoryID)
       LEFT JOIN tblTechnicians AS author
              ON d.AuthorID = author.TechnicianID)
-     LEFT JOIN (tblDocumentVersions AS dv
-                LEFT JOIN tblTechnicians AS reviewer
-                       ON dv.ReviewedByID = reviewer.TechnicianID)
+     LEFT JOIN (SELECT dv2.VersionID, dv2.DocumentID, dv2.MajorVersion,
+                       dv2.MinorVersion, dv2.VersionStatus, dv2.ApprovedAt,
+                       rt.FullName AS ReviewedByName
+                  FROM tblDocumentVersions AS dv2
+                       LEFT JOIN tblTechnicians AS rt
+                              ON dv2.ReviewedByID = rt.TechnicianID
+                 WHERE dv2.IsCurrentPublished = True) AS dv
             ON d.DocumentID = dv.DocumentID
-           AND dv.IsCurrentPublished = True
 ORDER BY
     c.CategoryName,
     d.DocumentCode;
