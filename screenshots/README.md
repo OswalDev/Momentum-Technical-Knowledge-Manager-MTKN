@@ -19,30 +19,44 @@ the last-import line, the status line and the Refresh button. The values were re
 open form at the same moment and match the capture; they are listed in
 `tests/results/TEST-RESULTS.md` §3.5.
 
-## The other thirteen captures
+## The other thirteen images: renderings of the specification
 
-`docs/user/01-manual-usuario.md` will reference the files below. They do not exist, because the
-screens they show do not exist: `Build-Forms.ps1` creates `frmDashboard` and nothing else.
+The thirteen files below are **renderings of the specification, not captures of a running
+application**. The forms do not exist: `Build-Forms.ps1` creates `frmDashboard` and nothing else, so
+there is no window to photograph.
 
-| File | Screen | State |
+Each image is drawn by `scripts\Generate-ScreenMockups.ps1` in the same visual language as the one
+form the application does have, and every row in it is read from the built database through the
+saved QueryDef the screen would call. The reader can judge the layout and check the query against
+real data; the image is not evidence that the form exists, and it is never presented as such.
+
+| File | Screen | What it is |
 |---|---|---|
-| `02-documents.png` | `frmDocuments` | Not built |
-| `03-document-details.png` | `frmDocumentDetails` | Not built |
-| `04-procedures.png` | `frmProcedures` | Not built |
-| `05-procedure-details.png` | `frmProcedureDetails` | Not built |
-| `06-knowledge-base.png` | `frmKnowledgeBase` | Not built |
-| `07-version-control.png` | `frmVersionControl` | Not built |
-| `08-reference-cases.png` | `frmReferenceCases` | Not built |
-| `09-import-salesforce.png` | `frmImportSalesforce` | Not built |
-| `10-import-history.png` | `frmImportHistory` | Not built |
-| `11-reports.png` | `frmReports` | Not built |
-| `12-settings.png` | `frmSettings` | Not built |
-| `13-categories.png` | `frmCategories` | Not built |
-| `14-pdf-report.png` | An exported PDF report | Not built — `src/reports/` is empty |
+| `02-documents.png` | `frmDocuments` | Rendering of the specification |
+| `03-document-details.png` | `frmDocumentDetails` | Rendering of the specification |
+| `04-procedures.png` | `frmProcedures` | Rendering of the specification |
+| `05-procedure-details.png` | `frmProcedureDetails` | Rendering of the specification |
+| `06-knowledge-base.png` | `frmKnowledgeBase` | Rendering of the specification |
+| `07-version-control.png` | `frmVersionControl` | Rendering of the specification |
+| `08-reference-cases.png` | `frmReferenceCases` | Rendering of the specification |
+| `09-import-salesforce.png` | `frmImportSalesforce` | Rendering of the specification |
+| `10-import-history.png` | `frmImportHistory` | Rendering of the specification |
+| `11-reports.png` | `frmReports` | Rendering of the specification |
+| `12-settings.png` | `frmSettings` | Rendering of the specification |
+| `13-categories.png` | `frmCategories` | Rendering of the specification |
+| `14-pdf-report.png` | An exported PDF report | Rendering of the specification — `src/reports/` is empty |
 
-`docs/generated/05-pantallas-preview.html` renders those screens from their live queries, and says
-above the first window that it is a rendering of the specification rather than a screenshot. It is
-not a substitute for one and this directory does not present it as such.
+They are built from `scripts/lib/Mtkm.Mockup.ps1` (canvas, window band, window frame),
+`Mtkm.MockupControls.ps1` (inputs, buttons, pills, grids, fields, cards, navigation panel and
+status bar), `Mtkm.MockupData.ps1` (saved QueryDef reader with all parameters bound) and the three
+screen libraries `Mtkm.MockupScreensLists.ps1`, `Mtkm.MockupScreensDetail.ps1` and
+`Mtkm.MockupScreensWork.ps1`. Empty panels in these images say so in words — `No staging rows were
+retained for this run.`, `This run rejected no rows.` — rather than falling back to the grid's
+"no records match the current filters", which would be false for a panel that has no filters.
+
+`docs/generated/05-pantallas-preview.html` renders eight of the screens from their live queries, and
+says above the first window that it is a rendering of the specification rather than a screenshot.
+It is not a substitute for one either.
 
 ## Reproducing the capture
 
@@ -61,9 +75,21 @@ VBA unless the folder is a trusted location, so click **Enable Content** before 
 the cards read zero. The automation route used for `01-frmDashboard.png` is not subject to that
 warning, which is why the numbers in the capture are the real ones.
 
+## Reproducing the renderings
+
+```powershell
+.\scripts\Generate-ScreenMockups.ps1
+```
+
+It reads the database recorded by `build/latest-build.json` (or the one passed with `-DatabasePath`),
+runs the saved QueryDefs behind each screen, writes the thirteen PNGs into `screenshots\` and logs
+through the shared build log. It exits 0 when every screen is rendered and 1 when any of them fails;
+a failure is reported with the screen name and the message rather than skipped.
+
 ## Status
 
 | Item | Status |
 |---|---|
 | `01-frmDashboard.png` | Captured from the running application |
-| Any other screen | Does not exist; the form does not exist either |
+| `02`…`14` | Renderings of the specification, drawn from real rows of the built database |
+| Any other application form | Does not exist; there is nothing to capture |

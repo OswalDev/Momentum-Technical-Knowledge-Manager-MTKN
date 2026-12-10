@@ -65,6 +65,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   A section that fails to read is shown in the error colour rather than silently omitted, and an
   empty list query is flagged — the defect that emptied five screens would have been visible here
   immediately.
+- `scripts/Generate-ScreenMockups.ps1` with `scripts/lib/Mtkm.Mockup.ps1`,
+  `Mtkm.MockupControls.ps1`, `Mtkm.MockupData.ps1`, `Mtkm.MockupScreensLists.ps1`,
+  `Mtkm.MockupScreensDetail.ps1` and `Mtkm.MockupScreensWork.ps1` — the thirteen screens the
+  application does not have, drawn as PNGs into `screenshots/` in the visual language of
+  `frmDashboard`. They are **renderings of the specification, not captures of a running
+  application**: `Build-Forms.ps1` creates `frmDashboard` and nothing else, so there is no window to
+  photograph, and `screenshots/README.md` says so next to the files. Every row is still real — the
+  reader runs the saved QueryDef the screen would call against the built ACCDB (30 documents, 20
+  SOPs, 30 cases, 9 settings, 8 categories, one import run, the version and steps of the first
+  records) and draws what it returns, so a query that stops working is visible in the image. The
+  knowledge base search binds all seven parameters: `ResultKind = 'All'` is not optional, because
+  the query tests `[ResultKind] = 'All' OR [ResultKind] = 'Document'` and a null `ResultKind` matches
+  neither branch — the same call with `SearchText` alone returned nothing.
+  The renderer is split into six files by responsibility (canvas and window primitives, reusable
+  controls, QueryDef data layer, list screens, detail screens, working screens) instead of one
+  monolith, and each screen writes its own PNG. Empty panels state what is true — "No staging rows
+  were retained for this run.", "This run rejected no rows: the import reported 0 errors and wrote
+  every row it read." — rather than the grid's "No records match the current filters", which is
+  false for a panel that has no filters. Status pills size themselves to the column, truncate
+  instead of painting past their own box, and render `-` for an empty cell, so a missing value is
+  stated rather than shown as a blank that reads as a rendering fault. The run is `EXIT=0` with
+  13 screens and 0 failures, and each one was reviewed side by side with the others and corrected:
+  overlapping filter controls and command buttons, clipped pills, duplicated empty-state messages,
+  a version table column the QueryDef did not carry (`ApprovedByName` → `ReviewedByName`), dates
+  printed with a clock time, a report footer claiming three pages for twenty rows that fit on one,
+  and a U+2315 search glyph that Segoe UI renders as a vertical bar.
 - `tests/results/TEST-RESULTS.md` — the record of what was actually executed on this machine, with
   the command behind each row: 25 environment checks, 28 scripts parsed, 43 seed rules, the query
   catalogue, the 7-stage `FullAccess` build, 25 checks against the built ACCDB, 14 application checks
