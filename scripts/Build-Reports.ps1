@@ -114,11 +114,6 @@ function Get-MtkmQueryFieldNames {
     <#
     .SYNOPSIS
         Returns the column names a QueryDef actually produces.
-
-    .DESCRIPTION
-        Opening the record source is the only way to know the real projection.
-        Reading the SQL text and parsing it would duplicate the query engine's
-        work and get the aliases wrong.
     #>
     param(
         [Parameter(Mandatory)][object]$Database,
@@ -134,136 +129,121 @@ function Get-MtkmQueryFieldNames {
     }
     return ,$names
 }
+
+function Add-MtkmReportControl {
+    <#
+    .SYNOPSIS
+        Adds a control to a report band.
+
+    .DESCRIPTION
+        Reports do not expose the Form.CreateControl method. Controls are added
+        through Application.CreateReportControl(ReportName, ControlType, Section,
+        Parent, ControlName, Left, Top, Width, Height), exactly like the form
+        equivalent but with the report name. The ControlName argument is accepted
+        and ignored, so the real name is assigned afterwards.
+    #>
+    param(
+        [Parameter(Mandatory)][object]$Application,
+        [Parameter(Mandatory)][string]$ReportName,
+        [Parameter(Mandatory)][int]$ControlType,
+        [Parameter(Mandatory)][int]$Section,
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][int]$Left,
+        [Parameter(Mandatory)][int]$Top,
+        [Parameter(Mandatory)][int]$Width,
+        [Parameter(Mandatory)][int]$Height
+    )
+
+    try {
+        $control = $Application.CreateReportControl($ReportName, $ControlType, $Section, '', $Name, $Left, $Top, $Width, $Height)
+        $control.Name = $Name
+    } catch {
+        throw ("CreateReportControl failed for '{0}' (section {1}, type {2}) on '{3}': {4}" -f $Name, $Section, $ControlType, $ReportName, $_.Exception.Message)
+    }
+    return $control
+}
+
 function New-MtkmReport {
     <#
     .SYNOPSIS
         Creates one report bound to a query, with one column per returned field.
-
-    .DESCRIPTION
-        Access has no runtime "auto layout" call, so the columns are created here
-        from the field list. Column widths are proportional to the longest value
-        the query actually returns, capped so one long memo cannot push everything
-        else off the page.
     #>
     param(
         [Parameter(Mandatory)][object]$Application,
         [Parameter(Mandatory)][object]$Definition,
-        [Parameter(Mandatory)][System.Collections.Generic.List[string]]$FieldNames,
-        [Parameter(Mandatory)][object]$Database
+        [Parameter(Mandatory)][System.Collections.Generic.List[string]]$FieldNames
     )
+
+    $Database = $Application.CurrentDb()
 
     $margin = 360
     $rowHeight = 240
-    $minWidth = 900
-    $maxWidth = 3600
+    $pageWidth = 15000
+    $columnGap = 60
+    $columnCount = [Math]::Max(1, $FieldNames.Count)
+    $columnWidth = [int][Math]::Floor(($pageWidth - ($margin * 2) - ($columnGap * ($columnCount - 1))) / $columnCount)
+    if ($columnWidth -lt 480) { $columnWidth = 480 }
+    if ($columnWidth -gt 2400) { $columnWidth = 2400 }
 
+    # CreateReport() starts a report named "ReportN"; Name is read-only, so the
+    # caller saves, closes and renames it afterwards.
     $report = $Application.CreateReport()
-    $report.Name = $Definition.Name
+    $reportName = [string]$report.Name
     $report.Caption = $Definition.Heading
     $report.RecordSource = $Definition.RecordSource
-    $report.RecordSelectors = $false
-    $report.NavigationButtons = $false
-    $report.DividingLines = $true
+    $report.Width = $pageWidth
 
-    # Title band
-    # acLabel = 100
-    $title = $report.CreateControl(100, 'lblReportTitle', 1)
+    # acDetail = 0, acPageHeader = 3. A freshly created report has only the
+    # detail band; PageHeader = 1 enables the page header section (3), which is
+    # then sized and populated. Confusing acPageHeader = 3 with acHeader = 1
+    # is what raises "The section number you entered is invalid".
+    $report.PageHeader = 1
+    $report.Section(3).Height = 1260
+    $report.Section(0).Height = 360
+
+    $title = Add-MtkmReportControl -Application $Application -ReportName $reportName `
+        -ControlType 100 -Section 3 -Name 'lblReportTitle' -Left $margin -Top 120 -Width 9000 -Height 360
     $title.Caption = $Definition.Heading
-    $title.Left = $margin
-    $title.Top = 120
-    $title.Width = 9000
-    $title.Height = 360
     $title.FontName = 'Segoe UI'
     $title.FontSize = 16
     $title.FontBold = $true
 
-    $note = $report.CreateControl(100, 'lblReportNote', 1)
+    $note = Add-MtkmReportControl -Application $Application -ReportName $reportName `
+        -ControlType 100 -Section 3 -Name 'lblReportNote' -Left $margin -Top 520 -Width 9000 -Height 260
     $note.Caption = 'Source: ' + $Definition.RecordSource + '. Business rules are already applied by the query.'
-    $note.Left = $margin
-    $note.Top = 520
-    $note.Width = 9000
-    $note.Height = 260
     $note.FontName = 'Segoe UI'
     $note.FontSize = 8
     $note.ForeColor = ConvertTo-AccessColor -Hex '#52606D'
 
-    # Detail band: measure each column, then place them left to right.
     $left = $margin
-    $detailTop = 1000
-
     foreach ($fieldName in $FieldNames) {
-        $width = Get-MtkmColumnWidth -Database $Database -QueryName $Definition.RecordSource -FieldName $fieldName `
-            -MinWidth $minWidth -MaxWidth $maxWidth
+        $width = $columnWidth
 
-        $caption = $report.CreateControl(100, ("lblHead_{0}" -f $fieldName), 2)
+        $caption = Add-MtkmReportControl -Application $Application -ReportName $reportName `
+            -ControlType 100 -Section 3 -Name ("lblHead_{0}" -f $fieldName) `
+            -Left $left -Top 900 -Width $width -Height $rowHeight
         $caption.Caption = $fieldName
-        $caption.Left = $left
-        $caption.Top = $detailTop
-        $caption.Width = $width
-        $caption.Height = $rowHeight
         $caption.FontName = 'Segoe UI'
         $caption.FontSize = 8
         $caption.FontBold = $true
 
         # acTextBox = 109, bound to the field by ControlSource.
-        $value = $report.CreateControl(109, ("txt_{0}" -f $fieldName), 2)
+        $value = Add-MtkmReportControl -Application $Application -ReportName $reportName `
+            -ControlType 109 -Section 0 -Name ("txt_{0}" -f $fieldName) `
+            -Left $left -Top 60 -Width $width -Height $rowHeight
         $value.ControlSource = $fieldName
-        $value.Left = $left
-        $value.Top = ($detailTop + $rowHeight)
-        $value.Width = $width
-        $value.Height = $rowHeight
         $value.FontName = 'Segoe UI'
         $value.FontSize = 9
 
-        $left = $left + $width + 60
+        $left = $left + $columnWidth + $columnGap
     }
 
-    return $report
-}
-
-function Get-MtkmColumnWidth {
-    <#
-    .SYNOPSIS
-        Suggests a printable width from the data actually present.
-
-    .DESCRIPTION
-        The first twenty non-null values are sampled. That is enough to size a
-        column sensibly without scanning a large table, and the clamp keeps a
-        runaway memo from consuming the page.
-    #>
-    param(
-        [Parameter(Mandatory)][object]$Database,
-        [Parameter(Mandatory)][string]$QueryName,
-        [Parameter(Mandatory)][string]$FieldName,
-        [int]$MinWidth,
-        [int]$MaxWidth
-    )
-
-    $sampleSql = "SELECT TOP 20 [{0}] AS SampleValue FROM [{1}] WHERE [{0}] Is Not Null" -f $FieldName, $QueryName
-    $longest = 0
-
-    try {
-        $recordset = $Database.OpenRecordset($sampleSql, 4)
-        try {
-            while (-not $recordset.EOF) {
-                $text = [string]$recordset.Fields('SampleValue').Value
-                if ($text.Length -gt $longest) { $longest = $text.Length }
-                $recordset.MoveNext()
-            }
-        } finally {
-            $recordset.Close()
-        }
-    } catch {
-        # A field that cannot be sampled (a calculated column, a subquery alias)
-        # simply falls back to the minimum width rather than failing the report.
-        $longest = 0
+    return [pscustomobject]@{
+        Report = $report
+        Name   = $reportName
     }
-
-    $width = $MinWidth + ($longest * 90)
-    if ($width -gt $MaxWidth) { $width = $MaxWidth }
-    if ($width -lt $MinWidth) { $width = $MinWidth }
-    return [int]$width
 }
+
 
 Write-MtkmStep -Number 3 -Title 'Create the reports'
 
@@ -297,8 +277,12 @@ try {
             }
 
             $report = New-MtkmReport -Application $session.Application -Definition $definition `
-                -FieldNames $fieldNames -Database $db
-            $session.Application.DoCmd.Save(3, $definition.Name)
+                -FieldNames $fieldNames
+            $defaultName = [string]$report.Name
+
+            $session.Application.DoCmd.Save(3, $defaultName)
+            $session.Application.DoCmd.Close(3, $defaultName, 2)   # acSaveNo = 2
+            $session.Application.DoCmd.Rename($definition.Name, 3, $defaultName)
 
             $created.Add($definition.Name)
             Write-MtkmLog -Level 'Success' -Message ("{0} created with {1} column(s) from {2}." -f $definition.Name, $fieldNames.Count, $definition.RecordSource)

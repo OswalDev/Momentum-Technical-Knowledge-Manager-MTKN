@@ -44,6 +44,14 @@ Public Const QUERY_SETTINGS_LIST As String = "qrySettingsList"
 Public Const QUERY_VERSION_PUBLISHED_COUNT As String = "qryPublishedVersionCount"
 Public Const QUERY_DOCUMENT_CODE_EXISTS As String = "qryDocumentCodeExists"
 Public Const QUERY_PROCEDURE_CODE_EXISTS As String = "qryProcedureCodeExists"
+Public Const QUERY_PROCEDURE_VERSION_EXISTS As String = "qryProcedureVersionExists"
+Public Const QUERY_LOOKUP_VERSION_STATUSES As String = "qryLookupVersionStatuses"
+Public Const QUERY_LOOKUP_DOCUMENT_TYPES As String = "qryLookupDocumentTypes"
+Public Const QUERY_LOOKUP_STORAGE_TYPES As String = "qryLookupStorageTypes"
+Public Const QUERY_LOOKUP_CASE_STATUSES As String = "qryLookupCaseStatuses"
+Public Const QUERY_LOOKUP_CASE_PRIORITIES As String = "qryLookupCasePriorities"
+Public Const QUERY_IMPORT_HISTORY As String = "qryImportHistoryList"
+Public Const QUERY_REPORTS_LIST As String = "qryReportSopRegister"
 
 ' The description of the last data-access failure, for callers that present it
 ' on screen. A function that answers questions about data should not be the one
@@ -82,11 +90,11 @@ Public Function OpenParameterisedQuery( _
         If Parameters Is Nothing Then
             Err.Raise vbObjectError + 1200, "modDataAccess", _
                 "Query " & QueryName & " expects parameter '" & parameter.Name & "' but no parameters were supplied."
-        ElseIf Not Parameters.Exists(parameter.Name) Then
+        ElseIf Not Parameters.Exists(TrimParameterName(parameter.Name)) Then
             Err.Raise vbObjectError + 1201, "modDataAccess", _
                 "Query " & QueryName & " expects parameter '" & parameter.Name & "', which was not supplied."
         Else
-            parameter.Value = Parameters(parameter.Name)
+            parameter.Value = Parameters(TrimParameterName(parameter.Name))
         End If
     Next parameter
 
@@ -127,14 +135,31 @@ End Function
 Public Function ParameterIsDeclared(ByVal SourceQueryDef As DAO.QueryDef, ByVal ParameterName As String) As Boolean
 
     Dim parameter As DAO.Parameter
+    Dim expectedName As String
 
+    expectedName = TrimParameterName(ParameterName)
     ParameterIsDeclared = False
     For Each parameter In SourceQueryDef.Parameters
-        If StrComp(parameter.Name, ParameterName, vbTextCompare) = 0 Then
+        If StrComp(TrimParameterName(parameter.Name), expectedName, vbTextCompare) = 0 Then
             ParameterIsDeclared = True
             Exit Function
         End If
     Next parameter
+End Function
+
+'------------------------------------------------------------------------------
+' TrimParameterName
+'
+' ACE reports a parameter name with the brackets used in the query text:
+' [SearchText]. The caller supplies the bare name SearchText, so both sides are
+' normalised before they are compared.
+'------------------------------------------------------------------------------
+Public Function TrimParameterName(ByVal ParameterName As String) As String
+
+    TrimParameterName = Trim$(ParameterName)
+    If Left$(TrimParameterName, 1) = "[" And Right$(TrimParameterName, 1) = "]" Then
+        TrimParameterName = Mid$(TrimParameterName, 2, Len(TrimParameterName) - 2)
+    End If
 End Function
 
 '------------------------------------------------------------------------------

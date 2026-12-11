@@ -51,7 +51,9 @@ function Get-MtkmTargetDatabase {
 
     if (-not [string]::IsNullOrWhiteSpace($Explicit)) {
         if (-not (Test-Path -LiteralPath $Explicit)) { throw "Database not found: $Explicit" }
-        return $Explicit
+        # Access's OpenCurrentDatabase does not resolve repository-relative paths,
+        # and a caller may pass either form.
+        return (Resolve-Path -LiteralPath $Explicit).Path
     }
 
     $pointer = Get-MtkmPath -RelativePath (Join-Path $BaseRelative 'latest-build.json')

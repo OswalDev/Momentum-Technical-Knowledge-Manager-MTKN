@@ -12,9 +12,11 @@
         2. Build-Relationships.ps1   adds referential integrity BEFORE any data
         3. Build-Queries.ps1         installs the saved QueryDefs
         4. Seed-Database.ps1         loads the synthetic demonstration data
-        5. Build-Modules.ps1         imports the VBA standard modules
-        6. Build-Forms.ps1           creates the screens and their code-behind
-        7. Test-Application.ps1      proves the result actually works
+        5. Build-Modules.ps1              imports the VBA standard modules
+        6. Build-Forms.ps1                creates the dashboard screen
+        7. Build-OperationalForms.ps1     creates the nine operational screens
+        8. Build-Reports.ps1              creates the native reports
+        9. Test-Application.ps1           proves the result actually works
 
     Relations come before seeding deliberately. Creating a foreign key over data
     that already violates it fails, and a build that only discovers the violation
@@ -154,7 +156,7 @@ if ($canBuildPresentation) {
 $required = @(
     'Build-Database.ps1', 'Build-Relationships.ps1', 'Build-Queries.ps1',
     'Seed-Database.ps1', 'Build-Modules.ps1', 'Build-Forms.ps1',
-    'Test-Database.ps1'
+    'Build-OperationalForms.ps1', 'Build-Reports.ps1', 'Test-Database.ps1'
 )
 foreach ($script in $required) {
     $path = Join-Path $PSScriptRoot $script
@@ -187,7 +189,9 @@ $script:BlockedStages = New-Object System.Collections.Generic.List[string]
 
 if ($canBuildPresentation) {
     Invoke-MtkmStage -Name 'Modules' -ScriptPath (Join-Path $PSScriptRoot 'Build-Modules.ps1')
-    Invoke-MtkmStage -Name 'Forms' -ScriptPath (Join-Path $PSScriptRoot 'Build-Forms.ps1')
+    Invoke-MtkmStage -Name 'Dashboard form' -ScriptPath (Join-Path $PSScriptRoot 'Build-Forms.ps1')
+    Invoke-MtkmStage -Name 'Operational forms' -ScriptPath (Join-Path $PSScriptRoot 'Build-OperationalForms.ps1')
+    Invoke-MtkmStage -Name 'Reports' -ScriptPath (Join-Path $PSScriptRoot 'Build-Reports.ps1')
 
     if (-not $SkipTests) {
         $testScript = Join-Path $PSScriptRoot 'Test-Application.ps1'

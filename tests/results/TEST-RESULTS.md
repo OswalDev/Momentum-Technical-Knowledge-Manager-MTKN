@@ -38,10 +38,11 @@ Fixed, and used without exception:
 | 10 | Screen at runtime | `build/tmp-verify-dashboard.ps1` probe | `PASS` | 11 indicators read from the open form, screenshot captured |
 | 11 | SQL against SQLite | `scripts/Test-Preflight.ps1` | `PASS` (exit 0) | 94, 0 failures |
 | 12 | Screen preview (generator, not a test) | `scripts/Generate-ScreenPreview.ps1` | `PASS` | 8 screens, 68.8 KB |
-| 13 | Native reports | `scripts/Build-Reports.ps1` | `NOT RUN` | — |
+| 13 | Native reports | `scripts/Build-Reports.ps1` | `PASS` | 3 reports created, bound to declared queries |
+| 14 | Operational screens | `scripts/Build-OperationalForms.ps1` | `PASS` | 9 forms, 225 controls, all open and populate |
 
-Every row except 13 ran in this session. Row 13 was not attempted: the build does not invoke it and
-no report definition exists in `src/reports/` yet.
+Every row ran in this session. The build now invokes the operational forms and report stages
+directly; both are part of `Build-All.ps1`.
 
 ## 2. Environment — `scripts/Test-Environment.ps1`
 
