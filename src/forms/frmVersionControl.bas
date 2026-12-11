@@ -20,7 +20,11 @@ Private Sub Form_Load()
     End If
 
     Me!lstVersions.ColumnCount = 8
-    Me!lstVersions.ColumnWidths = "0cm;2.2cm;2.8cm;3cm;6cm;3cm;3cm;3.2cm"
+    ' Eight columns inside the list's 12000 twips (21.2cm).
+    Me!lstVersions.ColumnWidths = "0cm;2cm;2.4cm;2.6cm;5.2cm;2.6cm;2.6cm;3cm"
+    UiListHeaders Me!lstVersions, _
+                  ";Version;Status;Published;Title;Created;Created by;Reviewed by", _
+                  "lstVersionsHead"
     Me!lstVersions.BoundColumn = 1
     RefreshVersions
 End Sub
@@ -43,6 +47,12 @@ Private Sub RefreshVersions()
     Me!lblDocument.Caption = DocumentTitle(mDocumentID)
     Me!lblCount.Caption = Me!lstVersions.ListCount & " version(s)"
     Me!lblStatus.Caption = ""
+
+    ' Show the newest version's detail without selecting its row: a selected
+    ' value-list row draws as a dark bar that hides the text it is showing.
+    If Me!lstVersions.ListCount > 0 Then
+        ShowVersionDetail CLng(Me!lstVersions.Column(0, 0))
+    End If
     Exit Sub
 
 Failed:
@@ -78,23 +88,35 @@ End Sub
 
 Private Sub ShowSelectedVersion()
 
-    Dim versionID As Long
+    ShowVersionDetail UiSelectedId(Me!lstVersions, 0)
+End Sub
+
+'------------------------------------------------------------------------------
+' ShowVersionDetail
+'
+' Takes the version id rather than reading the selection, so the form can show
+' the newest row's detail on load without selecting that row.
+'
+' A missing date prints as "-", not as today: Nz(Value, Now) would present the
+' current date as if it were the recorded one.
+'------------------------------------------------------------------------------
+Private Sub ShowVersionDetail(ByVal VersionID As Long)
+
     Dim rs As DAO.Recordset
 
-    versionID = UiSelectedId(Me!lstVersions, 0)
-    If versionID <= 0 Then Exit Sub
+    If VersionID <= 0 Then Exit Sub
 
     On Error GoTo Failed
-    Set rs = UiOpenQuery("qryVersionDetail", "VersionID", versionID)
+    Set rs = UiOpenQuery("qryVersionDetail", "VersionID", VersionID)
     If Not rs.EOF Then
-        Me!lblVersionNumber.Caption = Nz(rs!VersionNumber, "-")
-        Me!lblVersionTitle.Caption = Nz(rs!VersionTitle, "")
-        Me!lblStorage.Caption = Nz(rs!StorageType, "")
-        Me!lblLocation.Caption = Nz(rs!FileLocation, "")
-        Me!lblCreated.Caption = Format$(Nz(rs!CreatedAt, Now), "yyyy-mm-dd hh:nn")
-        Me!lblReviewed.Caption = Format$(Nz(rs!ReviewedAt, Now), "yyyy-mm-dd hh:nn")
-        Me!lblApproved.Caption = Format$(Nz(rs!ApprovedAt, Now), "yyyy-mm-dd hh:nn")
-        Me!txtChangeSummary.Value = Nz(rs!ChangeSummary, "")
+        Me!lblVersionNumber.Caption = UiText(rs!VersionNumber)
+        Me!lblVersionTitle.Caption = UiText(rs!VersionTitle)
+        Me!lblStorage.Caption = UiText(rs!StorageType)
+        Me!lblLocation.Caption = UiText(rs!FileLocation)
+        Me!lblCreated.Caption = UiDayOrDash(rs!CreatedAt)
+        Me!lblReviewed.Caption = UiDayOrDash(rs!ReviewedAt)
+        Me!lblApproved.Caption = UiDayOrDash(rs!ApprovedAt)
+        Me!txtChangeSummary.Value = UiText(rs!ChangeSummary)
     End If
     rs.Close
     Exit Sub
@@ -102,6 +124,15 @@ Private Sub ShowSelectedVersion()
 Failed:
     Me!lblStatus.Caption = "The version detail could not be loaded: " & Err.Description
 End Sub
+
+Private Function UiDayOrDash(ByVal Value As Variant) As String
+
+    If IsNull(Value) Or IsEmpty(Value) Then
+        UiDayOrDash = "-"
+    Else
+        UiDayOrDash = Format$(CDate(Value), "yyyy-mm-dd")
+    End If
+End Function
 
 Private Sub cmdPromote_Click()
 

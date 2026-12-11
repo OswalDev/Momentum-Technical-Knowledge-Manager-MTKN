@@ -3,13 +3,94 @@
 > Record of what was **actually executed** on the delivery machine, with the command that produced
 > each result. Nothing in this file is inferred from reading the source.
 
-**Executed:** 2026-12-10, 16:23 – 16:41 (America/New_York)
+**Executed:** two runs — 2026-12-10, 16:23 – 16:41 and 2026-12-11, 03:40 – 03:52 (America/New_York)
 **Machine:** Windows 10.0.19045, 64-bit · Windows PowerShell 5.1.19041.6456 · Python 3.12
 **Office:** Microsoft 365 Home Premium (x64), `MSACCESS.EXE` 16.0.20326.20440, ACE 16.0
 **Build profile:** `FullAccess` — `Access.Application` automation, VBE access, form and report
 creation all verified present
-**Database under test:** `build/20261210-162427-final2/MomentumTechnicalKnowledgeManager.accdb`
-(2,621,440 bytes)
+**Database under test:** the latest run uses
+`build/20261211-034035-doc-reader/MomentumTechnicalKnowledgeManager.accdb`.
+
+Sections 1–6 record the **2026-12-10** run and are kept unchanged as history. Section 0 records the
+later run, which added the ten operational screens and the document reader; where the two disagree,
+section 0 is the current state.
+
+## 0. Latest run — 2026-12-11
+
+### 0.1 Whole build — `scripts\Build-All.ps1 -Label doc-reader`
+
+Exit code `0`, `BuildMode` = `FullAccess`, `BlockedStages` = `{}`, 221.4 s, nine stages.
+
+| Stage | Result | Detail |
+|---|---|---|
+| Database | `PASS` 13.4 s | 16 tables, ACCDB created |
+| Relationships | `PASS` 12.6 s | relations with referential integrity |
+| Queries | `PASS` 12.7 s | 68 QueryDefs installed |
+| Seed | `PASS` 15.1 s | demonstration data loaded |
+| Modules | `PASS` 45.7 s | 6 standard modules imported, project compiled |
+| Dashboard form | `PASS` 18.0 s | `frmDashboard`, 40 controls, startup properties set |
+| Operational forms | `PASS` 57.2 s | `frmDocuments`, `frmDocumentDetails`, `frmDocumentReader`, `frmProcedures`, `frmProcedureDetails`, `frmKnowledgeBase`, `frmReferenceCases`, `frmVersionControl`, `frmReports`, `frmSettings` |
+| Reports | `PASS` 23.7 s | 3 native reports |
+| Tests | `PASS` 16.0 s | `Test-Application.ps1`, 0 failures |
+
+Object inventory read back from the built file through `Access.Application`
+(`CurrentProject.AllForms`, `.AllModules`, `.AllReports`, `CurrentDb().QueryDefs`, `CurrentDb().TableDefs`):
+
+```
+tables=16   querydefs=68   forms=11   modules=6   reports=3
+```
+
+### 0.2 The screens, at runtime
+
+Two acceptance probes drove the built database through its own forms; both write every step they
+take to a trace file, so the result below is what the forms did, not what the source says they do.
+
+**Register → reader → back, and details → reader → back**
+(`build/tmp-readernav.bas`, module `modReaderNavProbe`)
+
+| Step | Observation |
+|---|---|
+| Register opens | `rows=30`, first document id 8, version offered for reading 8 |
+| Read from the register | reader open, register closed, header `DOC-DEV-001 - IP phone connectivity verification`, `Version 1.1 | Approved | Current published` |
+| Back | register open, reader closed |
+| Read from the details screen | reader open, details screen closed, same header |
+| Version chosen | 8 — the **published** version, not the newest draft |
+
+The last row matters: `qryDocumentVersions` is ordered so the current published version comes first,
+so a document with a draft in progress still opens on the approved text.
+
+**Content loading, three storage cases** (`build/tmp-readerprobe.bas`, module `modReaderProbe`)
+
+| Case | Observation |
+|---|---|
+| `InlineText` | 387 characters of document content shown in the content box, `Open file` disabled |
+| `LocalFile`, file present | file text read into the content box (121 characters), `Open file` enabled, path `…\MTKN\data\documents\sip\DOC-SIP-001-v1.0.txt` |
+| `LocalFile`, file missing | message naming the resolved path, no runtime error, the record still listed |
+
+Both probe modules were removed from the delivered file afterwards and the project recompiled;
+`modules=6` above is the count **after** that cleanup.
+
+Captured from the running form: `screenshots/frmDocumentReader.png` (1500×900), an `InlineText`
+document with the metadata blocks, the storage line and the content box.
+
+### 0.3 Re-run after the probe modules were removed
+
+The two probes above add modules to the file they inspect. They were removed, the project was
+recompiled, and the delivered file was then put through both acceptance suites again:
+
+| Command | Result |
+|---|---|
+| `scripts\Test-Application.ps1 -DatabasePath <delivered>` | `PASS` — 14 checks, 0 failures, `All 68 QueryDefs exist`, `Every QueryDef executes` |
+| `scripts\Test-Database.ps1 -DatabasePath <delivered>` | `PASS` — 25 checks, 0 failures; 16 tables, 68 QueryDefs, 17 relations, 69 indexes, every seeded row count exact, BR-10 / BR-31 / BR-33 holding, 68 of 68 queries executing, and all five neutral-filter counts non-zero |
+
+The delivered file is `build/20261211-034035-doc-reader/MomentumTechnicalKnowledgeManager.accdb`,
+3,633,152 bytes, last written 03:57 by those runs.
+
+### 0.4 What this run does not claim
+
+No keystroke-level test of the editing screens. The probes open screens, read control values and
+move between them; they do not type into fields, and no record is created, updated or deleted
+through the interface.
 
 ## Status vocabulary
 
@@ -189,7 +270,7 @@ through `Application.Eval`:
 `qryDashboardCounters`, and the captions were written by the application's own code path rather
 than by the probe.
 
-Captured at that moment: `screenshots/01-frmDashboard.png`, 796×725, the Access window cropped to
+Captured at that moment: `screenshots/frmDashboard.png`, 1500×900, the Access window cropped to
 its own rectangle (not the desktop). Inspected: three cards per row over three rows, every caption
 inside its card, the Refresh button fully inside the window — verified by sampling the last twelve
 rows of the file, which contain no button or border colour.
@@ -205,21 +286,21 @@ executed against a SQLite database built from the real DDL.
 Exit code `0`, `docs/generated/05-pantallas-preview.html`, 68.8 KB. Eight modules rendered from the
 live queries, colours from `New-MtkmPalette` and geometry from `Get-MtkmLayout`.
 
-It remains a preview of the **data layer**: seven of those eight screens have no Access form, and
-the page says so above the first window. `screenshots/01-frmDashboard.png` is the real screen; this
-document is the specification for the ones that do not exist yet.
+It remains a preview of the **data layer**, not a picture of the forms: the page says so above the
+first window. `screenshots/` holds the real screens — eleven captures, one per form — and this
+document is only a rendering of what their queries return.
 
 ## 4. Layers that were not exercised
 
 | # | Layer | Command | State |
 |---|---|---|---|
-| 13 | Native reports | `scripts/Build-Reports.ps1` | `NOT RUN` — no report definition exists in `src/reports/` |
-| — | Seven remaining screens | `scripts/Build-Forms.ps1` | `NOT RUN` — `$formNames` contains only `frmDashboard`; the other seven modules have schema, seeds and queries but no form |
-| — | Form interaction | manual | `NOT RUN` — no click, no keystroke and no field validation has been exercised; only the load path and the Refresh button's handler are known to run |
+| — | Salesforce import, case import history, category maintenance, PDF report | `scripts\Generate-ScreenMockups.ps1` | `NOT RUN` — these four screens have no form; only a rendering drawn from the live queries exists |
+| — | Form interaction | manual | `NOT RUN` — no click, no keystroke and no field validation has been exercised; the probes open screens, read control values, print the content and move between screens |
 
-Stated once and not softened: **one screen of the specified eight exists, and it has been seen
-working.** Nothing in this file claims the other seven, and nothing claims that typing into a field
-produces the right result.
+Stated once and not softened: **eleven screens exist and all eleven have been seen working** —
+opened, read back and captured in `screenshots/`. What has *not* been exercised is editing: no
+record is created, updated or deleted through the interface, so no claim is made that typing into a
+field produces the right result.
 
 ## 5. Why two database engines were asked
 

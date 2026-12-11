@@ -17,8 +17,12 @@ Private Sub Form_Load()
     LoadCategories
     LoadStatuses
     Me!lstDocuments.ColumnCount = 8
-    Me!lstDocuments.ColumnWidths = "0cm;3.2cm;8.4cm;4.2cm;2.2cm;2.8cm;4cm;2.6cm"
+    ' The widths must fit inside the list's own width (14000 twips = 24.7cm);
+    ' a total wider than the control pushes the last columns out of sight.
+    Me!lstDocuments.ColumnWidths = "0cm;2.8cm;7.2cm;3.6cm;1.8cm;2.2cm;3.4cm;2.2cm"
     Me!lstDocuments.BoundColumn = 1
+    UiListHeaders Me!lstDocuments, _
+                  ";Code;Title;Category;Version;Status;Author;Review due", "lstDocumentsHead"
     RefreshDocuments
 End Sub
 
@@ -95,6 +99,45 @@ End Sub
 
 Private Sub cmdOpen_Click()
     OpenSelectedDocument
+End Sub
+
+Private Sub cmdRead_Click()
+
+    Dim documentID As Long
+    Dim versionID As Long
+    Dim rs As DAO.Recordset
+
+    documentID = UiSelectedId(Me!lstDocuments, 0)
+    If documentID <= 0 Then
+        Me!lblStatus.Caption = "Select a document from the list first."
+        Exit Sub
+    End If
+
+    On Error GoTo Failed
+
+    ' The reader opens the published revision when the document has one, because
+    ' that is the text people are expected to follow. A document that was never
+    ' published falls back to its newest revision, so a draft can still be read.
+    Set rs = UiOpenQuery(QUERY_DOCUMENT_CURRENT_PUBLISHED, "DocumentID", documentID)
+    If Not rs.EOF Then versionID = CLng(rs!VersionID)
+    rs.Close
+
+    If versionID <= 0 Then
+        Set rs = UiOpenQuery(QUERY_DOCUMENT_VERSIONS, "DocumentID", documentID)
+        If rs.EOF Then
+            Me!lblStatus.Caption = "The selected document has no versions to read."
+            rs.Close
+            Exit Sub
+        End If
+        versionID = CLng(rs!VersionID)
+        rs.Close
+    End If
+
+    OpenDocumentReader documentID, versionID, Me.Name
+    Exit Sub
+
+Failed:
+    Me!lblStatus.Caption = "The document could not be opened for reading: " & Err.Description
 End Sub
 
 Private Sub OpenSelectedDocument()

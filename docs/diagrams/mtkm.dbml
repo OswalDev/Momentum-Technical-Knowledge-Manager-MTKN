@@ -1,0 +1,370 @@
+// ============================================================================
+//  Momentum Technical Knowledge Manager (MTKM)
+//  mtkm.dbml — modelo entidad-relación para https://dbdiagram.io
+// ----------------------------------------------------------------------------
+//  Generado desde la fuente canónica del repositorio:
+//    database/schema/001_CreateTables.sql       (16 tablas y sus columnas)
+//    database/indexes/001_CreateIndexes.sql     (15 restricciones UNIQUE)
+//    database/relationships/relationships.psd1  (17 relaciones con integridad)
+//
+//  Cómo se usa: abrir https://dbdiagram.io, borrar el ejemplo que trae y pegar
+//  este archivo completo en el editor izquierdo. El diagrama se dibuja al
+//  instante y se exporta a PNG o PDF desde el botón "Export".
+//
+//  Tipos: se conservan los nombres de Access (AutoNumber, Text, Memo, YesNo,
+//  DateTime, Long) en lugar de traducirlos a SQL genérico, para que el diagrama
+//  hable el mismo idioma que el DDL del que sale.
+//
+//  Nota de rigor: Access NO admite claves foráneas en el DDL. Las relaciones
+//  existen de verdad, pero se crean con objetos DAO Relation; este archivo las
+//  declara para dibujarlas y para documentar su cardinalidad real.
+//  Ninguna relación usa borrado ni actualización en cascada (regla BR-33).
+//
+//  Las 17 relaciones se declaran UNA sola vez, en los bloques `Ref` del final,
+//  no en la columna: declararlas en ambos sitios dibuja la misma arista dos veces.
+// ============================================================================
+
+Project mtkm {
+  database_type: 'Microsoft Access (ACCDB / ACE)'
+  Note: '''
+  Sistema de gestión documental y estandarización de procesos operativos para
+  el área de soporte técnico. 16 tablas, 17 relaciones con integridad
+  referencial aplicada, sin cascada de ningún tipo.
+
+  Datos de demostración sintéticos: ningún técnico, documento ni caso
+  corresponde a una persona u organización real.
+  '''
+}
+
+// ----------------------------------------------------------------------------
+// 1. tblCategories — taxonomía de dominios técnicos
+// ----------------------------------------------------------------------------
+Table tblCategories {
+  CategoryID          AutoNumber [pk]
+  CategoryCode        Text(20)   [not null, unique, note: 'Clave humana usada por importaciones e informes']
+  CategoryName        Text(120)  [not null]
+  CategoryDescription Memo
+  IsActive            YesNo      [not null]
+  CreatedAt           DateTime   [not null]
+  UpdatedAt           DateTime
+}
+
+// ----------------------------------------------------------------------------
+// 2. tblTechnicians — catálogo de personal (NO son cuentas de acceso)
+// ----------------------------------------------------------------------------
+Table tblTechnicians {
+  TechnicianID   AutoNumber [pk]
+  TechnicianCode Text(20)   [not null, unique]
+  FullName       Text(150)  [not null]
+  EmailAddress   Text(200)
+  DepartmentName Text(120)
+  JobTitle       Text(120)
+  IsActive       YesNo      [not null]
+  CreatedAt      DateTime   [not null]
+}
+
+// ----------------------------------------------------------------------------
+// 3. tblDevices — catálogo de modelos de equipo
+// ----------------------------------------------------------------------------
+Table tblDevices {
+  DeviceID          AutoNumber [pk]
+  Manufacturer      Text(80)   [not null]
+  ModelName         Text(120)  [not null]
+  DeviceType        Text(60)   [not null]
+  DeviceDescription Memo
+  IsActive          YesNo      [not null]
+
+  indexes {
+    (Manufacturer, ModelName) [unique, name: 'UX_Devices_Manufacturer_Model']
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 4. tblDocuments — identidad estable del documento; el contenido vive en
+//    tblDocumentVersions para que una revisión nunca destruya historial
+// ----------------------------------------------------------------------------
+Table tblDocuments {
+  DocumentID          AutoNumber [pk]
+  DocumentCode        Text(40)   [not null, unique, note: 'BR-01: único en todo el repositorio']
+  DocumentTitle       Text(200)  [not null]
+  DocumentDescription Memo
+  CategoryID          Long       [not null]
+  DocumentType        Text(40)   [not null]
+  AuthorID            Long       [not null]
+  ReviewDueDate       DateTime
+  Keywords            Memo       [note: 'MEMO, no Text(500): ACE rechaza TEXT mayor de 255']
+  CreatedAt           DateTime   [not null]
+  UpdatedAt           DateTime
+  IsArchived          YesNo      [not null, note: 'BR-18: lo archivado se excluye de los totales']
+}
+
+// ----------------------------------------------------------------------------
+// 5. tblDocumentVersions — contenido inmutable por revisión + estado del flujo
+//    VersionStatus: Draft | Under Review | Approved | Archived
+//    StorageType:   InlineText | LocalFile | ExternalLink
+// ----------------------------------------------------------------------------
+Table tblDocumentVersions {
+  VersionID          AutoNumber [pk]
+  DocumentID         Long       [not null]
+  MajorVersion       Long       [not null]
+  MinorVersion       Long       [not null]
+  VersionStatus      Text(20)   [not null]
+  VersionTitle       Text(200)
+  VersionSummary     Memo
+  DocumentContent    Memo
+  FileLocation       Text(255)  [note: 'Ruta relativa (LocalFile) o URL https aprobada (ExternalLink)']
+  StorageType        Text(20)   [not null]
+  ChangeSummary      Memo
+  CreatedByID        Long       [note: 'Nulo permitido: versión histórica con autor desconocido']
+  ReviewedByID       Long       [note: 'Nulo hasta que se asigna revisor (BR-09)']
+  CreatedAt          DateTime   [not null]
+  ReviewedAt         DateTime
+  ApprovedAt         DateTime
+  IsCurrentPublished YesNo      [not null, note: 'BR-10: a lo sumo uno en True por DocumentID; no expresable como índice único filtrado en Access']
+
+  indexes {
+    (DocumentID, MajorVersion, MinorVersion) [unique, name: 'UX_DocumentVersions_Number']
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 6. tblProcedures — un procedimiento es la forma estructurada de un documento
+// ----------------------------------------------------------------------------
+Table tblProcedures {
+  ProcedureID   AutoNumber [pk]
+  DocumentID    Long       [not null, note: 'Uno a uno, garantizado por UX_Procedures_Document']
+  ProcedureCode Text(40)   [not null, unique, note: 'BR-13: único en todo el repositorio']
+  CreatedAt     DateTime   [not null]
+  IsActive      YesNo      [not null]
+}
+
+// ----------------------------------------------------------------------------
+// 7. tblProcedureVersions — contenido SOP estructurado de una versión
+// ----------------------------------------------------------------------------
+Table tblProcedureVersions {
+  ProcedureVersionID AutoNumber [pk]
+  ProcedureID        Long       [not null]
+  VersionID          Long       [not null, note: 'Uno a uno: una versión SOP se ancla a UNA versión de documento']
+  ProcedureObjective Memo
+  ProcedureScope     Memo
+  Symptoms           Memo
+  PossibleCauses     Memo
+  Prerequisites      Memo
+  EscalationCriteria Memo
+  ExpectedOutcome    Memo
+  RequiredTools      Memo
+  EstimatedMinutes   Long       [note: 'Esfuerzo estimado del técnico, no un SLA']
+}
+
+// ----------------------------------------------------------------------------
+// 8. tblProcedureSteps — pasos ordenados de una versión de procedimiento
+// ----------------------------------------------------------------------------
+Table tblProcedureSteps {
+  StepID             AutoNumber [pk]
+  ProcedureVersionID Long       [not null]
+  StepNumber         Long       [not null, note: 'BR-14: empieza en 1, denso y único por versión']
+  StepTitle          Text(200)  [not null]
+  StepInstructions   Memo
+  ExpectedResult     Memo
+  IsMandatory        YesNo      [not null]
+
+  indexes {
+    (ProcedureVersionID, StepNumber) [unique, name: 'UX_ProcedureSteps_Order']
+  }
+}
+// ----------------------------------------------------------------------------
+// 9. tblProcedureDevices — cobertura muchos-a-muchos entre versión SOP y modelo
+// ----------------------------------------------------------------------------
+Table tblProcedureDevices {
+  ProcedureDeviceID  AutoNumber [pk]
+  ProcedureVersionID Long       [not null]
+  DeviceID           Long       [not null]
+
+  indexes {
+    (ProcedureVersionID, DeviceID) [unique, name: 'UX_ProcedureDevices_Pair']
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 10. tblReferenceCases — proyección de solo lectura de un caso de Salesforce.
+//     Salesforce sigue siendo la plataforma autoritativa: MTKM no escribe de
+//     vuelta, no asigna, no cierra y no calcula SLA.
+// ----------------------------------------------------------------------------
+Table tblReferenceCases {
+  ReferenceCaseID  AutoNumber [pk]
+  SalesforceID     Text(18)   [not null, unique, note: 'Identificador normalizado de 18 caracteres; BR-26 lo usa como antiduplicados']
+  CaseNumber       Text(30)   [not null, unique, note: 'Se conserva tal cual, incluidos los ceros a la izquierda']
+  CaseSubject      Text(255)  [not null]
+  CaseDescription  Memo
+  CaseStatus       Text(60)
+  CasePriority     Text(60)
+  CategoryID       Long       [note: 'Nulo si la categoría de origen no está mapeada']
+  CreatedDate      DateTime
+  ClosedDate       DateTime
+  SourceModifiedAt DateTime   [note: 'LastModifiedDate de Salesforce: la columna que compara el importador, nunca ImportedAt']
+  ImportedAt       DateTime   [not null]
+  IsArchived       YesNo      [not null]
+}
+
+// ----------------------------------------------------------------------------
+// 11. tblCaseProcedures — qué revisión exacta resolvió un caso.
+//     Es el artefacto de transferencia de conocimiento: el vínculo sobrevive a
+//     cada revisión posterior del procedimiento y a cada importación del caso.
+// ----------------------------------------------------------------------------
+Table tblCaseProcedures {
+  CaseProcedureID    AutoNumber [pk]
+  ReferenceCaseID    Long       [not null]
+  ProcedureVersionID Long       [not null]
+  AssociationNotes   Memo
+  LinkedAt           DateTime   [not null]
+  LinkedByID         Long       [note: 'Nulo permitido: técnico que registró la asociación']
+
+  indexes {
+    (ReferenceCaseID, ProcedureVersionID) [unique, name: 'UX_CaseProcedures_Pair']
+  }
+}
+
+// ----------------------------------------------------------------------------
+// 12. tblImportHistory — una fila por ejecución de importación CSV.
+//     Restricción verificada por el importador antes de confirmar:
+//     TotalRows = InsertedRows + UpdatedRows + SkippedRows + RejectedRows
+// ----------------------------------------------------------------------------
+Table tblImportHistory {
+  ImportID     AutoNumber [pk]
+  FileName     Text(255)  [not null]
+  StartedAt    DateTime   [not null]
+  CompletedAt  DateTime
+  TotalRows    Long
+  InsertedRows Long
+  UpdatedRows  Long
+  SkippedRows  Long
+  RejectedRows Long
+  ImportStatus Text(20)   [not null]
+  ImportNotes  Memo
+}
+
+// ----------------------------------------------------------------------------
+// 13. tblImportErrors — detalle de rechazo por fila, conservado para poder
+//     explicar un registro rechazado sin volver a ejecutar la importación
+// ----------------------------------------------------------------------------
+Table tblImportErrors {
+  ImportErrorID    AutoNumber [pk]
+  ImportID         Long       [not null]
+  RowNumber        Long
+  SourceIdentifier Text(80)
+  ErrorCode        Text(20)
+  ErrorDescription Text(255)
+  CreatedAt        DateTime   [not null]
+}
+
+// ----------------------------------------------------------------------------
+// 14. tblAuditLog — bitácora de acciones de la aplicación.
+//     NO es a prueba de manipulación, NO es un libro inmutable y NO implica
+//     certificación de cumplimiento. Sin clave foránea a propósito: una entrada
+//     debe sobrevivir al archivado lógico de la entidad que describe.
+// ----------------------------------------------------------------------------
+Table tblAuditLog {
+  AuditID       AutoNumber [pk]
+  WindowsUser   Text(120)  [not null]
+  ActionType    Text(40)   [not null]
+  EntityName    Text(60)   [not null]
+  EntityID      Long       [note: 'Sin FK: puede referirse a entidades sin tabla propia']
+  ActionDetails Memo
+  CreatedAt     DateTime   [not null]
+}
+
+// ----------------------------------------------------------------------------
+// 15. tblSettings — configuración clave/valor leída y escrita por modSettings
+// ----------------------------------------------------------------------------
+Table tblSettings {
+  SettingID          AutoNumber [pk]
+  SettingKey         Text(80)   [not null, unique]
+  SettingValue       Memo
+  SettingDescription Text(255)
+  UpdatedAt          DateTime   [not null]
+}
+
+// ----------------------------------------------------------------------------
+// 16. tblImportStaging — proyección cruda de cada fila CSV, escrita ANTES de
+//     cualquier mezcla, para que una importación sea reproducible y cualquier
+//     rechazo se pueda explicar con evidencia durable.
+//     Las columnas Raw* de fecha son texto a propósito: se conserva el valor de
+//     origen tal cual y el resultado del análisis vive en ValidationStatus.
+// ----------------------------------------------------------------------------
+Table tblImportStaging {
+  StagingID           AutoNumber [pk]
+  ImportID            Long       [not null]
+  SourceRowNumber     Long       [not null]
+  RawSalesforceID     Text(30)
+  RawCaseNumber       Text(40)
+  RawSubject          Text(255)
+  RawDescription      Memo
+  RawStatus           Text(60)
+  RawPriority         Text(60)
+  RawCreatedDate      Text(40)
+  RawClosedDate       Text(40)
+  RawLastModifiedDate Text(40)
+  RawCategory         Text(120)
+  ValidationStatus    Text(20)
+  ValidationMessage   Text(255)
+
+  indexes {
+    (ImportID, SourceRowNumber) [unique, name: 'UX_ImportStaging_Row']
+  }
+}
+
+// ============================================================================
+//  RELACIONES (17)
+// ----------------------------------------------------------------------------
+//  En DBML:   >  muchos a uno      -  uno a uno
+//  Las dos aristas uno a uno no son una suposición de diseño: las imponen los
+//  índices únicos UX_Procedures_Document y UX_ProcedureVersions_Version.
+//  Todas tienen integridad referencial aplicada y NINGUNA usa cascada de
+//  borrado ni de actualización (BR-33).
+// ============================================================================
+
+// --- Núcleo documental -------------------------------------------------------
+Ref relDocumentsCategory:  tblDocuments.CategoryID  > tblCategories.CategoryID
+Ref relDocumentsAuthor:    tblDocuments.AuthorID    > tblTechnicians.TechnicianID
+
+// --- Versiones ---------------------------------------------------------------
+Ref relVersionsDocument:   tblDocumentVersions.DocumentID   > tblDocuments.DocumentID
+Ref relVersionsCreatedBy:  tblDocumentVersions.CreatedByID  > tblTechnicians.TechnicianID
+Ref relVersionsReviewedBy: tblDocumentVersions.ReviewedByID > tblTechnicians.TechnicianID
+
+// --- Procedimientos ----------------------------------------------------------
+Ref relProceduresDocument:           tblProcedures.DocumentID - tblDocuments.DocumentID
+Ref relProcedureVersionsProcedure:   tblProcedureVersions.ProcedureID > tblProcedures.ProcedureID
+Ref relProcedureVersionsVersion:     tblProcedureVersions.VersionID   - tblDocumentVersions.VersionID
+Ref relStepsProcedureVersion:        tblProcedureSteps.ProcedureVersionID > tblProcedureVersions.ProcedureVersionID
+Ref relProcedureDevicesProcedureVer: tblProcedureDevices.ProcedureVersionID > tblProcedureVersions.ProcedureVersionID
+Ref relProcedureDevicesDevice:       tblProcedureDevices.DeviceID > tblDevices.DeviceID
+
+// --- Casos de referencia -----------------------------------------------------
+Ref relReferenceCasesCategory:     tblReferenceCases.CategoryID > tblCategories.CategoryID
+Ref relCaseProceduresCase:         tblCaseProcedures.ReferenceCaseID > tblReferenceCases.ReferenceCaseID
+Ref relCaseProceduresProcedureVer: tblCaseProcedures.ProcedureVersionID > tblProcedureVersions.ProcedureVersionID
+Ref relCaseProceduresLinkedBy:     tblCaseProcedures.LinkedByID > tblTechnicians.TechnicianID
+
+// --- Importación -------------------------------------------------------------
+Ref relImportErrorsImport:  tblImportErrors.ImportID  > tblImportHistory.ImportID
+Ref relImportStagingImport: tblImportStaging.ImportID > tblImportHistory.ImportID
+
+// ============================================================================
+//  Relaciones deliberadamente NO declaradas, con el motivo, para que quien
+//  revise el diagrama no lo tome por un olvido:
+//
+//   tblAuditLog -> cualquier entidad
+//     La bitácora no lleva clave foránea: una entrada debe sobrevivir al
+//     archivado lógico de la entidad que describe y debe poder referirse a
+//     tipos de entidad que no tienen tabla propia (Settings, Import).
+//
+//   tblImportErrors -> tblImportStaging
+//     Un error puede producirse antes de que su fila de staging se confirme,
+//     así que el vínculo exigiría falsamente que toda fila rechazada llegó a
+//     almacenarse en staging.
+//
+//  Los 20 índices de búsqueda no únicos (IX_Documents_*, IX_AuditLog_*, etc.)
+//  no se dibujan aquí: están en database/indexes/001_CreateIndexes.sql y no
+//  cambian la forma del modelo.
+// ============================================================================

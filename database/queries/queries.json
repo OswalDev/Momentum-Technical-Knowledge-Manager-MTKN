@@ -66,6 +66,14 @@
       "purpose": "All versions of one document, newest first."
     },
     {
+      "name": "qryDocumentVersionContent",
+      "file": "documents.sql",
+      "module": "documents",
+      "kind": "Select",
+      "parameters": [ { "name": "VersionID", "type": "Long", "neutral": 0 } ],
+      "purpose": "Readable metadata and stored content for one document version."
+    },
+    {
       "name": "qryCurrentPublishedVersions",
       "file": "documents.sql",
       "module": "documents",

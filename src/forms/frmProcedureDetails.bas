@@ -17,20 +17,25 @@ Private mDeviceCount As Long
 
 Private Sub Form_Load()
 
+    ' Both grids are configured before the identity guard: the screen must look
+    ' composed even when it is opened without a procedure.
+    Me!lstSteps.ColumnCount = 5
+    ' Five columns inside the list's 12200 twips (21.5cm).
+    Me!lstSteps.ColumnWidths = "1.2cm;4.2cm;8.2cm;5.6cm;2cm"
+    UiListHeaders Me!lstSteps, "#;Step;Instructions;Expected result;Required", "lstStepsHead"
+    Me!lstSteps.BoundColumn = 1
+
+    Me!lstDevices.ColumnCount = 3
+    Me!lstDevices.ColumnWidths = "4.4cm;5.4cm;4.2cm"
+    UiListHeaders Me!lstDevices, "Manufacturer;Model;Type", "lstDevicesHead"
+    Me!lstDevices.BoundColumn = 1
+
     If Not IsNumeric(TempVars("mtkmProcedureID").Value) Then
         Me!lblStatus.Caption = "No procedure was selected."
         Exit Sub
     End If
 
     mProcedureID = CLng(TempVars("mtkmProcedureID").Value)
-
-    Me!lstSteps.ColumnCount = 5
-    Me!lstSteps.ColumnWidths = "1.4cm;5cm;10cm;7cm;2.2cm"
-    Me!lstSteps.BoundColumn = 1
-
-    Me!lstDevices.ColumnCount = 3
-    Me!lstDevices.ColumnWidths = "4.4cm;5.4cm;4.2cm"
-    Me!lstDevices.BoundColumn = 1
 
     LoadProcedure
 End Sub
@@ -261,4 +266,36 @@ End Sub
 
 Private Sub cmdOpenReports_Click()
     OpenReports
+End Sub
+
+Private Sub cmdDashboard_Click()
+    OpenDashboard
+End Sub
+
+Private Sub cmdDocuments_Click()
+    OpenDocuments
+End Sub
+
+Private Sub cmdProcedures_Click()
+    OpenProcedures
+End Sub
+
+Private Sub cmdKnowledgeBase_Click()
+    OpenKnowledgeBase
+End Sub
+
+Private Sub cmdCases_Click()
+    OpenReferenceCases
+End Sub
+
+Private Sub cmdVersions_Click()
+    OpenVersionControl
+End Sub
+
+Private Sub cmdReports_Click()
+    OpenReports
+End Sub
+
+Private Sub cmdSettings_Click()
+    OpenSettings
 End Sub

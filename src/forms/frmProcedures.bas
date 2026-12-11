@@ -12,7 +12,11 @@ Option Explicit
 Private Sub Form_Load()
 
     Me!lstProcedures.ColumnCount = 10
-    Me!lstProcedures.ColumnWidths = "0cm;2.8cm;8.6cm;4cm;2.2cm;2.8cm;2cm;2cm;2.2cm;4cm"
+    ' Ten columns have to fit inside the list's 14000 twips (24.7cm).
+    Me!lstProcedures.ColumnWidths = "0cm;2.4cm;7cm;3.2cm;1.6cm;2.2cm;1.4cm;1.4cm;1.8cm;3cm"
+    UiListHeaders Me!lstProcedures, _
+                  ";Code;Title;Category;Version;Status;Steps;Devices;Minutes;Author", _
+                  "lstProceduresHead"
     Me!lstProcedures.BoundColumn = 1
     RefreshProcedures
 End Sub

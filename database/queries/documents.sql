@@ -44,6 +44,52 @@ ORDER BY
     dv.MinorVersion DESC;
 
 
+-- @@QUERY qryDocumentVersionContent
+-- One version with everything needed to read it: the document identity,
+-- category, author, reviewer and the stored content. For LocalFile versions
+-- DocumentContent is empty by design; the form resolves FileLocation against
+-- the document repository and shows the file text or offers to open it.
+PARAMETERS [VersionID] Long;
+SELECT
+    dv.VersionID,
+    dv.DocumentID,
+    d.DocumentCode,
+    d.DocumentTitle,
+    d.DocumentDescription,
+    d.DocumentType,
+    c.CategoryName,
+    author.FullName AS AuthorName,
+    d.ReviewDueDate,
+    d.Keywords,
+    dv.MajorVersion,
+    dv.MinorVersion,
+    dv.MajorVersion & "." & dv.MinorVersion AS VersionNumber,
+    dv.VersionStatus,
+    dv.VersionSummary,
+    dv.DocumentContent,
+    dv.StorageType,
+    dv.FileLocation,
+    dv.ChangeSummary,
+    dv.CreatedAt,
+    dv.ReviewedAt,
+    dv.ApprovedAt,
+    dv.IsCurrentPublished,
+    creator.FullName AS CreatedByName,
+    reviewer.FullName AS ReviewedByName
+FROM ((((tblDocumentVersions AS dv
+        INNER JOIN tblDocuments AS d
+                ON dv.DocumentID = d.DocumentID)
+       INNER JOIN tblCategories AS c
+               ON d.CategoryID = c.CategoryID)
+      LEFT JOIN tblTechnicians AS author
+             ON d.AuthorID = author.TechnicianID)
+     LEFT JOIN tblTechnicians AS creator
+            ON dv.CreatedByID = creator.TechnicianID)
+     LEFT JOIN tblTechnicians AS reviewer
+            ON dv.ReviewedByID = reviewer.TechnicianID
+WHERE dv.VersionID = [VersionID];
+
+
 -- @@QUERY qryCurrentPublishedVersions
 -- The single published revision of every document, plus the owning document and
 -- its category. Default source for the knowledge base (BR-17).

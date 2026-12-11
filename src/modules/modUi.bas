@@ -123,6 +123,11 @@ Public Sub UiFillList(ByVal Target As Object, ByVal QueryName As String, _
 
     On Error GoTo Failed
 
+    ' ColumnCount must be right before AddItem runs: with a count of one the
+    ' control keeps only the text before the first semicolon and every column
+    ' after the key is silently dropped.
+    Target.ColumnCount = UBound(fields) - LBound(fields) + 1
+
     ' RemoveAll blocks Access on combos and list boxes created with the default
     ' Table/Query row source. Clearing RowSource is equivalent and safe.
     Target.RowSourceType = "Value List"
@@ -142,10 +147,9 @@ Public Sub UiFillList(ByVal Target As Object, ByVal QueryName As String, _
     rs.Close
     Set rs = Nothing
 
-    If Target.ListCount > 0 Then
-        Target.Selected(0) = True
-        Target.Value = Target.ItemData(0)
-    End If
+    ' No row is preselected on purpose. A selected row in a value list draws as
+    ' a dark highlight that hides its own text, and acting on a row the user did
+    ' not choose would be wrong: callers read the selection and ask for one.
     Exit Sub
 
 Failed:
@@ -173,6 +177,10 @@ Public Sub UiFillCombo(ByVal Target As Object, ByVal QueryName As String, _
     fields = Split(FieldList, ";")
 
     On Error GoTo Failed
+
+    ' ColumnCount must be right before AddItem runs, for the same reason as in
+    ' UiFillList: one column would keep only the text up to the first semicolon.
+    Target.ColumnCount = UBound(fields) - LBound(fields) + 1
 
     ' Forms are unbound and their list controls are also unbound: the form
     ' builder must leave ControlSource empty, because CreateControl's fifth
@@ -226,6 +234,110 @@ Public Function UiSelectedId(ByVal Target As Object, Optional ByVal Column As Lo
 End Function
 
 '------------------------------------------------------------------------------
+' UiListHeaders
+'
+' Captions a value-list list box. A value list cannot use ColumnHeads, so the
+' build creates one label per column above the list and this positions them
+' against the list's own ColumnWidths: one source of truth, no duplicated
+' column layout. A zero-width column hides its caption with the column.
+'------------------------------------------------------------------------------
+Public Sub UiListHeaders(ByVal Target As Object, ByVal HeaderList As String, _
+                         ByVal LabelPrefix As String)
+
+    Dim captions() As String
+    Dim widths() As String
+    Dim leftTwips As Long
+    Dim widthTwips As Long
+    Dim index As Long
+    Dim caption As Object
+
+    On Error GoTo Failed
+
+    captions = Split(HeaderList, ";")
+    widths = Split(Target.ColumnWidths, ";")
+
+    leftTwips = Target.Left
+    For index = 0 To UBound(widths)
+        widthTwips = UiTwips(widths(index))
+        Set caption = Nothing
+        On Error Resume Next
+        Set caption = Target.Parent.Controls(LabelPrefix & CStr(index + 1))
+        On Error GoTo Failed
+        If Not caption Is Nothing Then
+            If index <= UBound(captions) Then
+                caption.Caption = Trim$(captions(index))
+            Else
+                caption.Caption = ""
+            End If
+            caption.Left = leftTwips
+            caption.Width = widthTwips
+            caption.Visible = (widthTwips > 0)
+        End If
+        leftTwips = leftTwips + widthTwips
+    Next index
+
+    Exit Sub
+
+Failed:
+    On Error Resume Next
+    Dim extra As Long
+    For extra = index + 1 To 12
+        Set caption = Nothing
+        Set caption = Target.Parent.Controls(LabelPrefix & CStr(extra))
+        If Not caption Is Nothing Then caption.Visible = False
+    Next extra
+End Sub
+
+'------------------------------------------------------------------------------
+' UiTwips
+'
+' One ColumnWidths entry as twips. Access accepts cm, in and pt, and cm is what
+' the form sources use.
+'------------------------------------------------------------------------------
+Private Function UiTwips(ByVal Width As String) As Long
+
+    Dim text As String
+
+    text = Trim$(Width)
+    If Len(text) = 0 Then Exit Function
+
+    On Error GoTo Unparsable
+
+    If Right$(text, 2) = "cm" Then
+        UiTwips = CLng(Val(Left$(text, Len(text) - 2)) * 567)
+    ElseIf Right$(text, 2) = "in" Then
+        UiTwips = CLng(Val(Left$(text, Len(text) - 2)) * 1440)
+    ElseIf Right$(text, 2) = "pt" Then
+        UiTwips = CLng(Val(Left$(text, Len(text) - 2)) * 20)
+    Else
+        UiTwips = CLng(Val(Replace(text, "twip", "")))
+    End If
+    Exit Function
+
+Unparsable:
+    UiTwips = 0
+End Function
+
+'------------------------------------------------------------------------------
+' UiSelectById
+'
+' Selects the row whose identity column equals Identity. Assigning a numeric
+' Value to a combo that holds a value list is refused by LimitToList because
+' the list stores text, so the row is selected by position instead and the
+' control derives its own Value from BoundColumn.
+'------------------------------------------------------------------------------
+Public Sub UiSelectById(ByVal Target As Object, ByVal Identity As Long)
+
+    If Identity <= 0 Then Exit Sub
+
+    ' A value list stores text, so the key is written as the same text the row
+    ' was built from: LimitToList accepts it and the control displays column 2.
+    ' Neither ListIndex nor a row-less Column read is used here, because both
+    ' are refused while no row is selected.
+    Target.Value = CStr(Identity)
+End Sub
+
+'------------------------------------------------------------------------------
 ' UiNavigate
 '
 ' Opens another screen and closes the caller. Never used from Form_Load.
@@ -273,6 +385,108 @@ Public Function UiDateOrNull(ByVal Value As Variant) As Variant
 End Function
 
 '------------------------------------------------------------------------------
+' UiResolveDocumentFile
+'
+' FileLocation is stored relative to the document repository. The repository
+' lives at data\documents, two levels above the build folder that holds the
+' ACCDB, matching build.config.psd1 (DocumentRepositoryRelative).
+'------------------------------------------------------------------------------
+Public Function UiResolveDocumentFile(ByVal FileLocation As String) As String
+
+    Dim location As String
+    Dim repository As String
+    Dim fso As Object
+
+    location = Trim$(FileLocation)
+    If Len(location) = 0 Then Exit Function
+
+    If InStr(location, ":") > 0 Or Left$(location, 2) = "\\" Or Left$(location, 7) = "http://" _
+       Or Left$(location, 8) = "https://" Then
+        UiResolveDocumentFile = location
+        Exit Function
+    End If
+
+    ' GetParentFolderName twice walks build\<timestamp>\ up to the project root.
+    ' Normalising here matters because this path is displayed to the reader: an
+    ' unnormalised "..\.." is technically correct and unreadable.
+    On Error GoTo Unresolved
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    repository = fso.GetParentFolderName(fso.GetParentFolderName(CurrentProject.Path))
+    On Error GoTo 0
+
+    If Len(repository) > 0 Then
+        UiResolveDocumentFile = repository & "\data\documents\" & location
+    Else
+        UiResolveDocumentFile = CurrentProject.Path & "\..\..\data\documents\" & location
+    End If
+    Exit Function
+
+Unresolved:
+    On Error GoTo 0
+    UiResolveDocumentFile = CurrentProject.Path & "\..\..\data\documents\" & location
+End Function
+
+'------------------------------------------------------------------------------
+' UiReadTextFile
+'
+' Reads a text file as a string, preserving its line breaks. Returns an empty
+' string when the file is absent or unreadable, so the caller can present a
+' meaningful message instead of a runtime error.
+'------------------------------------------------------------------------------
+Public Function UiReadTextFile(ByVal FilePath As String) As String
+
+    Dim stream As Object
+    Dim fso As Object
+
+    On Error GoTo Failed
+
+    If Len(FilePath) = 0 Then Exit Function
+    If Dir$(FilePath) = "" Then Exit Function
+
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    Set stream = fso.OpenTextFile(FilePath, 1, False)
+    UiReadTextFile = stream.ReadAll
+    stream.Close
+    Exit Function
+
+Failed:
+    On Error Resume Next
+    If Not stream Is Nothing Then stream.Close
+    On Error GoTo 0
+    UiReadTextFile = ""
+End Function
+
+'------------------------------------------------------------------------------
+' UiOpenStoredFile
+'
+' Opens a stored document with the application registered for it. An external
+' link opens in the browser; a local file opens from the document repository.
+'------------------------------------------------------------------------------
+Public Function UiOpenStoredFile(ByVal StorageType As String, ByVal FileLocation As String) As Boolean
+
+    Dim target As String
+
+    On Error GoTo Failed
+
+    target = Trim$(FileLocation)
+    If Len(target) = 0 Then Exit Function
+
+    If StrComp(StorageType, "ExternalLink", vbTextCompare) = 0 Then
+        FollowHyperlink target
+    Else
+        target = UiResolveDocumentFile(target)
+        If Dir$(target) = "" Then Exit Function
+        FollowHyperlink target
+    End If
+
+    UiOpenStoredFile = True
+    Exit Function
+
+Failed:
+    UiOpenStoredFile = False
+End Function
+
+'------------------------------------------------------------------------------
 ' UiEnsureFolder
 '
 ' MkDir does not create intermediate directories; the export target needs two.
@@ -287,7 +501,7 @@ Public Sub UiEnsureFolder(ByVal FolderPath As String)
     If Len(FolderPath) = 0 Then Exit Sub
     If Dir$(FolderPath, vbDirectory) <> "" Then Exit Sub
 
-    separator = Application.PathSeparator
+    separator = "\"
     parts = Split(FolderPath, separator)
 
     If Left$(FolderPath, 2) = "\\" Then
@@ -322,11 +536,11 @@ Public Function UiExportReport(ByVal ReportName As String, ByRef ExportPath As S
 
     On Error GoTo Failed
 
-    folder = CurrentProject.Path & Application.PathSeparator & "exports"
+    folder = CurrentProject.Path & "\exports"
     UiEnsureFolder folder
 
     fileName = ReportName & "-" & Format$(Now, "yyyymmdd-hhnnss") & ".pdf"
-    ExportPath = folder & Application.PathSeparator & fileName
+    ExportPath = folder & "\" & fileName
 
     DoCmd.OutputTo acOutputReport, ReportName, acFormatPDF, ExportPath, False
     UiExportReport = True

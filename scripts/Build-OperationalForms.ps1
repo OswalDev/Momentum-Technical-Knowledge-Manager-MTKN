@@ -73,12 +73,27 @@ function Add-MtkmList {
         [Parameter(Mandatory)][int]$Height
     )
 
+    # A value list cannot render ColumnHeads, so the caption band is a row of
+    # labels above the grid. The list gives up 300 twips at the top to make room
+    # for it and keeps its bottom edge where the layout put it. modUi.UiListHeaders
+    # fills in the captions and the widths from the list's own ColumnWidths, so a
+    # column change never has to be repeated here.
+    $bandHeight = 300
     $control = Add-MtkmFormBox -Application $Application -FormName $FormName `
-        -ControlType $script:AcListBox -Name $Name -Left $Left -Top $Top -Width $Width -Height $Height `
+        -ControlType $script:AcListBox -Name $Name -Left $Left -Top ($Top + $bandHeight) `
+        -Width $Width -Height ($Height - $bandHeight) `
         -BackColour '#FFFFFF' -BorderColour '#D9E2EC'
     $control.FontName = 'Segoe UI'
     $control.FontSize = 9
     $control.ColumnHeads = $false
+
+    for ($index = 1; $index -le 12; $index++) {
+        Add-MtkmCaption -Application $Application -FormName $FormName `
+            -Name ($Name + 'Head' + $index) -Caption '' `
+            -Left $Left -Top $Top -Width 1 -Height $bandHeight `
+            -FontSize 8 -Bold $true -ForeColour '#7B8794' | Out-Null
+    }
+
     return $control
 }
 
@@ -110,7 +125,8 @@ function Add-MtkmText {
         [Parameter(Mandatory)][int]$Top,
         [Parameter(Mandatory)][int]$Width,
         [int]$Height = 320,
-        [bool]$Multiline = $false
+        [bool]$Multiline = $false,
+        [bool]$ReadOnly = $false
     )
 
     $control = Add-MtkmFormBox -Application $Application -FormName $FormName `
@@ -121,6 +137,10 @@ function Add-MtkmText {
     if ($Multiline) {
         $control.EnterKeyBehavior = $true
         $control.ScrollBars = 2
+    }
+    if ($ReadOnly) {
+        $control.Locked = $true
+        $control.TabStop = $false
     }
     return $control
 }
@@ -223,6 +243,8 @@ function Build-MtkmDocumentsForm {
         -Caption 'New document' -Left 2460 -Top 7960 -Width 1900 | Out-Null
     Add-MtkmButton -Application $Application -FormName $name -Name 'cmdRefresh' `
         -Caption 'Refresh' -Left 4440 -Top 7960 -Width 1400 | Out-Null
+    Add-MtkmButton -Application $Application -FormName $name -Name 'cmdRead' `
+        -Caption 'Read content' -Left 5960 -Top 7960 -Width 1900 | Out-Null
 
     return $name
 }
@@ -232,7 +254,7 @@ function Build-MtkmDocumentDetailsForm {
 
     $name = New-MtkmBaseForm -Application $Application -FormName 'frmDocumentDetails' `
         -Title 'Document details' -Subtitle 'Classification, current revision and version history' `
-        -Width 11200 -Height 9500 -ActiveNav 'Documents'
+        -Width 11200 -Height 7400 -ActiveNav 'Documents'
 
     Add-MtkmCaption -Application $Application -FormName $name -Name 'lblHeader' `
         -Caption '' -Left 480 -Top 1120 -Width 9000 -Height 420 -FontSize 13 -Bold $true `
@@ -273,19 +295,87 @@ function Build-MtkmDocumentDetailsForm {
         -Caption 'Draft' -Left 3700 -Top 3400 -Width 2200 -ForeColour '#1F2933' | Out-Null
 
     Add-MtkmList -Application $Application -FormName $name -Name 'lstVersions' `
-        -Left 480 -Top 3900 -Width 10200 -Height 3300 | Out-Null
+        -Left 480 -Top 3900 -Width 10200 -Height 2200 | Out-Null
 
     Add-MtkmCaption -Application $Application -FormName $name -Name 'lblStatus' `
-        -Caption '' -Left 480 -Top 7300 -Width 10200 -ForeColour '#B44D12' | Out-Null
+        -Caption '' -Left 480 -Top 6220 -Width 10200 -ForeColour '#B44D12' | Out-Null
 
     Add-MtkmButton -Application $Application -FormName $name -Name 'cmdSave' `
-        -Caption 'Save' -Left 480 -Top 7680 | Out-Null
+        -Caption 'Save' -Left 480 -Top 6600 | Out-Null
     Add-MtkmButton -Application $Application -FormName $name -Name 'cmdNewVersion' `
-        -Caption 'New version' -Left 2360 -Top 7680 | Out-Null
+        -Caption 'New version' -Left 2360 -Top 6600 | Out-Null
     Add-MtkmButton -Application $Application -FormName $name -Name 'cmdPromote' `
-        -Caption 'Promote selected' -Left 4240 -Top 7680 -Width 2100 | Out-Null
+        -Caption 'Promote selected' -Left 4240 -Top 6600 -Width 2100 | Out-Null
     Add-MtkmButton -Application $Application -FormName $name -Name 'cmdBack' `
-        -Caption 'Back' -Left 6440 -Top 7680 -Width 1200 | Out-Null
+        -Caption 'Back' -Left 6440 -Top 6600 -Width 1200 | Out-Null
+    Add-MtkmButton -Application $Application -FormName $name -Name 'cmdReadContent' `
+        -Caption 'Read content' -Left 7760 -Top 6600 -Width 1900 | Out-Null
+
+    return $name
+}
+
+function Build-MtkmDocumentReaderForm {
+    param([Parameter(Mandatory)][object]$Application)
+
+    # The whole screen must fit inside a 900px window: at 12000 twips the header
+    # band fell above the visible area and the document title was never shown.
+    $name = New-MtkmBaseForm -Application $Application -FormName 'frmDocumentReader' `
+        -Title 'Document reader' -Subtitle 'Organised, read-only view of the selected document version' `
+        -Width 13200 -Height 9800 -ActiveNav 'Documents'
+
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblHeader' `
+        -Caption '' -Left 480 -Top 1120 -Width 12200 -Height 400 -FontSize 13 -Bold $true `
+        -ForeColour '#1F2933' | Out-Null
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblVersion' `
+        -Caption '' -Left 480 -Top 1560 -Width 12200 -Height 300 -FontSize 10 -Bold $true `
+        -ForeColour '#2F80A8' | Out-Null
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblIdentity' `
+        -Caption '' -Left 480 -Top 1900 -Width 12200 -Height 280 -FontSize 9 `
+        -ForeColour '#1F2933' | Out-Null
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblPeople' `
+        -Caption '' -Left 480 -Top 2200 -Width 12200 -Height 280 `
+        -ForeColour '#1F2933' | Out-Null
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblDates' `
+        -Caption '' -Left 480 -Top 2500 -Width 12200 -Height 280 `
+        -ForeColour '#1F2933' | Out-Null
+
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblDescriptionHeader' `
+        -Caption 'Document description' -Left 480 -Top 2860 -Width 3000 -Height 280 -Bold $true `
+        -ForeColour '#1F2933' | Out-Null
+    Add-MtkmText -Application $Application -FormName $name -Name 'txtDescription' `
+        -Left 480 -Top 3160 -Width 12200 -Height 520 -Multiline $true -ReadOnly $true | Out-Null
+
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblSummaryHeader' `
+        -Caption 'Version summary' -Left 480 -Top 3760 -Width 3000 -Height 280 -Bold $true `
+        -ForeColour '#1F2933' | Out-Null
+    Add-MtkmText -Application $Application -FormName $name -Name 'txtSummary' `
+        -Left 480 -Top 4060 -Width 12200 -Height 520 -Multiline $true -ReadOnly $true | Out-Null
+
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblKeywordsHeader' `
+        -Caption 'Keywords' -Left 480 -Top 4660 -Width 3000 -Height 280 -Bold $true `
+        -ForeColour '#1F2933' | Out-Null
+    Add-MtkmText -Application $Application -FormName $name -Name 'txtKeywords' `
+        -Left 480 -Top 4960 -Width 12200 -Height 400 -Multiline $true -ReadOnly $true | Out-Null
+
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblContentHeader' `
+        -Caption 'Document content' -Left 480 -Top 5440 -Width 3000 -Height 280 -Bold $true `
+        -ForeColour '#1F2933' | Out-Null
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblStorage' `
+        -Caption '' -Left 3500 -Top 5440 -Width 2400 -Height 280 `
+        -ForeColour '#52606D' | Out-Null
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblFilePath' `
+        -Caption '' -Left 480 -Top 5740 -Width 12200 -Height 280 `
+        -ForeColour '#52606D' | Out-Null
+    Add-MtkmText -Application $Application -FormName $name -Name 'txtContent' `
+        -Left 480 -Top 6040 -Width 12200 -Height 2600 -Multiline $true -ReadOnly $true | Out-Null
+
+    Add-MtkmCaption -Application $Application -FormName $name -Name 'lblStatus' `
+        -Caption '' -Left 480 -Top 8740 -Width 12200 -Height 280 -ForeColour '#B44D12' | Out-Null
+
+    Add-MtkmButton -Application $Application -FormName $name -Name 'cmdBack' `
+        -Caption 'Back' -Left 480 -Top 9060 -Width 1400 | Out-Null
+    Add-MtkmButton -Application $Application -FormName $name -Name 'cmdOpenFile' `
+        -Caption 'Open file' -Left 1980 -Top 9060 -Width 1600 | Out-Null
 
     return $name
 }
@@ -600,6 +690,7 @@ function Build-MtkmSettingsForm {
 $script:FormDefinitions = @(
     @{ Name = 'frmDocuments';        Source = 'frmDocuments.bas';        Builder = ${function:Build-MtkmDocumentsForm} },
     @{ Name = 'frmDocumentDetails';  Source = 'frmDocumentDetails.bas';  Builder = ${function:Build-MtkmDocumentDetailsForm} },
+    @{ Name = 'frmDocumentReader';   Source = 'frmDocumentReader.bas';   Builder = ${function:Build-MtkmDocumentReaderForm} },
     @{ Name = 'frmProcedures';       Source = 'frmProcedures.bas';       Builder = ${function:Build-MtkmProceduresForm} },
     @{ Name = 'frmProcedureDetails'; Source = 'frmProcedureDetails.bas'; Builder = ${function:Build-MtkmProcedureDetailsForm} },
     @{ Name = 'frmKnowledgeBase';    Source = 'frmKnowledgeBase.bas';    Builder = ${function:Build-MtkmKnowledgeBaseForm} },

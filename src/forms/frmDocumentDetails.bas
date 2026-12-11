@@ -15,6 +15,16 @@ Private mVersionID As Long
 
 Private Sub Form_Load()
 
+    ' The grid is configured before the identity guard so the screen is always
+    ' composed, even when it is opened without a document.
+    Me!lstVersions.ColumnCount = 6
+    Me!lstVersions.ColumnWidths = "0cm;2.4cm;3cm;3.2cm;3.2cm;3.4cm"
+    UiListHeaders Me!lstVersions, _
+                  ";Version;Status;Created;Created by;Reviewed by", "lstVersionsHead"
+    Me!lstVersions.BoundColumn = 1
+
+    LoadCategories
+
     If Not IsNumeric(TempVars("mtkmDocumentID")) Then
         Me!lblStatus.Caption = "No document was selected."
         Exit Sub
@@ -22,12 +32,30 @@ Private Sub Form_Load()
 
     mDocumentID = CLng(TempVars("mtkmDocumentID"))
 
-    Me!lstVersions.ColumnCount = 6
-    Me!lstVersions.ColumnWidths = "0cm;2.4cm;3cm;3.2cm;3.2cm;3.4cm"
-    Me!lstVersions.BoundColumn = 1
-
     LoadDocument
     LoadVersions
+End Sub
+
+'------------------------------------------------------------------------------
+' LoadCategories
+'
+' The category control is a two-column value list. Without it the control has
+' nothing to look the stored CategoryID up in and shows the bare number.
+'------------------------------------------------------------------------------
+Private Sub LoadCategories()
+
+    On Error GoTo Failed
+
+    UiFillCombo Me!cboCategory, QUERY_LOOKUP_CATEGORIES, _
+                "CategoryID;CategoryName", "IncludeInactive", True
+    Me!cboCategory.ColumnCount = 2
+    Me!cboCategory.ColumnWidths = "0cm;6cm"
+    Me!cboCategory.BoundColumn = 1
+    Me!cboCategory.Value = Null
+    Exit Sub
+
+Failed:
+    Me!lblStatus.Caption = "The categories could not be loaded: " & Err.Description
 End Sub
 
 Private Sub LoadDocument()
@@ -44,7 +72,7 @@ Private Sub LoadDocument()
             Me!txtCode.Value = rs!DocumentCode
             Me!txtTitle.Value = rs!DocumentTitle
             Me!txtKeywords.Value = Nz(rs!Keywords, "")
-            Me!cboCategory.Value = rs!CategoryID
+            UiSelectById Me!cboCategory, CLng(rs!CategoryID)
             Me!txtReviewDue.Value = Format$(Nz(rs!ReviewDueDate, Date), "yyyy-mm-dd")
             Me!chkArchived.Value = (rs!IsArchived = True)
             Me!lblHeader.Caption = rs!DocumentCode & " - " & rs!DocumentTitle
@@ -212,6 +240,25 @@ Failed:
     FirstTechnicianID = 0
 End Function
 
+Private Sub cmdReadContent_Click()
+
+    Dim versionID As Long
+
+    If mDocumentID <= 0 Then
+        Me!lblStatus.Caption = "No document is open."
+        Exit Sub
+    End If
+
+    versionID = UiSelectedId(Me!lstVersions, 0)
+    If versionID <= 0 Then versionID = mVersionID
+    If versionID <= 0 Then
+        Me!lblStatus.Caption = "Select a version to read."
+        Exit Sub
+    End If
+
+    OpenDocumentReader mDocumentID, versionID, Me.Name
+End Sub
+
 Private Sub cmdPromote_Click()
 
     Dim versionID As Long
@@ -236,4 +283,36 @@ End Sub
 Private Sub cmdBack_Click()
     DoCmd.OpenForm "frmDocuments", acNormal
     DoCmd.Close acForm, Me.Name, acSaveNo
+End Sub
+
+Private Sub cmdDashboard_Click()
+    OpenDashboard
+End Sub
+
+Private Sub cmdDocuments_Click()
+    OpenDocuments
+End Sub
+
+Private Sub cmdProcedures_Click()
+    OpenProcedures
+End Sub
+
+Private Sub cmdKnowledgeBase_Click()
+    OpenKnowledgeBase
+End Sub
+
+Private Sub cmdCases_Click()
+    OpenReferenceCases
+End Sub
+
+Private Sub cmdVersions_Click()
+    OpenVersionControl
+End Sub
+
+Private Sub cmdReports_Click()
+    OpenReports
+End Sub
+
+Private Sub cmdSettings_Click()
+    OpenSettings
 End Sub

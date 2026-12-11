@@ -15,17 +15,17 @@ Private Sub Form_Load()
 
     Me!lstReports.ColumnCount = 3
     Me!lstReports.ColumnWidths = "5cm;7cm;6cm"
+    UiListHeaders Me!lstReports, "Report;Description;Query", "lstReportsHead"
     Me!lstReports.RowSourceType = "Value List"
     Me!lstReports.RowSource = ""
     Me!lstReports.AddItem "rptDocumentCatalogue;Document catalogue;qryReportDocumentCatalog"
     Me!lstReports.AddItem "rptSopRegister;Standard operating procedures;qryReportSopRegister"
     Me!lstReports.AddItem "rptReviewAgenda;Review agenda;qryReportDocumentsPendingReview"
 
-    If Me!lstReports.ListCount > 0 Then
-        Me!lstReports.Selected(0) = True
-        Me!lstReports.Value = Me!lstReports.ItemData(0)
-        mSelectedReport = "rptDocumentCatalogue"
-    End If
+    ' No row is preselected: the dark highlight hides the row's own text, and a
+    ' report must be a deliberate choice. Preview and Export both refuse until
+    ' one is picked.
+    mSelectedReport = ""
 
     Me!lblExport.Caption = "Choose a report, preview it, or export it to PDF."
 End Sub

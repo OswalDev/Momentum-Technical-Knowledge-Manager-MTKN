@@ -14,7 +14,9 @@ Private mSelectedSettingID As Long
 Private Sub Form_Load()
 
     Me!lstSettings.ColumnCount = 5
-    Me!lstSettings.ColumnWidths = "0cm;5.2cm;6.4cm;9cm;3.2cm"
+    ' Five columns inside the list's 12000 twips (21.2cm).
+    Me!lstSettings.ColumnWidths = "0cm;4.4cm;5.4cm;8cm;2.6cm"
+    UiListHeaders Me!lstSettings, ";Key;Value;Description;Updated", "lstSettingsHead"
     Me!lstSettings.BoundColumn = 1
     RefreshSettings
 End Sub
@@ -28,6 +30,10 @@ Private Sub RefreshSettings()
 
     Me!lblCount.Caption = Me!lstSettings.ListCount & " setting(s)"
     Me!lblStatus.Caption = ""
+
+    ' Fill the editor from the first row without selecting it: a selected
+    ' value-list row draws as a dark bar that hides its own text.
+    If Me!lstSettings.ListCount > 0 Then ShowSettingRow 0
     Exit Sub
 
 Failed:
@@ -40,12 +46,25 @@ End Sub
 
 Private Sub ShowSelectedSetting()
 
-    mSelectedSettingID = UiSelectedId(Me!lstSettings, 0)
-    If mSelectedSettingID <= 0 Then Exit Sub
+    ShowSettingRow Me!lstSettings.ListIndex
+End Sub
 
-    Me!txtSettingKey.Value = Me!lstSettings.Column(1)
-    Me!txtSettingValue.Value = Me!lstSettings.Column(2)
-    Me!lblDescription.Caption = Me!lstSettings.Column(3)
+'------------------------------------------------------------------------------
+' ShowSettingRow
+'
+' Reads the row by index instead of through the selection, so the editor can be
+' filled on load while the grid stays unselected. A list box exposes Column(col,
+' row) without a selection; a combo box does not, which is why the two controls
+' are read differently.
+'------------------------------------------------------------------------------
+Private Sub ShowSettingRow(ByVal RowIndex As Long)
+
+    If RowIndex < 0 Or RowIndex >= Me!lstSettings.ListCount Then Exit Sub
+
+    mSelectedSettingID = CLng(Me!lstSettings.Column(0, RowIndex))
+    Me!txtSettingKey.Value = UiText(Me!lstSettings.Column(1, RowIndex))
+    Me!txtSettingValue.Value = UiText(Me!lstSettings.Column(2, RowIndex))
+    Me!lblDescription.Caption = UiText(Me!lstSettings.Column(3, RowIndex))
 End Sub
 
 Private Sub cmdSave_Click()

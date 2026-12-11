@@ -58,7 +58,7 @@ machine can do.
 * `frmDashboard` **is** generated as a real Access form, set as the startup form, and has been
   opened and read back: nine indicator cards, the last-import line and the Refresh button, all
   filled by the application's own `Form_Load` → `LoadCounters` → `qryDashboardCounters` path.
-  `screenshots/01-frmDashboard.png` is that screen.
+  `screenshots/frmDashboard.png` is that screen.
 * **Seven screens do not exist.** `Build-Forms.ps1` creates `frmDashboard` and nothing else. The
   other modules have schema, seeds and queries; they have no form.
 * **No report exists.** `src/reports/` is empty and `Build-Reports.ps1` has not been run.
@@ -158,7 +158,7 @@ machine can do.
 - [ ] Spanish academic documentation complete
 - [ ] Spanish technical, installation, maintenance, user manuals (the installation guide exists)
 - [x] Test plan and actual results — `tests/results/TEST-RESULTS.md`, rewritten from this run
-- [x] One runtime screenshot — `screenshots/01-frmDashboard.png`; the other thirteen are marked "not built" because the screens are not
+- [x] Eleven runtime screenshots, one per form — `screenshots/frmDashboard.png` … `screenshots/frmSettings.png`; the four screens that are not built stay marked as renderings in `screenshots/README.md`
 - [ ] Release package + checksum
 - [ ] Git tag decision
 

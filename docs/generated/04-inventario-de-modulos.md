@@ -3,13 +3,13 @@
 
 # Inventario de mÃ³dulos VBA
 
-Generado: 2026-12-07 22:25
+Generado: 2026-12-11 03:54
 
 Los mÃ³dulos se importan en la base de datos desde los ficheros .bas versionados. El inventario siguiente se obtiene leyendo esos ficheros, de modo que no puede desviarse de lo que realmente se compila.
 
 ## modAudit
 
-Fichero: modAudit.bas (109 lÃ­neas). Procedimientos pÃºblicos y privados: 3.
+Fichero: modAudit.bas (117 lÃ­neas). Procedimientos pÃºblicos y privados: 3.
 
 | Procedimiento |
 | --- |
@@ -19,7 +19,7 @@ Fichero: modAudit.bas (109 lÃ­neas). Procedimientos pÃºblicos y privados: 3.
 
 ## modBusinessRules
 
-Fichero: modBusinessRules.bas (277 lÃ­neas). Procedimientos pÃºblicos y privados: 8.
+Fichero: modBusinessRules.bas (286 lÃ­neas). Procedimientos pÃºblicos y privados: 8.
 
 | Procedimiento |
 | --- |
@@ -34,7 +34,7 @@ Fichero: modBusinessRules.bas (277 lÃ­neas). Procedimientos pÃºblicos y priv
 
 ## modDashboard
 
-Fichero: modDashboard.bas (119 lÃ­neas). Procedimientos pÃºblicos y privados: 4.
+Fichero: modDashboard.bas (132 lÃ­neas). Procedimientos pÃºblicos y privados: 4.
 
 | Procedimiento |
 | --- |
@@ -45,12 +45,52 @@ Fichero: modDashboard.bas (119 lÃ­neas). Procedimientos pÃºblicos y privados
 
 ## modDataAccess
 
-Fichero: modDataAccess.bas (191 lÃ­neas). Procedimientos pÃºblicos y privados: 4.
+Fichero: modDataAccess.bas (234 lÃ­neas). Procedimientos pÃºblicos y privados: 5.
 
 | Procedimiento |
 | --- |
 | OpenParameterisedQuery |
 | ParameterIsDeclared |
+| TrimParameterName |
 | ReadScalarLong |
 | BuildParameterDictionary |
+
+## modNavigation
+
+Fichero: modNavigation.bas (80 lÃ­neas). Procedimientos pÃºblicos y privados: 11.
+
+| Procedimiento |
+| --- |
+| NavigateTo |
+| OpenDocuments |
+| OpenProcedures |
+| OpenKnowledgeBase |
+| OpenReferenceCases |
+| OpenVersionControl |
+| OpenReports |
+| OpenSettings |
+| OpenDashboard |
+| OpenDocumentDetails |
+| OpenDocumentReader |
+
+## modUi
+
+Fichero: modUi.bas (440 lÃ­neas). Procedimientos pÃºblicos y privados: 14.
+
+| Procedimiento |
+| --- |
+| UiOpenQuery |
+| UiBindParameters |
+| UiCell |
+| UiFillList |
+| UiFillCombo |
+| UiSelectedId |
+| UiNavigate |
+| UiText |
+| UiDateOrNull |
+| UiResolveDocumentFile |
+| UiReadTextFile |
+| UiOpenStoredFile |
+| UiEnsureFolder |
+| UiExportReport |
 

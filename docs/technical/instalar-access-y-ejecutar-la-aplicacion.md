@@ -101,7 +101,7 @@ El perfil se detecta solo:
 
 | Perfil | Cuándo | Qué ejecuta |
 |---|---|---|
-| `FullAccess` | `Access.Application` responde | Las siete etapas: base de datos, relaciones, consultas, datos, módulos, formularios y pruebas |
+| `FullAccess` | `Access.Application` responde | Las nueve etapas: base de datos, relaciones, consultas, datos, módulos, formulario del panel, formularios operativos, informes y pruebas |
 | `DataOnly` | Solo responde el motor ACE | La capa de datos; módulos y formularios se informan como `BLOCKED` con el motivo |
 
 Etapas del perfil `FullAccess`:
@@ -110,11 +110,13 @@ Etapas del perfil `FullAccess`:
 |---|---|---|
 | Database | `Build-Database.ps1` | Crea el `.accdb` y las 16 tablas con sus propiedades de campo |
 | Relationships | `Build-Relationships.ps1` | 17 relaciones con integridad referencial, sin borrado en cascada |
-| Queries | `Build-Queries.ps1` | 67 consultas guardadas |
+| Queries | `Build-Queries.ps1` | 68 consultas guardadas |
 | Seed | `Seed-Database.ps1` | Datos sintéticos: 30 documentos, 20 procedimientos, 130 pasos, 30 casos |
-| Modules | `Build-Modules.ps1` | Importa los cuatro `.bas` de `src/modules/` y **compila el proyecto** |
-| Forms | `Build-Forms.ps1` | Crea `frmDashboard` con sus nueve tarjetas, le adjunta el código y escribe las propiedades de arranque |
-| Tests | `Test-Database.ps1` | 25 comprobaciones sobre el archivo recién construido |
+| Modules | `Build-Modules.ps1` | Importa los seis `.bas` de `src/modules/` y **compila el proyecto** |
+| Dashboard form | `Build-Forms.ps1` | Crea `frmDashboard` con sus nueve tarjetas, le adjunta el código y escribe las propiedades de arranque |
+| Operational forms | `Build-OperationalForms.ps1` | Crea los diez formularios operativos, incluido el lector de documentos |
+| Reports | `Build-Reports.ps1` | Crea los tres informes nativos |
+| Tests | `Test-Application.ps1` | Comprobaciones sobre el archivo recién construido |
 
 Cada ejecución crea una carpeta nueva bajo `build\` con marca temporal; nunca sobrescribe una
 compilación anterior. El resultado queda registrado en `build\latest-build.json` y en
@@ -141,12 +143,15 @@ propiedades de arranque ya escritas, el archivo abre directamente en `frmDashboa
 La primera vez, si la carpeta no es de confianza, aparece la barra de mensajes: **Habilitar
 contenido** (paso 2.2). Sin ese clic las tarjetas muestran cero.
 
+El uso de la aplicación —barra de navegación, apertura de detalles, filtros e informes— está
+documentado en `docs/user/navegacion-y-uso-de-pantallas.md`.
+
 ---
 
 ## 6. Qué se ve
 
-Una pantalla, `frmDashboard`, con nueve tarjetas en tres filas, la fecha de la última importación,
-una línea de estado y un botón **Refresh**:
+La aplicación abre en `frmDashboard`, con nueve tarjetas en tres filas, la fecha de la última
+importación, una línea de estado y un botón **Refresh**:
 
 | Tarjeta | Valor con los datos sintéticos |
 |---|---|
@@ -165,25 +170,29 @@ vez. Si la consulta falla, la pantalla **no** muestra ceros: escribe el motivo e
 porque unos ceros se leerían como "el repositorio está vacío".
 
 El botón **Refresh** vuelve a leer la consulta. La captura de referencia está en
-`screenshots\01-frmDashboard.png`.
+`screenshots\frmDashboard.png`.
 
 ---
 
-## 7. Qué no existe todavía
+## 7. Pantallas e informes nativos
 
-**Las otras siete pantallas no están construidas.** `Build-Forms.ps1` crea un solo formulario:
+El build construye el panel y las pantallas operativas:
 
-```powershell
-$formNames = @('frmDashboard')
-```
+| Script | Qué crea |
+|---|---|
+| `Build-Forms.ps1` | `frmDashboard`, con sus nueve tarjetas y la barra de navegación |
+| `Build-OperationalForms.ps1` | `frmDocuments`, `frmDocumentDetails`, `frmDocumentReader`, `frmProcedures`, `frmProcedureDetails`, `frmKnowledgeBase`, `frmReferenceCases`, `frmVersionControl`, `frmReports` y `frmSettings` |
+| `Build-Reports.ps1` | `rptDocumentCatalogue`, `rptSopRegister` y `rptReviewAgenda` |
 
-`frmDocuments`, `frmProcedures`, `frmKnowledgeBase`, `frmReferenceCases`, `frmVersionControl`,
-`frmReports` y `frmSettings` tienen esquema, datos y consultas, pero ningún formulario. Escribirlos
-es trabajo pendiente del proyecto, no un problema de instalación.
+Los formularios son no ligados: sus listas se rellenan desde consultas guardadas y las escrituras
+pasan por DAO. La navegación entre pantallas usa los procedimientos `Open*` de `modNavigation`, que
+delegan en `UiNavigate` de `modUi`.
 
-Mientras tanto, `docs/generated/05-pantallas-preview.html` muestra las ocho pantallas con datos
-reales leídos del mismo ACCDB. Es una previsualización de la capa de datos, no de la aplicación, y la
-propia página lo advierte encima de la primera ventana.
+`docs/generated/05-pantallas-preview.html` sigue existiendo como previsualización de la capa de
+datos; no sustituye a los formularios de Access.
+
+Procedimiento relacionado de operación de telefonía:
+`docs/technical/polycom-restablecimiento-y-aprovisionamiento.md`.
 
 ---
 
@@ -205,17 +214,19 @@ propia página lo advierte encima de la primera ventana.
 
 Verificado en el equipo de preparación, sobre el archivo construido:
 
-* Las 16 tablas, 69 índices, 17 relaciones y 67 consultas guardadas existen y coinciden con la fuente.
+* Las 16 tablas, 17 relaciones y 68 consultas guardadas existen y coinciden con la fuente.
 * Los datos sembrados cargan con cero violaciones de integridad.
-* Las 25 comprobaciones de `Test-Database.ps1` pasan, incluidas las reglas de negocio BR-10, BR-31
+* Las comprobaciones de `Test-Database.ps1` pasan, incluidas las reglas de negocio BR-10, BR-31
   y BR-33.
-* Los cuatro módulos VBA se importan y el proyecto compila.
+* Los seis módulos VBA se importan y el proyecto compila.
+* Los once formularios y los tres informes existen en el archivo construido.
 * `frmDashboard` se abre como formulario de arranque y sus once etiquetas muestran los valores
   esperados, leídos del archivo construido.
+* El recorrido registro → lector → volver y detalle → lector se ejecutó sobre el archivo construido,
+  con las tres formas de contenido: `InlineText`, archivo local presente y archivo local ausente.
 
 No verificado, y por tanto no afirmado:
 
-* Las siete pantallas restantes no existen.
-* Los informes nativos (`Build-Reports.ps1`) no se han generado.
-* El comportamiento de los formularios bajo uso real —pulsaciones, validaciones de campo, navegación
-  entre pantallas— no se ha ejercitado más allá de la carga del panel y su botón Refresh.
+* El comportamiento de los formularios bajo uso real —pulsaciones, validaciones de campo, creación o
+  modificación de registros— no se ha ejercitado; las pruebas abren pantallas, leen controles y
+  navegan entre ellas.

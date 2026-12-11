@@ -3,8 +3,8 @@
     "Passed":  14,
     "Failed":  0,
     "Total":  14,
-    "DatabasePath":  "G:\\VBackpack\\Library\\Projects\\Momentum-Technical-Knowledge-Manager-MTKN\\build\\20261211-011919-integrated3\\MomentumTechnicalKnowledgeManager.accdb",
-    "ExecutedAt":  "2026-12-11T01:22:09.6854068-05:00",
+    "DatabasePath":  "G:\\VBackpack\\Library\\Projects\\Momentum-Technical-Knowledge-Manager-MTKN\\build\\20261211-053405-run\\MomentumTechnicalKnowledgeManager.accdb",
+    "ExecutedAt":  "2026-12-11T05:38:19.8588939-05:00",
     "ScriptHost":  "5.1.19041.6456",
     "Checks":  [
                    {
@@ -38,7 +38,7 @@
                        "Detail":  "unenforced: "
                    },
                    {
-                       "Check":  "All 67 QueryDefs exist",
+                       "Check":  "All 68 QueryDefs exist",
                        "Passed":  true,
                        "Detail":  "missing: "
                    },

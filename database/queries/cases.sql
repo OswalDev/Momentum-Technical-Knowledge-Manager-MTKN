@@ -33,7 +33,7 @@ SELECT
     rc.CaseStatus,
     rc.CasePriority,
     rc.CategoryID,
-    c.CategoryName,
+    IIf(rc.CategoryID Is Null, 'Unmapped', c.CategoryName) AS CategoryName,
     rc.CreatedDate,
     rc.ClosedDate,
     rc.SourceModifiedAt,

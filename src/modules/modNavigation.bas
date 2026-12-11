@@ -64,3 +64,17 @@ Public Sub OpenDocumentDetails(ByVal DocumentID As Long, ByVal Caller As String)
     DoCmd.OpenForm "frmDocumentDetails", acNormal
     DoCmd.Close acForm, Caller, acSaveNo
 End Sub
+
+Public Sub OpenDocumentReader(ByVal DocumentID As Long, ByVal VersionID As Long, ByVal Caller As String)
+
+    If DocumentID <= 0 Or VersionID <= 0 Then
+        MsgBox "Select a document version first.", vbInformation, "Momentum Technical Knowledge Manager"
+        Exit Sub
+    End If
+
+    TempVars.Add "mtkmDocumentID", CLng(DocumentID)
+    TempVars.Add "mtkmVersionID", CLng(VersionID)
+    TempVars.Add "mtkmReaderSource", Caller
+    DoCmd.OpenForm "frmDocumentReader", acNormal
+    DoCmd.Close acForm, Caller, acSaveNo
+End Sub

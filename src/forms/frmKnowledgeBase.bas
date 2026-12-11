@@ -12,7 +12,10 @@ Option Explicit
 Private Sub Form_Load()
 
     Me!lstResults.ColumnCount = 9
-    Me!lstResults.ColumnWidths = "2.4cm;2.8cm;8cm;4cm;2.6cm;2.6cm;2.2cm;2.4cm;0cm"
+    ' Nine columns, 14000 twips (24.7cm) of list width.
+    Me!lstResults.ColumnWidths = "2cm;2.4cm;7.2cm;3.4cm;2.2cm;2.2cm;2cm;2cm;0cm"
+    UiListHeaders Me!lstResults, _
+                  "Kind;Code;Title;Category;Version;Status;Steps;Devices;", "lstResultsHead"
     Me!lstResults.BoundColumn = 1
 
     Me!cboKind.RowSourceType = "Value List"

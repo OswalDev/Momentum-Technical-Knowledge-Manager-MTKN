@@ -3,9 +3,9 @@
 
 # CatÃ¡logo de consultas
 
-Generado: 2026-12-07 22:25
+Generado: 2026-12-11 03:54
 
-El manifiesto declara 67 consultas guardadas, agrupadas por mÃ³dulo funcional. Cada consulta se instala como QueryDef y es la Ãºnica forma en que la aplicaciÃ³n lee datos: no se construye SQL a partir de texto escrito por el usuario.
+El manifiesto declara 68 consultas guardadas, agrupadas por mÃ³dulo funcional. Cada consulta se instala como QueryDef y es la Ãºnica forma en que la aplicaciÃ³n lee datos: no se construye SQL a partir de texto escrito por el usuario.
 
 ## MÃ³dulo audit
 
@@ -49,6 +49,7 @@ El manifiesto declara 67 consultas guardadas, agrupadas por mÃ³dulo funcional.
 | qryDocumentsCatalog | documents.sql | â€” | Complete document inventory including archived rows. |
 | qryDocumentsList | qryDocumentsList.sql | SearchText, CategoryID, StatusFilter, IncludeArchived | Searchable document register with current published version resolved. |
 | qryDocumentsPendingReview | documents.sql | â€” | Versions awaiting a review decision with waiting age. |
+| qryDocumentVersionContent | documents.sql | VersionID | Readable metadata and stored content for one document version. |
 | qryDocumentVersions | documents.sql | DocumentID | All versions of one document, newest first. |
 | qryPublishedDocuments | documents.sql | â€” | Currently published documents with review-overdue flag. |
 

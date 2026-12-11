@@ -12,9 +12,32 @@ Option Explicit
 Private Sub Form_Load()
 
     Me!lstCases.ColumnCount = 9
-    Me!lstCases.ColumnWidths = "0cm;2.6cm;8cm;3cm;2.4cm;3.8cm;2.8cm;2.6cm;2cm"
+    ' Nine columns, 14000 twips (24.7cm) of list width.
+    Me!lstCases.ColumnWidths = "0cm;2.4cm;7cm;2.6cm;2.2cm;3.2cm;2.4cm;2.2cm;1.8cm"
+    UiListHeaders Me!lstCases, _
+                  ";Case;Subject;Status;Priority;Category;Created;Salesforce;SOPs", _
+                  "lstCasesHead"
     Me!lstCases.BoundColumn = 1
+
+    LoadFilters
     RefreshCases
+    RefreshLinks
+End Sub
+
+'------------------------------------------------------------------------------
+' LoadFilters
+'
+' Status and priority are vocabularies, not table rows, so they are filled from
+' the saved queries rather than from DISTINCT over the cases: a filter has to
+' offer every permitted value even when no case currently uses it.
+'------------------------------------------------------------------------------
+Private Sub LoadFilters()
+
+    UiFillCombo Me!cboStatus, QUERY_LOOKUP_CASE_STATUSES, "CaseStatus"
+    Me!cboStatus.Value = Null
+
+    UiFillCombo Me!cboPriority, QUERY_LOOKUP_CASE_PRIORITIES, "CasePriority"
+    Me!cboPriority.Value = Null
 End Sub
 
 Private Sub RefreshCases()
@@ -255,6 +278,7 @@ Private Sub RefreshLinks()
     Me!lstLinked.RowSource = ""
     Me!lstLinked.ColumnCount = 4
     Me!lstLinked.ColumnWidths = "3.2cm;8cm;2.4cm;3.4cm"
+    UiListHeaders Me!lstLinked, "Code;Title;Version;Linked by", "lstLinkedHead"
 
     If referenceCaseID <= 0 Then Exit Sub
 

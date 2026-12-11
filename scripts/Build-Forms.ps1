@@ -205,16 +205,23 @@ function Set-MtkmStartupProperty {
         [Parameter(Mandatory)][int]$Type   # DAO DataTypeEnum: 1 = dbBoolean, 10 = dbText
     )
 
+    $typedValue = $Value
+    if ($Type -eq 1) { $typedValue = [bool]$Value }
+    if ($Type -eq 10) { $typedValue = [string]$Value }
+
+    # The property is removed and recreated rather than reassigned. An earlier
+    # build left StartupShowDBWindow holding the *text* "false" inside a
+    # Boolean-typed property, and such a value accepts neither an Int32 nor a
+    # Boolean - "Unable to cast object of type 'System.Boolean' to type
+    # 'System.String'". Recreating costs one line and always ends in a property
+    # of the type Access expects.
     $property = $null
     try { $property = $Database.Properties($Name) } catch { $property = $null }
+    if ($null -ne $property) { $Database.Properties.Delete($Name) }
 
-    if ($null -eq $property) {
-        $property = $Database.CreateProperty($Name, $Type, $Value)
-        $Database.Properties.Append($property)
-        Write-MtkmLog -Level 'Info' -Message ("Created the startup property {0}." -f $Name)
-    } else {
-        $property.Value = $Value
-    }
+    $property = $Database.CreateProperty($Name, $Type, $typedValue)
+    $Database.Properties.Append($property)
+    Write-MtkmLog -Level 'Info' -Message ("Startup property {0} set to {1}." -f $Name, $typedValue)
 }
 function New-MtkmDashboardForm {
     <#
@@ -334,6 +341,39 @@ function New-MtkmDashboardForm {
     $refresh.FontName = 'Segoe UI'
     $refresh.FontSize = 10
 
+    # Navigation row. The dashboard is the entry point of the application, so
+    # every screen must be reachable from here with one click.
+    # Each button is as wide as its own caption needs. A single shared width
+    # clipped "Knowledge base" to "Knowledge" and wrapped the rest onto a second
+    # line that the 360-twip button height then cut in half.
+    $navItems = @(
+        @{ Name = 'cmdDashboard'; Caption = 'Dashboard'; Width = 1200 },
+        @{ Name = 'cmdDocuments'; Caption = 'Documents'; Width = 1250 },
+        @{ Name = 'cmdProcedures'; Caption = 'Procedures'; Width = 1300 },
+        @{ Name = 'cmdKnowledgeBase'; Caption = 'Knowledge base'; Width = 1650 },
+        @{ Name = 'cmdCases'; Caption = 'Cases'; Width = 950 },
+        @{ Name = 'cmdVersions'; Caption = 'Versions'; Width = 1150 },
+        @{ Name = 'cmdReports'; Caption = 'Reports'; Width = 1120 },
+        @{ Name = 'cmdSettings'; Caption = 'Settings'; Width = 1120 }
+    )
+
+    $navTop = $footerTop + 1380
+    $navLeft = $margin
+    foreach ($item in $navItems) {
+        $button = Add-MtkmControl -Application $Application -FormName $formName `
+            -ControlType $script:AcCommandButton -Name $item.Name `
+            -Left $navLeft -Top $navTop -Width $item.Width -Height 360
+        $button.Caption = $item.Caption
+        $button.OnClick = '[Event Procedure]'
+        $button.FontName = 'Segoe UI'
+        $button.FontSize = 9
+        if ($item.Name -eq 'cmdDashboard') {
+            $button.BackColor = (ConvertTo-AccessColor -Hex '#1F2933')
+            $button.ForeColor = (ConvertTo-AccessColor -Hex '#FFFFFF')
+        }
+        $navLeft += ($item.Width + 70)
+    }
+
     # The caller reads the name from Screen.ActiveForm, not from this object:
     # reading Name back from a form that has had controls added to it returned
     # the concatenation of every control name, which is not a name at all.
@@ -396,6 +436,34 @@ End Sub
 
 Private Sub cmdRefresh_Click()
     RefreshDashboard
+End Sub
+
+Private Sub cmdDocuments_Click()
+    OpenDocuments
+End Sub
+
+Private Sub cmdProcedures_Click()
+    OpenProcedures
+End Sub
+
+Private Sub cmdKnowledgeBase_Click()
+    OpenKnowledgeBase
+End Sub
+
+Private Sub cmdCases_Click()
+    OpenReferenceCases
+End Sub
+
+Private Sub cmdVersions_Click()
+    OpenVersionControl
+End Sub
+
+Private Sub cmdReports_Click()
+    OpenReports
+End Sub
+
+Private Sub cmdSettings_Click()
+    OpenSettings
 End Sub
 
 Private Sub RefreshDashboard()
@@ -466,6 +534,21 @@ try {
     $session.Application.OpenCurrentDatabase($DatabasePath)
     $session.IsOpenDatabase = $true
     $session.DatabasePath = $DatabasePath
+
+    # Opening the database runs its StartupForm, so frmDashboard is already
+    # open at this point. It has to be closed before it can be deleted.
+    foreach ($formName in $formNames) {
+        $openForm = $false
+        try {
+            $openForm = ($session.Application.CurrentProject.AllForms($formName).IsLoaded -eq $true)
+        } catch {
+            $openForm = $false
+        }
+        if ($openForm) {
+            $session.Application.DoCmd.Close($script:AcForm, $formName, $script:AcSaveNo)
+            Write-MtkmLog -Level 'Info' -Message ("Closed the open {0} before rebuilding it." -f $formName)
+        }
+    }
 
     # Remove the previous build of each form so a deleted control really goes.
     foreach ($formName in $formNames) {

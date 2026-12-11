@@ -3,7 +3,7 @@
 
 # Reglas de negocio
 
-Generado: 2026-12-07 22:25
+Generado: 2026-12-11 03:54
 
 Cada regla se identifica con un cÃ³digo estable que aparece en los comentarios del cÃ³digo y en los mensajes de error. La columna Â«DÃ³nde se aplicaÂ» indica quÃ© mecanismo la hace cumplir.
 

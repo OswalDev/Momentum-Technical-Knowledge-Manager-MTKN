@@ -11,6 +11,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- `src/forms/frmDocumentReader.bas` — the read-only document reader, the screen that answers "what
+  does this document actually say?". It loads one document version through
+  `qryDocumentVersionContent`, fills the header, version/status line and four metadata blocks
+  (identity, people, dates, description), the summary and the keywords, and then presents the
+  content according to how the document is stored: `InlineText` goes into the content box with
+  **Open file** disabled; a `LocalFile` is resolved against `data\documents` and its text read into
+  the same box with **Open file** enabled; an `ExternalLink` shows the URL. A stored file that is
+  missing produces a message naming the resolved path and no runtime error, because the record and
+  its version history still exist and the screen must not pretend otherwise. **Back** returns to
+  whichever screen opened it.
+- `modNavigation.OpenDocumentReader` and the two callers that use it — `cmdRead_Click` in
+  `frmDocuments` and `cmdReadContent_Click` in `frmDocumentDetails` — so the reader is reachable
+  from the register and from the details screen, not only from a test.
+- `modUi.UiResolveDocumentFile`, `UiReadTextFile` and `UiOpenStoredFile` — one place that knows
+  where the document repository lives and how a stored file is opened, shared by the reader and the
+  details screen.
+- `scripts/Build-OperationalForms.ps1` now builds the reader along with the other nine operational
+  screens, and its layout constants were re-tightened so the content box and the command buttons fit
+  in the window at 96 dpi.
+- `docs/user/navegacion-y-uso-de-pantallas.md` gained the section *Leer el contenido de un
+  documento*: how to reach the reader from both screens, what each block contains, how the three
+  storage types are presented, and what happens when the stored file is not there.
 - Repository skeleton: `config/`, `database/{schema,indexes,relationships,queries,seeds}/`,
   `src/{modules,forms,reports}/`, `scripts/lib/`, `data/{samples,documents}/`,
   `tests/{database,validation,import,forms,reports}/`,
@@ -105,6 +127,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- `modUi.UiResolveDocumentFile` now normalises the path it returns before the reader displays it.
+  The repository is two levels above the build folder, so the function used to hand back
+  `…\build\<timestamp>\..\..\data\documents\<file>`: correct, and unreadable in a caption that is
+  meant to tell a technician where the file lives. It now walks up with the file system object and
+  returns `…\data\documents\<file>`, falling back to the old form only if that walk fails.
+- `README.md`, `docs/technical/instalar-access-y-ejecutar-la-aplicacion.md`,
+  `screenshots/README.md` and `tests/results/TEST-RESULTS.md` describe the application as it now is:
+  eleven screens built by two stages, six VBA modules, 68 saved queries, three reports, a nine-stage
+  build of 221.4 s, and the reader's verified behaviour. The earlier text claimed one screen and
+  called the other seven "not written yet", which stopped being true when the operational forms
+  stage landed.
 - `README.md` replaced the placeholder description with the full project documentation.
 - `Write-MtkmLog` passes `-WhatIf:$false` to `Add-Content`. Logging is bookkeeping, not the
   operation the caller asked to simulate; without it, running any script with `-WhatIf` printed a
@@ -177,20 +210,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Microsoft Access **is** installed on the machine used to prepare this delivery — Microsoft 365
   Home Premium, desktop Access 16.0.20326.20440, x64 — and `Access.Application` automation, the VBE,
   `CreateForm` and `CreateReport` all verified present. `Build-All.ps1` therefore runs the
-  `FullAccess` profile: 7/7 stages in 238.4 s, four modules imported and compiled, `frmDashboard`
-  generated with its startup properties, and `Test-Application` run as the final stage. The file is
-  2.5 MB.
+  `FullAccess` profile: 9/9 stages in 221.4 s, six modules imported and compiled, `frmDashboard` and
+  the ten operational screens generated, three reports created, and `Test-Application` run as the
+  final stage. The file is 3.9 MB.
 
   An earlier version of this section recorded only the Access Runtime present, because
   `Access.Application` returned `0x80080005` while a second Access instance was running with a modal
   dialog open. That finding was wrong and the sentence built on it — "the VBA is not compiled and the
   forms are not generated" — was wrong with it. The stages are not `BLOCKED` on this machine; they
   ran.
-- The reports are still not generated: `src/reports/` is empty and `Build-Reports.ps1` has not been
-  run. `Build-All.ps1` does not include it as a stage.
+- The reports **are** generated now: `Build-Reports.ps1` is a stage of `Build-All.ps1` and produces
+  `rptDocumentCatalogue`, `rptSopRegister` and `rptReviewAgenda`. What remains unverified about
+  them is the PDF export path, which no test drives.
 - Ten of the 67 saved queries were accepted when created and rejected when executed. That is why
   `Test-Database.ps1` exists: the SQLite pre-flight accepted all ten shapes, so a second engine had
   to be asked before the query catalogue could honestly be called verified.
+- Deleting a screen while the VBA project is paused leaves Access in break mode, and every later COM
+  call into that database blocks. The build had to be restarted from a freshly built ACCDB to get
+  out of it; the delivered file was checked afterwards to confirm that no probe module had been
+  left behind (`modules=6`).
 
 ---
 
