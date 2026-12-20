@@ -1,0 +1,19 @@
+﻿Project=MomentumTechnicalKnowledgeManager
+Removed 0
+Imported modAudit
+Imported modBusinessRules
+Imported modDashboard
+Imported modDataAccess
+Imported modNavigation
+Imported modUi
+Compiled
+Saved module modAudit
+Saved module modBusinessRules
+Saved module modDashboard
+Saved module modDataAccess
+Saved module modNavigation
+Saved module modUi
+Calling CloseCurrentDatabase
+Closed database
+Quit
+Remaining Access=0

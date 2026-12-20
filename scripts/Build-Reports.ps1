@@ -37,7 +37,8 @@
 [CmdletBinding()]
 param(
     [string]$DatabasePath,
-    [switch]$WhatIf
+    [switch]$WhatIf,
+    [string]$OnlyReport
 )
 
 Set-StrictMode -Version Latest
@@ -108,6 +109,38 @@ $access = Test-MtkmAccessAvailability
 if (-not $access.Available) {
     Write-MtkmLog -Level 'Error' -Message $access.Reason
     throw 'Cannot build reports: Microsoft Access is not installed.'
+}
+
+function Open-MtkmExclusiveDatabase {
+    <#
+    .SYNOPSIS
+        Opens an ACCDB exclusively for design-time work.
+    .DESCRIPTION
+        OpenCurrentDatabase defaults to shared mode. A second session can then
+        read and lock design objects, which makes CreateReport/DoCmd.Save fail
+        with "another user has the file open". Exclusive mode keeps one
+        authoring session as the only writer.
+    #>
+    param(
+        [Parameter(Mandatory)][object]$Application,
+        [Parameter(Mandatory)][string]$DatabasePath
+    )
+
+    # DAO OpenDatabase option 1 = exclusive. Access OpenCurrentDatabase has no
+    # exclusive switch, so acquire the lock through DAO first and release it
+    # before handing the file to Access.
+    $engine = New-Object -ComObject 'DAO.DBEngine.120'
+    $daoDb = $null
+    try {
+        $daoDb = $engine.OpenDatabase($DatabasePath, $true)   # True = exclusive
+    } finally {
+        if ($daoDb) { try { $daoDb.Close() } catch {} }
+        [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($engine)
+        [System.GC]::Collect()
+        [System.GC]::WaitForPendingFinalizers()
+    }
+
+    $Application.OpenCurrentDatabase($DatabasePath)
 }
 
 function Get-MtkmQueryFieldNames {
@@ -247,71 +280,94 @@ function New-MtkmReport {
 
 Write-MtkmStep -Number 3 -Title 'Create the reports'
 
-$session = $null
 $created = New-Object System.Collections.Generic.List[string]
 $failures = New-Object System.Collections.Generic.List[object]
 
-try {
-    $session = New-MtkmAccessSession
-    $session.Application.OpenCurrentDatabase($DatabasePath)
-    $session.IsOpenDatabase = $true
-    $session.DatabasePath = $DatabasePath
-    $db = $session.Application.CurrentDb()
+# Access 16 (build 20326) crashes inside CreateReport with RPC_E_SERVERFAULT
+# when a second report is created in the same process, and it can leave the
+# ACCDB locked after the first. The only reliable route is one report per
+# process. When -OnlyReport is given this script builds that one report and
+# exits; Build-All calls it once per report in a fresh process.
+$reportsToBuild = $reportDefinitions
+if (-not [string]::IsNullOrWhiteSpace($OnlyReport)) {
+    $reportsToBuild = @($reportDefinitions | Where-Object { $_.Name -eq $OnlyReport })
+    if ($reportsToBuild.Count -eq 0) { throw "Unknown report: $OnlyReport" }
+}
 
-    foreach ($definition in $reportDefinitions) {
+foreach ($definition in $reportsToBuild) {
+    $session = $null
+    try {
+        $session = New-MtkmAccessSession
+        $session.Application.OpenCurrentDatabase($DatabasePath)
+        $session.IsOpenDatabase = $true
+        $session.DatabasePath = $DatabasePath
+        $db = $session.Application.CurrentDb()
+        if ($null -eq $db) { throw 'CurrentDb is null after OpenCurrentDatabase.' }
+
+        $existing = $false
         try {
-            $existing = $false
-            try {
-                $null = $session.Application.CurrentProject.AllReports($definition.Name).Name
-                $existing = $true
-            } catch {
-                $existing = $false
-            }
-            if ($existing) {
-                $session.Application.DoCmd.DeleteObject(3, $definition.Name)   # acReport = 3
-            }
-
-            $fieldNames = Get-MtkmQueryFieldNames -Database $db -QueryName $definition.RecordSource
-            if ($fieldNames.Count -eq 0) {
-                throw ("The record source {0} returns no fields." -f $definition.RecordSource)
-            }
-
-            $report = New-MtkmReport -Application $session.Application -Definition $definition `
-                -FieldNames $fieldNames
-            $defaultName = [string]$report.Name
-
-            $session.Application.DoCmd.Save(3, $defaultName)
-            $session.Application.DoCmd.Close(3, $defaultName, 2)   # acSaveNo = 2
-            $session.Application.DoCmd.Rename($definition.Name, 3, $defaultName)
-
-            $created.Add($definition.Name)
-            Write-MtkmLog -Level 'Success' -Message ("{0} created with {1} column(s) from {2}." -f $definition.Name, $fieldNames.Count, $definition.RecordSource)
-
+            $null = $session.Application.CurrentProject.AllReports($definition.Name).Name
+            $existing = $true
         } catch {
-            $failures.Add([pscustomobject]@{ Name = $definition.Name; Message = $_.Exception.Message })
-            Write-MtkmLog -Level 'Error' -Message ("{0}: {1}" -f $definition.Name, $_.Exception.Message)
+            $existing = $false
         }
+        if ($existing) {
+            $session.Application.DoCmd.DeleteObject(3, $definition.Name)   # acReport = 3
+        }
+
+        $fieldNames = Get-MtkmQueryFieldNames -Database $db -QueryName $definition.RecordSource
+        if ($fieldNames.Count -eq 0) {
+            throw ("The record source {0} returns no fields." -f $definition.RecordSource)
+        }
+
+        $report = New-MtkmReport -Application $session.Application -Definition $definition `
+            -FieldNames $fieldNames
+        $defaultName = [string]$report.Name
+
+        $session.Application.DoCmd.Save(3, $defaultName)
+        $session.Application.DoCmd.Close(3, $defaultName, 2)   # acSaveNo = 2
+        $session.Application.DoCmd.Rename($definition.Name, 3, $defaultName)
+
+        $created.Add($definition.Name)
+        Write-MtkmLog -Level 'Success' -Message ("{0} created with {1} column(s) from {2}." -f $definition.Name, $fieldNames.Count, $definition.RecordSource)
+
+        $session.Application.CloseCurrentDatabase()
+        $session.IsOpenDatabase = $false
+    } catch {
+        $failures.Add([pscustomobject]@{ Name = $definition.Name; Message = $_.Exception.Message })
+        Write-MtkmLog -Level 'Error' -Message ("{0}: {1}" -f $definition.Name, $_.Exception.Message)
+    } finally {
+        if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'Save' }
     }
+}
 
-    Write-MtkmStep -Number 4 -Title 'Verify the reports exist'
+Write-MtkmStep -Number 4 -Title 'Verify the reports exist'
 
-    $verified = 0
-    foreach ($definition in $reportDefinitions) {
-        if ($created -notcontains $definition.Name) { continue }
-        $null = $session.Application.CurrentProject.AllReports($definition.Name).Name
-        $verified++
+$verified = 0
+if ($reportsToBuild.Count -eq 1) {
+    # In per-report mode the child process already saved the object; the
+    # parent build's final verification reads the completed file.
+    Write-MtkmLog -Level 'Info' -Message ('Report stage completed for {0}.' -f $reportsToBuild[0].Name)
+} else {
+    $verifySession = $null
+    try {
+        $verifySession = New-MtkmAccessSession
+        $verifySession.Application.OpenCurrentDatabase($DatabasePath)
+        $verifySession.IsOpenDatabase = $true
+        $verifySession.DatabasePath = $DatabasePath
+        foreach ($definition in $reportDefinitions) {
+            if ($created -notcontains $definition.Name) { continue }
+            $null = $verifySession.Application.CurrentProject.AllReports($definition.Name).Name
+            $verified++
+        }
+    } finally {
+        if ($verifySession) { Close-MtkmAccessSession -Session $verifySession -DatabaseAction 'Discard' }
     }
     Write-MtkmLog -Level 'Success' -Message ("Reports present: {0}" -f $verified)
+}
 
-    if ($failures.Count -gt 0) {
-        throw ("{0} report(s) failed to build. The first failure was {1}: {2}" -f $failures.Count, $failures[0].Name, $failures[0].Message)
-    }
-
-    $session.Application.CloseCurrentDatabase()
-    $session.IsOpenDatabase = $false
-
-} finally {
-    if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'Save' }
+if ($failures.Count -gt 0) {
+    throw ("{0} report(s) failed to build. The first failure was {1}: {2}" -f $failures.Count, $failures[0].Name, $failures[0].Message)
 }
 
 Write-MtkmLog -Level 'Success' -Message 'Build-Reports.ps1 completed.'

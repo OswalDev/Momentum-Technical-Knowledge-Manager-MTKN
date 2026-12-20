@@ -1,0 +1,10 @@
+﻿Removed 0
+Imported modAudit
+Imported modBusinessRules
+Imported modDashboard
+Imported modDataAccess
+Imported modNavigation
+Imported modUi
+Compiled
+ERROR=Cannot Compile Project.
+Remaining Access=0

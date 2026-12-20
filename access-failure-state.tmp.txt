@@ -1,0 +1,2211 @@
+﻿=== WINDOWS ===
+WINDOW PID=14992 NAME=NVIDIA GeForce Overlay DT
+WINDOW PID=24152 NAME=Inspect-AccessFailure.tmp.ps1 - Momentum-Technical-Knowledge-Manager-MTKN - Visual Studio Code
+  ControlType.Pane | Inspect-AccessFailure.tmp.ps1 - Momentum-Technical-Knowledge-Manager-MTKN - Visual Studio Code
+  ControlType.Button | Minimize
+  ControlType.Button | Maximize
+  ControlType.Button | Close
+WINDOW PID=35352 NAME=‎Los trolles w/Mona – (8384)
+  ControlType.Button | Minimize
+  ControlType.Button | Restore
+  ControlType.Button | Close
+  ControlType.List | Messages
+  ControlType.ListItem | Luis Arias
+Bueno Milu tu ya tienes a la mentirosa
+Received edited at 10:59 AM
+Reactions: 🤣
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | edited
+  ControlType.DataItem | Time
+  ControlType.DataItem | Reactions
+  ControlType.ListItem | Nigro
+Si ayer habían avisado
+Received at 11:08 AM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Free On Epic Games
+Photo, 2560×1440
+🎉 My Time at Sandrock is FREE now 🎁🎮
+
+Description: My Time at Sandrock
+
+Platforms: N/A
+Genres: N/A
+Features: N/A
+OfferType: Others
+
+Start Date:
+17-12-2026 16:00:00 UTC
+
+Free Until:
+18-12-2026 16:00:00 UTC
+
+Price: 0 → Free
+Received at 11:08 AM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+In reply to Luis Arias: ‎⁨Bueno Milu tu ya tienes a la mentirosa⁩
+Voice message, Not downloaded, Played, 00:02, 9.1 KB
+Sent at 5:34 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Reply
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Voice message, Not downloaded, Played, 00:05, 23.3 KB
+Sent at 5:35 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+Voice message, Not downloaded, Played, 00:02, 13.5 KB
+Received at 5:35 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Maldita WT calienta pipes
+Sent at 5:36 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Andaba con una tocadera en la oficina
+Sent at 5:36 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+Voice message, Not downloaded, Played, 00:05, 28.2 KB
+Received at 5:38 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+Voice message, Not downloaded, Played, 00:02, 12.0 KB
+Received at 5:38 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Voice message, Not downloaded, Played, 00:12, 48.9 KB
+Sent at 5:39 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Voice message, Not downloaded, Played, 00:14, 53.6 KB
+Sent at 5:39 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Voice message, Not downloaded, Played, 00:12, 48.1 KB
+Sent at 5:40 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Voice message, Not downloaded, Played, 00:14, 54.8 KB
+Sent at 5:40 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+In reply to Oswaldo Soto: Voice message
+Voice message, Not downloaded, Played, 00:05, 29.8 KB
+Received edited at 5:42 PM
+Reactions: 🤣
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Reply
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | edited
+  ControlType.DataItem | Time
+  ControlType.DataItem | Reactions
+  ControlType.ListItem | Luis Arias
+JAJAJSHSKAJSGAKAHS
+Received at 5:43 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+Es mejor ni buscarle lógica milu
+Received at 5:43 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Voice message, Not downloaded, Played, 00:40, 158.6 KB
+Sent edited at 5:54 PM
+Reactions: 😁
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | edited
+  ControlType.DataItem | Time
+  ControlType.DataItem | Reactions
+  ControlType.ListItem | Luis Arias
+Sticker, 🎧, Not downloaded, 512×512, 18.9 KB
+Received at 6:18 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.DataItem | Sticker emoji
+  ControlType.ListItem | Luis Arias
+Sticker, ⌨️, Not downloaded, 512×512, 10.4 KB
+Received at 6:18 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.DataItem | Sticker emoji
+  ControlType.ListItem | Nigro
+In reply to Oswaldo Soto: Voice message
+Ay lu que hermoso
+Received at 6:57 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Reply
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+Yo creo que si le cantas así a la wt te la dona
+Received edited at 6:57 PM
+Reactions: 🤣
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | edited
+  ControlType.DataItem | Time
+  ControlType.DataItem | Reactions
+  ControlType.ListItem | Nigro
+De una
+Received at 6:57 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+Yo te la doy
+Received edited at 6:57 PM
+Reactions: 🤣
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | edited
+  ControlType.DataItem | Time
+  ControlType.DataItem | Reactions
+  ControlType.ListItem | Luis Arias
+Negro
+Received at 7:30 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+Te odio tanto jajshskajs acabo de ver la escena de las manos
+Received at 7:30 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+Maldita sea
+Received at 7:30 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+Ok ya me está cayendo bien la chinatsu
+Received at 7:31 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+China es un amor lu
+Received edited at 9:19 PM
+Reactions: ❤
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | edited
+  ControlType.DataItem | Time
+  ControlType.DataItem | Reactions
+  ControlType.ListItem | Nigro
+Te dije que estaba viendo las manos venosas
+Received edited at 9:20 PM
+Reactions: 🤣
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | edited
+  ControlType.DataItem | Time
+  ControlType.DataItem | Reactions
+  ControlType.ListItem | Nigro
+https://www.instagram.com/reel/DhDkx-0Twcu/?jplx=Z2I5MHRweWF1cDV4
+Received at 9:21 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+In reply to Luis Arias: ‎⁨Yo te la doy⁩
+No me lo digas dos veces
+Sent at 9:23 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Reply
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias
+In reply to Nigro: ‎⁨Te dije que estaba viendo las manos venosas⁩
+Maldita sea Kike hay es que quiero tocarlo todo el tiempo
+Received edited at 9:47 PM
+Reactions: 🤣
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Reply
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | edited
+  ControlType.DataItem | Time
+  ControlType.DataItem | Reactions
+  ControlType.ListItem | Luis Arias
+Jajakajsgakks
+Received at 9:47 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Photo, 333×383
+Sent at 12:47 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+https://www.instagram.com/reel/DeFXjJYMR0d/?dmpr=MWFucDU5eXBmZTlmNg==
+Sent at 2:00 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Que puto miedo
+Sent at 2:00 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+https://www.instagram.com/reel/DhDuY-1hBke/?cnvx=c2I4MWJ3aWRoMmVu
+Sent at 8:56 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Free On Epic Games
+Photo, 2560×1440
+🎉 PlateUp! is FREE now 🎁🎮
+
+Description: PlateUp!
+
+Platforms: N/A
+Genres: N/A
+Features: N/A
+OfferType: Others
+
+Start Date:
+18-12-2026 16:00:00 UTC
+
+Free Until:
+19-12-2026 16:00:00 UTC
+
+Price: 0 → Free
+Received at 11:08 AM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Free Steam Games Bot
+Photo, 616×353
+Steampowered: Vampire Party on Steam: In Vampire Party, accidents happen while up to 4 players throw rocks at each other.
+Vampire Party just went free! https://store.steampowered.com/app/5711280/
+Received at 12:01 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.DataItem | Website
+  ControlType.DataItem | Link title
+  ControlType.DataItem | Link description
+  ControlType.ListItem | Seen
+Me
+Photo, 960×1280
+Sent at 12:57 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+Keseso
+Received at 3:59 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Un chocolate turco
+Sent at 3:59 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Supuestamente el mismo que le da la bruja blanca a Elliot
+Sent at 4:00 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+En la peli de Narnia
+Sent at 4:00 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Sabe medio meh
+Sent at 4:00 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Está como relleno de una gomita rara
+Sent at 4:00 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Como guayaba o gelatina
+Sent at 4:00 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+Crees que si me embadurno el nepe en ese chocolate fai me la chupa
+Received at 4:00 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+A mi Fai me la chupo sin eso
+Sent at 4:04 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+No se
+Sent at 4:04 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Tienes que hablarlo con él
+Sent at 4:04 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Si se le notaba un poco de desánimo, quizás el chocolate lo anime
+Sent at 4:04 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+Jajajaj
+Received at 4:05 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+Gordo viste esto
+Received at 4:05 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+https://www.instagram.com/p/DhF1pP2jRqu/?gwpx=MWR2YXZ4Y3Y5c3c1cw==
+Received at 4:05 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+Voice message, Not downloaded, Played, 00:17, 68.4 KB
+Received at 4:06 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Verga Milu
+Sent at 4:12 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Voice message, Not downloaded, Played, 00:21, 81.4 KB
+Sent at 4:13 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+Ping mira tienes que ver esto. El gordo hablo
+Received at 4:24 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+https://www.instagram.com/reel/DhEM6zqBDCp/?fqnt=MWExZ3l3aGEwcTkzcQ==
+Received at 4:24 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+@somehow7
+Received at 4:24 PM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Verga milu
+Sent at 4:32 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+https://www.instagram.com/reel/DhF9GA_yh7w/?gwpx=MXdwNTMweWo3c3llaw==
+Sent at 4:32 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro
+https://www.instagram.com/reel/Dg0oao2zkkE/?gwpx=aGJnYWxkbHJrZTFp
+Received edited at 7:42 AM
+Reactions: 🤣
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | edited
+  ControlType.DataItem | Time
+  ControlType.DataItem | Reactions
+  ControlType.ListItem | Free On Epic Games
+Photo, 2560×1440
+🎉 1000xRESIST is FREE now 🎁🎮
+
+Description: 1000xRESIST
+
+Platforms: N/A
+Genres: N/A
+Features: N/A
+OfferType: Others
+
+Start Date:
+19-12-2026 16:00:00 UTC
+
+Free Until:
+20-12-2026 16:00:00 UTC
+
+Price: 0 → Free
+Received at 11:08 AM
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Video, Downloaded, Raft: The Deep - Expansion Reveal Trailer.mp4, 00:32, 1280×720, 2.7 MB
+YouTube: Raft: The Deep - Expansion Reveal Trailer: Get ready to dive into the depths of the upcoming Raft expansion ‘The Deep’. Let the diving bell submerse you and take you to waters filled with untold tales, perilous puzzles and the sunken ruins of a hopeful past. Coming early 2027. 
+
+Get Raft here: https://store.steampowered.com/app/648800/Raft/
+https://www.youtube.com/watch?v=v_J1i9PC65k
+Sent at 11:37 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Filename
+  ControlType.DataItem | Duration
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | File size
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.DataItem | Website
+  ControlType.DataItem | Link title
+  ControlType.DataItem | Link description
+  ControlType.ListItem | Seen
+Me
+@Raul_Giordanelli mira eso negro
+Sent at 11:37 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+un dlc que le van a sacar al Raft
+Sent at 11:37 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Photo, 1280×720
+YouTube: Raft Build Timelapse: Beginner Yacht: #shorts  #short #raft #rafttips #tips #tipsandtricks #101 #alidove #raftgame #rare #secrets #secret #easteregg #eastereggs  #expert #achievements   #decoration 
+I build a beginner yacht in survival woot why are you reading this
+twitch: https://www.twitch.tv/alidove
+youtube membership: https://www.youtube.com/channel/UC7T3k13LD3mfaVF-9sEnZTA/join
+tiktok: @alidove
+discord: https://discord.gg/hYmh79K2kF
+https://www.youtube.com/shorts/2v_lhdhSG70
+Sent at 11:58 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Dimensions
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.DataItem | Website
+  ControlType.DataItem | Link title
+  ControlType.DataItem | Link description
+  ControlType.ListItem | Seen
+Me
+ptm me empezaron a aparecer estas cosas
+Sent at 11:58 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+ahora quiero jugar raft
+Sent at 11:58 AM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Milu
+Sent at 12:26 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+Espero que hayas terminado la noche 18 centímetros adentro de una maleducada de esas
+Sent at 12:26 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Seen
+Me
+avisa si te conectas mas tarde @Raul_Giordanelli
+Sent at 1:16 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Not seen
+Me
+Voice message, Not downloaded, Not played, 00:02, 11.6 KB
+Sent at 1:54 PM
+  ControlType.DataItem | Seen
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Media type
+  ControlType.DataItem | Download
+  ControlType.DataItem | Played
+  ControlType.DataItem | Duration
+  ControlType.DataItem | File size
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.Button | Pinned messages
+  ControlType.Button | Video Chat
+  ControlType.Button | Search messages
+  ControlType.Button | Info
+  ControlType.Button | Chat menu
+  ControlType.Button | Add attachment
+  ControlType.Button | Choose emoji, sticker or gif
+  ControlType.Edit | Write a message...
+  ControlType.Edit | Write a message...
+  ControlType.Button | Bot commands start
+  ControlType.Button | Record Voice Message
+  ControlType.Button | Main menu
+  ControlType.Edit | Search
+  ControlType.Edit | Search
+  ControlType.Button | Add Story
+  ControlType.List | Chats
+  ControlType.ListItem | Travis Croxdale, Pinned, Seen, OswaldoSoto-Resume (1).pdf, 10/16/2026 at 12:51 PM
+  ControlType.DataItem | Name
+  ControlType.DataItem | Pinned
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Group, Family Home, Pinned, Seen, Photo, Reactions: ❤, 11/26/2026 at 12:42 PM
+  ControlType.DataItem | Type
+  ControlType.DataItem | Name
+  ControlType.DataItem | Pinned
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Reactions
+  ControlType.DataItem | Time
+  ControlType.ListItem | Group, Los trolles w/Mona, Pinned, Not seen, Voice message, at 1:54 PM
+  ControlType.DataItem | Type
+  ControlType.DataItem | Name
+  ControlType.DataItem | Pinned
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Saved Messages, Oswaldo Soto, Pinned, https://universalattowncreek.securecafe.com/onlineleasing/universal-at-town-creek/guestlogin.aspx, Received, 12/17/2026 at 9:25 PM
+  ControlType.DataItem | Type
+  ControlType.DataItem | Name
+  ControlType.DataItem | Pinned
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Group, The Forbidden Library Chat, Muted, 4 new messages, Sa: Epub Request
+Author E. Salvador
+Title: only with you
+Plese and thank you, Reactions: 👍, Received, at 10:18 AM
+  ControlType.DataItem | Type
+  ControlType.DataItem | Name
+  ControlType.DataItem | Muted
+  ControlType.DataItem | Unread
+  ControlType.DataItem | Sender
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Reactions
+  ControlType.DataItem | Time
+  ControlType.ListItem | Mona, https://a.co/d/05O8ZNM9
+Limited time deal: SENSARTE Ceramic Pots and Pans Set Nonstick, 20Pcs Cookwa..., Received, 12/17/2026 at 7:44 PM
+  ControlType.DataItem | Name
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Luis Arias, Seen, Ty milu, eso me sirve, Reactions: ❤, 12/15/2026 at 8:49 PM
+  ControlType.DataItem | Name
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Reactions
+  ControlType.DataItem | Time
+  ControlType.ListItem | Nigro, Jajaja, Received, 12/14/2026 at 9:58 PM
+  ControlType.DataItem | Name
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Mom, información gordo(1).m4a, Received, 9/22/2026 at 7:44 PM
+  ControlType.DataItem | Name
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Channel, ANONYMOUS VENEZUELA, Muted, 5 new messages, Vayan a darle su regalo
+Correo electrónico:  navarrorobinson@cantv.net
+Teléfono:  04121583795
+Número..., Reactions: 🔥 262, 😁 38, 👀 23, 🥰 15, 🤯 11, Received, 6/28/2026 at 5:05 PM
+  ControlType.DataItem | Type
+  ControlType.DataItem | Name
+  ControlType.DataItem | Muted
+  ControlType.DataItem | Unread
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Reactions
+  ControlType.DataItem | Time
+  ControlType.DataItem | Forward
+  ControlType.ListItem | Channel, NETWORKING | CompTIA | CCNA, Muted
+  ControlType.DataItem | Type
+  ControlType.DataItem | Name
+  ControlType.DataItem | Muted
+  ControlType.ListItem | Bot, Rhampy, Seen, sadsad, 8/26/2025 at 5:52 PM
+  ControlType.DataItem | Type
+  ControlType.DataItem | Name
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Bot, BotFather, Verified, Done! Congratulations on your new bot. You will find it at t.me/rhampybot. You can now add a descrip..., Received, 8/15/2025 at 1:47 PM
+  ControlType.DataItem | Type
+  ControlType.DataItem | Name
+  ControlType.DataItem | Verified
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Group, Los trolles, Seen, Photo, 2/27/2025 at 7:18 PM
+  ControlType.DataItem | Type
+  ControlType.DataItem | Name
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Faissal, Photo, Received, 4/6/2024 at 3:31 AM
+  ControlType.DataItem | Name
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+  ControlType.ListItem | Alejandro Aigner, Ladra en Vergacion, Reactions: 😁, Received, 3/24/2024 at 5:39 PM
+  ControlType.DataItem | Name
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Reactions
+  ControlType.DataItem | Time
+  ControlType.ListItem | Jacob Bolin, Seen, That's JoJo's Bizarre adventure, right?, 12/1/2023 at 4:42 PM
+  ControlType.DataItem | Name
+  ControlType.DataItem | Message
+  ControlType.DataItem | Delivery
+  ControlType.DataItem | Time
+WINDOW PID=18384 NAME=Microsoft Visual Basic for Applications
+  ControlType.Window | Microsoft Visual Basic for Applications
+  ControlType.Pane | OK
+  ControlType.Pane | Help
+  ControlType.Pane | Compile error:
+
+User-defined type not defined
+  ControlType.Pane | MsoDockTop
+  ControlType.Pane | Standard
+  ControlType.Pane | Menu Bar
+  ControlType.Window | MomentumTechnicalKnowledgeManager - modDashboard (Code)
+  ControlType.Pane | (General)
+  ControlType.Pane | LoadCounters
+  ControlType.Pane | Project - MomentumTechnicalKnowledgeManager
+  ControlType.Pane | MsoDockTop
+  ControlType.Pane | Project Window
+  ControlType.Pane | Properties
+  ControlType.List | Properties
+  ControlType.Pane | Properties
+WINDOW PID=18384 NAME=Access - MomentumTechnicalKnowledgeManager : Database- C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261219-113609-run\Mo
+  ControlType.Pane | DropShadowTop
+  ControlType.Pane | MsoDockTop
+  ControlType.Pane | Ribbon
+  ControlType.Pane | Ribbon
+  ControlType.Pane | Ribbon
+  ControlType.ToolBar | Quick Access Toolbar
+  ControlType.Button | Save
+  ControlType.SplitButton | Can't Undo
+  ControlType.Button | Can't Undo
+  ControlType.MenuItem | More Options
+  ControlType.SplitButton | Can't Redo
+  ControlType.Button | Can't Redo
+  ControlType.MenuItem | More Options
+  ControlType.MenuItem | Customize Quick Access Toolbar
+  ControlType.TitleBar | ‪MomentumTechnicalKnowledgeManager : Database- C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261219-113609-run\MomentumTechnicalKnowled (Access 2007 - 2016 file format)‬  -  Access
+  ControlType.MenuItem | Oswaldo Soto
+  ControlType.Button | Minimize
+  ControlType.Button | Maximize
+  ControlType.Button | Close
+  ControlType.Button | File Tab
+  ControlType.Tab | Ribbon Tabs
+  ControlType.TabItem | Home
+  ControlType.TabItem | Create
+  ControlType.TabItem | External Data
+  ControlType.TabItem | Database Tools
+  ControlType.TabItem | Help
+  ControlType.MenuItem | Type to search and use the up and down arrow keys to navigate
+  ControlType.Edit | Microsoft search
+  ControlType.Pane | Lower Ribbon
+  ControlType.Group | Home
+  ControlType.Group | Views
+  ControlType.SplitButton | View
+  ControlType.Button | View
+  ControlType.MenuItem | More Options
+  ControlType.Group | Clipboard
+  ControlType.SplitButton | Paste
+  ControlType.Button | Paste
+  ControlType.MenuItem | More Options
+  ControlType.Button | Cut
+  ControlType.Button | Copy
+  ControlType.Button | Format Painter
+  ControlType.Button | Office Clipboard...
+  ControlType.Group | Sort & Filter
+  ControlType.Button | Filter
+  ControlType.Button | Ascending
+  ControlType.Button | Descending
+  ControlType.Button | Remove Sort
+  ControlType.MenuItem | Selection
+  ControlType.MenuItem | Advanced
+  ControlType.Button | Toggle Filter
+  ControlType.Group | Records
+  ControlType.SplitButton | Refresh All
+  ControlType.Button | Refresh All
+  ControlType.MenuItem | More Options
+  ControlType.Button | New
+  ControlType.Button | Save
+  ControlType.SplitButton | Delete
+  ControlType.Button | Delete
+  ControlType.MenuItem | More Options
+  ControlType.Button | Totals
+  ControlType.Button | Spelling
+  ControlType.MenuItem | More
+  ControlType.Group | Find
+  ControlType.Button | Find...
+  ControlType.Button | Replace...
+  ControlType.MenuItem | Go To
+  ControlType.MenuItem | Select
+  ControlType.Group | Text Formatting
+  ControlType.ComboBox | Font
+  ControlType.Edit | Font
+  ControlType.Button | Open
+  ControlType.ComboBox | Font Size
+  ControlType.Edit | Font Size
+  ControlType.Button | Open
+  ControlType.Button | Bullets
+  ControlType.Button | Numbering
+  ControlType.Button | Increase Indent
+  ControlType.Button | Decrease Indent
+  ControlType.SplitButton | Left-to-Right
+  ControlType.Button | Left-to-Right
+  ControlType.MenuItem | More Options
+  ControlType.Button | Bold
+  ControlType.Button | Italic
+  ControlType.Button | Underline
+  ControlType.SplitButton | Font Color
+  ControlType.Button | Font Color
+  ControlType.MenuItem | More Options
+  ControlType.SplitButton | Text Highlight Color
+  ControlType.Button | Text Highlight Color
+  ControlType.MenuItem | More Options
+  ControlType.SplitButton | Background Color
+  ControlType.Button | Background Color
+  ControlType.MenuItem | More Options
+  ControlType.Button | Align Left
+  ControlType.Button | Center
+  ControlType.Button | Align Right
+  ControlType.MenuItem | Gridlines
+  ControlType.SplitButton | Alternate Row Color
+  ControlType.Button | Alternate Row Color
+  ControlType.MenuItem | More Options
+  ControlType.Button | Datasheet...
+  ControlType.Group | Zoom
+  ControlType.SplitButton | Zoom
+  ControlType.Button | Zoom
+  ControlType.MenuItem | More Options
+  ControlType.MenuItem | Ribbon Display Options
+  ControlType.Pane | ODocTabs
+  ControlType.Custom | Document Tabs
+  ControlType.Tab | Document Tabs
+WINDOW PID=12304 NAME=#general | Ghosting - Discord
+  ControlType.Pane | #general | Ghosting - Discord
+WINDOW PID=30292 NAME=(91) YouTube - Google Chrome
+  ControlType.Pane | (91) YouTube - Google Chrome - Oswaldo
+  ControlType.Button | Minimize
+  ControlType.Button | Restore
+  ControlType.Button | Close
+  ControlType.Button | Back
+  ControlType.Button | Forward
+  ControlType.Button | Reload
+  ControlType.Button | Home
+  ControlType.Button | View site information
+  ControlType.Edit | Address and search bar
+  ControlType.Button | Install YouTube
+  ControlType.Button | Bookmark this tab
+  ControlType.Button | Bitwarden
+Has access to this site
+  ControlType.Button | AdGuard AdBlocker
+Protection enabled
+Has access to this site
+  ControlType.Button | Ghostery
+Has access to this site
+  ControlType.Button | Night Eye
+Has access to this site
+  ControlType.Button | Extensions
+  ControlType.Button | Oswaldo
+  ControlType.Button | Chrome
+  ControlType.ToolBar | Bookmarks
+  ControlType.ToolBar | Saved Tab Groups
+  ControlType.Button | Tab groups
+  ControlType.Separator | Separator
+  ControlType.Button | Defensa
+  ControlType.Button | Coding pages
+  ControlType.Button | Benefits & Insurance
+  ControlType.Button | Job Hunting
+  ControlType.Button | Design
+  ControlType.Button | Studying
+  ControlType.Button | Email
+  ControlType.Button | Workflow
+  ControlType.Button | Development tools
+  ControlType.Button | Searching
+  ControlType.Button | AI searching
+  ControlType.Button | Linux
+  ControlType.Button | Reading
+  ControlType.Button | Bookmarks Toolbar
+  ControlType.Button | Games
+  ControlType.Button | AI
+  ControlType.Button | Movies/Anime/Series
+  ControlType.Button | Trading
+  ControlType.Button | Menu containing hidden bookmarks
+  ControlType.Button | Tab search
+  ControlType.TabItem | (91) YouTube
+  ControlType.Button | Close
+  ControlType.TabItem | Whole Foods Market Shopping Cart
+  ControlType.Button | Close
+  ControlType.Button | New Tab
+  ControlType.Button | Open Gemini in Chrome
+WINDOW PID=38792 NAME=GitHub Desktop
+  ControlType.Pane | GitHub Desktop
+WINDOW PID=6860 NAME=Spotify Premium
+  ControlType.Pane | Spotify Premium
+  ControlType.Edit | Address and search bar
+  ControlType.Document | Spotify - Reproductor web: escucha música, podcasts y audiolibros en línea
+  ControlType.Hyperlink | Ir al contenido principal
+  ControlType.Button | Volver
+  ControlType.Button | Avanzar
+  ControlType.Button | Inicio
+  ControlType.Button | Buscar
+  ControlType.ComboBox | ¿Qué quieres reproducir?
+  ControlType.Button | Explorar
+  ControlType.Button | Novedades
+  ControlType.Button | Actividad reciente
+  ControlType.Button | Flame
+  ControlType.Group | Flame
+  ControlType.Image | Flame
+  ControlType.Group | Principal
+  ControlType.Button | Abre Tu biblioteca
+  ControlType.Text | Tu biblioteca
+  ControlType.Button | Crear
+  ControlType.DataGrid | Tu biblioteca
+  ControlType.DataItem | Tus me gusta Fijado Playlist • Flame
+  ControlType.DataItem | Tus me gusta Fijado Playlist • Flame
+  ControlType.Group | Tus me gusta
+  ControlType.Button | Tus me gusta Fijado Playlist • Flame
+  ControlType.Image | Fijado
+  ControlType.DataItem | DJ Click to start listening
+  ControlType.DataItem | DJ Click to start listening
+  ControlType.Group | DJ
+  ControlType.Button | DJ Click to start listening
+  ControlType.DataItem | Kavinsky Artista
+  ControlType.DataItem | Kavinsky Artista
+  ControlType.Group | Kavinsky
+  ControlType.Button | Kavinsky Artista
+  ControlType.DataItem | Marino Artista
+  ControlType.DataItem | Marino Artista
+  ControlType.Group | Marino
+  ControlType.Button | Marino Artista
+  ControlType.DataItem | Chezile Artista
+  ControlType.DataItem | Chezile Artista
+  ControlType.Group | Chezile
+  ControlType.Button | Chezile Artista
+  ControlType.DataItem | Orange Dog Club Artista
+  ControlType.DataItem | Orange Dog Club Artista
+  ControlType.Group | Orange Dog Club
+  ControlType.Button | Orange Dog Club Artista
+  ControlType.DataItem | Tu top de canciones de 2026 Playlist • Creada para Flame
+  ControlType.DataItem | Tu top de canciones de 2026 Playlist • Creada para Flame
+  ControlType.Group | Tu top de canciones de 2026
+  ControlType.Button | Tu top de canciones de 2026 Playlist • Creada para Flame
+  ControlType.DataItem | Newsboys Artista
+  ControlType.DataItem | Newsboys Artista
+  ControlType.Group | Newsboys
+  ControlType.Button | Newsboys Artista
+  ControlType.DataItem | Milo j Artista
+  ControlType.DataItem | Milo j Artista
+  ControlType.Group | Milo j
+  ControlType.Button | Milo j Artista
+  ControlType.DataItem | Reality Awaits Álbum • The Strokes
+  ControlType.DataItem | Reality Awaits Álbum • The Strokes
+  ControlType.Group | Reality Awaits
+  ControlType.Button | Reality Awaits Álbum • The Strokes
+  ControlType.DataItem | Orgy Artista
+  ControlType.DataItem | Orgy Artista
+  ControlType.Group | Orgy
+  ControlType.Button | Orgy Artista
+  ControlType.DataItem | grentperez Artista
+  ControlType.DataItem | grentperez Artista
+  ControlType.Group | grentperez
+  ControlType.Button | grentperez Artista
+  ControlType.DataItem | Flame + 9 más Playlist • Creada para Flame
+  ControlType.DataItem | Flame + 9 más Playlist • Creada para Flame
+  ControlType.Group | Flame + 9 más
+  ControlType.Button | Flame + 9 más Playlist • Creada para Flame
+  ControlType.DataItem | Lyn Lapid Artista
+  ControlType.DataItem | Lyn Lapid Artista
+  ControlType.Group | Lyn Lapid
+  ControlType.Button | Lyn Lapid Artista
+  ControlType.DataItem | MICO Artista
+  ControlType.DataItem | MICO Artista
+  ControlType.Group | MICO
+  ControlType.Button | MICO Artista
+  ControlType.DataItem | 3 Doors Down Artista
+  ControlType.DataItem | 3 Doors Down Artista
+  ControlType.Group | 3 Doors Down
+  ControlType.Button | 3 Doors Down Artista
+  ControlType.DataItem | Billy Idol Artista
+  ControlType.DataItem | Billy Idol Artista
+  ControlType.Group | Billy Idol
+  ControlType.Button | Billy Idol Artista
+  ControlType.DataItem | The Odyssey (Original Motion Picture Soundtrack) Álbum • Ludwig Göransson
+  ControlType.DataItem | The Odyssey (Original Motion Picture Soundtrack) Álbum • Ludwig Göransson
+  ControlType.Group | The Odyssey (Original Motion Picture Soundtrack)
+  ControlType.Button | The Odyssey (Original Motion Picture Soundtrack) Álbum • Ludwig Göransson
+  ControlType.DataItem | After Hours Álbum • Delicate Steve
+  ControlType.DataItem | After Hours Álbum • Delicate Steve
+  ControlType.Group | After Hours
+  ControlType.Button | After Hours Álbum • Delicate Steve
+  ControlType.DataItem | Piss In The Wind Álbum • Joji
+  ControlType.DataItem | Piss In The Wind Álbum • Joji
+  ControlType.Group | Piss In The Wind
+  ControlType.Button | Piss In The Wind Álbum • Joji
+  ControlType.DataItem | Piss In The Wind (Deluxe) Álbum • Joji
+  ControlType.DataItem | Piss In The Wind (Deluxe) Álbum • Joji
+  ControlType.Group | Piss In The Wind (Deluxe)
+  ControlType.Button | Piss In The Wind (Deluxe) Álbum • Joji
+  ControlType.DataItem | BALLADS 1 Álbum • Joji
+  ControlType.DataItem | BALLADS 1 Álbum • Joji
+  ControlType.Group | BALLADS 1
+  ControlType.Button | BALLADS 1 Álbum • Joji
+  ControlType.Text | Cambiar el tamaño del menú de navegación principal
+  ControlType.Slider | Cambiar el tamaño del menú de navegación principal
+  ControlType.Group | Barra Estás escuchando
+  ControlType.Group | Estás escuchando: Joy and Despair de Charlie Noordewier
+  ControlType.Button | Vista Estás escuchando
+  ControlType.Hyperlink | Joy and Despair
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Agregar a Tus me gusta
+  ControlType.Group | Controles del reproductor
+  ControlType.Button | Modo aleatorio
+  ControlType.Button | Anterior
+  ControlType.Button | Reproducir
+  ControlType.Button | Siguiente
+  ControlType.CheckBox | Desactivar repetición
+  ControlType.Text | 3:04
+  ControlType.Text | Controlar el progreso de la reproducción
+  ControlType.Slider | Controlar el progreso de la reproducción
+  ControlType.Text | 3:40
+  ControlType.Button | Letras
+  ControlType.Button | Fila de reproducción
+  ControlType.Button | Conectar a un dispositivo
+  ControlType.Button | Silenciar
+  ControlType.Text | Cambiar el volumen
+  ControlType.Slider | Cambiar el volumen
+  ControlType.Button | Abrir el reproductor en miniatura
+  ControlType.Button | Ver en pantalla completa
+  ControlType.Group | Spotify - Reproductor web: escucha música, podcasts y audiolibros en línea
+  ControlType.Hyperlink | Brenda Lee
+  ControlType.Group | Brenda Lee
+  ControlType.Hyperlink | Rockin With Brenda
+  ControlType.Hyperlink | Listen now
+  ControlType.Button | Listen now
+  ControlType.Button | Más opciones
+  ControlType.List | Filtros de Inicio
+  ControlType.CheckBox | Todo
+  ControlType.CheckBox | Música
+  ControlType.CheckBox | Podcasts
+  ControlType.CheckBox | Audiolibros
+  ControlType.Text | Inicio
+  ControlType.Group | Buenas tardes
+  ControlType.Hyperlink | DJ
+  ControlType.Button | Reproducir
+  ControlType.Hyperlink | Reality Awaits
+  ControlType.Button | Reproducir
+  ControlType.Hyperlink | Kendrick Lamar
+  ControlType.Button | Reproducir
+  ControlType.Hyperlink | BUZZKILL
+  ControlType.Button | Reproducir
+  ControlType.Hyperlink | The Three-Body Problem
+  ControlType.Button | Reproducir
+  ControlType.Hyperlink | Grand Theft Auto VI: Original Score
+  ControlType.Button | Reproducir
+  ControlType.Hyperlink | chasing ghosts
+  ControlType.Button | Reproducir
+  ControlType.Hyperlink | Milo j
+  ControlType.Button | Reproducir
+  ControlType.Group | Tus mixes más escuchados
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Tus mixes más escuchados
+  ControlType.DataItem | Mix de rock indie
+  ControlType.DataItem | Mix de rock indie
+  ControlType.Group | Mix de rock indie
+  ControlType.Button | Mix de rock indie Rehash, Makeout Reef, Tame Impala y más
+  ControlType.Button | Reproducir Mix de rock indie
+  ControlType.Hyperlink | Mix de rock indie
+  ControlType.Hyperlink | Rehash
+  ControlType.Hyperlink | Makeout Reef
+  ControlType.Hyperlink | Tame Impala
+  ControlType.DataItem | The Strokes Mix
+  ControlType.DataItem | The Strokes Mix
+  ControlType.Group | The Strokes Mix
+  ControlType.Button | The Strokes Mix Julian Casablancas, Vampire Weekend y Phoenix
+  ControlType.Button | Reproducir The Strokes Mix
+  ControlType.Hyperlink | The Strokes Mix
+  ControlType.Hyperlink | Julian Casablancas
+  ControlType.Hyperlink | Vampire Weekend
+  ControlType.Hyperlink | Phoenix
+  ControlType.DataItem | Mix de rock alternativo
+  ControlType.DataItem | Mix de rock alternativo
+  ControlType.Group | Mix de rock alternativo
+  ControlType.Button | Mix de rock alternativo Muse, Dexter and The Moonrocks, The Black Keys y más
+  ControlType.Button | Reproducir Mix de rock alternativo
+  ControlType.Hyperlink | Mix de rock alternativo
+  ControlType.Hyperlink | Muse
+  ControlType.Hyperlink | Dexter and The Moonrocks
+  ControlType.Hyperlink | The Black Keys
+  ControlType.DataItem | Mix de pop indie
+  ControlType.DataItem | Mix de pop indie
+  ControlType.Group | Mix de pop indie
+  ControlType.Button | Mix de pop indie Tame Impala, PawPaw Rod, Cage The Elephant y más
+  ControlType.Button | Reproducir Mix de pop indie
+  ControlType.Hyperlink | Mix de pop indie
+  ControlType.Hyperlink | Tame Impala
+  ControlType.Hyperlink | PawPaw Rod
+  ControlType.Hyperlink | Cage The Elephant
+  ControlType.DataItem | Mix de chill
+  ControlType.DataItem | Mix de chill
+  ControlType.Group | Mix de chill
+  ControlType.Button | Mix de chill Alex Turner, Rehash, The Strokes y más
+  ControlType.Button | Reproducir Mix de chill
+  ControlType.Hyperlink | Mix de chill
+  ControlType.Hyperlink | Alex Turner
+  ControlType.Hyperlink | Rehash
+  ControlType.Hyperlink | The Strokes
+  ControlType.DataItem | The Voidz Mix
+  ControlType.DataItem | The Voidz Mix
+  ControlType.Group | The Voidz Mix
+  ControlType.Button | The Voidz Mix Julian Casablancas, Albert Hammond Jr y The Symposium
+  ControlType.Button | Reproducir The Voidz Mix
+  ControlType.Hyperlink | The Voidz Mix
+  ControlType.Hyperlink | Julian Casablancas
+  ControlType.Hyperlink | Albert Hammond Jr
+  ControlType.Hyperlink | The Symposium
+  ControlType.DataItem | Mix Indie
+  ControlType.DataItem | Mix Indie
+  ControlType.Group | Mix Indie
+  ControlType.Button | Mix Indie Joji, PawPaw Rod, Julian Casablancas y más
+  ControlType.Button | Reproducir Mix Indie
+  ControlType.Hyperlink | Mix Indie
+  ControlType.Hyperlink | Joji
+  ControlType.Hyperlink | PawPaw Rod
+  ControlType.Hyperlink | Julian Casablancas
+  ControlType.DataItem | Mix de los años 2020
+  ControlType.DataItem | Mix de los años 2020
+  ControlType.Group | Mix de los años 2020
+  ControlType.Button | Mix de los años 2020 Balu Brigada, Chezile, Daft Punk y más
+  ControlType.Button | Reproducir Mix de los años 2020
+  ControlType.Hyperlink | Mix de los años 2020
+  ControlType.Hyperlink | Balu Brigada
+  ControlType.Hyperlink | Chezile
+  ControlType.Hyperlink | Daft Punk
+  ControlType.DataItem | Mix de la década de 2010
+  ControlType.DataItem | Mix de la década de 2010
+  ControlType.Group | Mix de la década de 2010
+  ControlType.Button | Mix de la década de 2010 The Backseat Lovers, Emma Stone, The Voidz y más
+  ControlType.Button | Reproducir Mix de la década de 2010
+  ControlType.Hyperlink | Mix de la década de 2010
+  ControlType.Hyperlink | The Backseat Lovers
+  ControlType.Hyperlink | Emma Stone
+  ControlType.Hyperlink | The Voidz
+  ControlType.DataItem | Mix triste
+  ControlType.DataItem | Mix triste
+  ControlType.Group | Mix triste
+  ControlType.Button | Mix triste Derik Fein, d4vd, Daniel Caesar y más
+  ControlType.Button | Reproducir Mix triste
+  ControlType.Hyperlink | Mix triste
+  ControlType.Hyperlink | Derik Fein
+  ControlType.Hyperlink | d4vd
+  ControlType.Hyperlink | Daniel Caesar
+  ControlType.Group | Música sin interrupciones basada en tus canciones y tus artistas favoritos. Estaciones recomendadas
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Música sin interrupciones basada en tus canciones y tus artistas favoritos. Estaciones recomendadas
+  ControlType.Group | Recientes
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Recientes
+  ControlType.Group | Popular entre los que escuchan Escuela de Nada
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Popular entre los que escuchan Escuela de Nada
+  ControlType.Group | Hecho para Flame
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Hecho para Flame
+  ControlType.Group | Soundtrack your Saturday afternoon
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Soundtrack your Saturday afternoon
+  ControlType.Group | Tus playlists
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Tus playlists
+  ControlType.Group | Álbumes con canciones que te gustan
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Álbumes con canciones que te gustan
+  ControlType.Group | Para los fanáticos de Chezile
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Para los fanáticos de Chezile
+  ControlType.Group | Tus artistas favoritos
+  ControlType.Hyperlink | Mostrar todo
+  ControlType.DataGrid | Tus artistas favoritos
+  ControlType.Text | Videos que podrían gustarte
+  ControlType.Hyperlink | rock bottom is a trampoline
+  ControlType.Text | rock bottom is a trampoline
+  ControlType.Text | Episodio
+  ControlType.Text | •
+  ControlType.Hyperlink | the zurkie show
+  ControlType.Text | 24 feb
+  ControlType.Text | •
+  ControlType.Text | 28 min 58 s
+  ControlType.Text | •
+  ControlType.Text | the story referenced: House Fire by Josh Czubalet it burn.you don't have to try and save yourself from embarrassment.take the L, forgive yourself, but realize how you got there in the first place.sending you all lots of love and peaaaaaaaace!https://linktr.ee/thezurkieshow
+  ControlType.Button | Mostrar más
+  ControlType.Button | Muestra del episodio
+  ControlType.Button | Más
+  ControlType.Button | Agregar a Tus episodios
+  ControlType.Button | Reproducir rock bottom is a trampoline, de the zurkie show
+  ControlType.Text | Creado para ti
+  ControlType.Hyperlink | Radio de 3 Doors Down
+  ControlType.Text | Radio de 3 Doors Down
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Con Stone Sour, Jack Joseph Puig, Finger Eleven y más
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir Radio de 3 Doors Down, de Spotify
+  ControlType.Text | Creado para ti
+  ControlType.Hyperlink | Radio de Like You Do
+  ControlType.Text | Radio de Like You Do
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Con Joji, Cigarettes After Sex, Chezile y más
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir Radio de Like You Do, de Spotify
+  ControlType.Text | Creado para ti
+  ControlType.Hyperlink | Radio de Love Me Better
+  ControlType.Text | Radio de Love Me Better
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Con Joji, Chezile, Not For Radio y más
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir Radio de Love Me Better, de Spotify
+  ControlType.Text | Creado para ti
+  ControlType.Hyperlink | The Last Shadow Puppets Mix
+  ControlType.Text | The Last Shadow Puppets Mix
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Hyperlink | Alex Turner
+  ControlType.Text | , 
+  ControlType.Hyperlink | Mini Mansions
+  ControlType.Text |  y 
+  ControlType.Hyperlink | Arctic Monkeys
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir The Last Shadow Puppets Mix, de Spotify
+  ControlType.Text | Para los fanáticos de Chezile
+  ControlType.Hyperlink | Radio de Chezile
+  ControlType.Text | Radio de Chezile
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Con Hotel Ugly, The Walters, Cigarettes After Sex y más
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir Radio de Chezile, de Spotify
+  ControlType.Text | Para los fanáticos de The Voidz
+  ControlType.Hyperlink | Radio de The Voidz
+  ControlType.Text | Radio de The Voidz
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Con Julian Casablancas, Albert Hammond Jr, The Symposium y más
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir Radio de The Voidz, de Spotify
+  ControlType.Text | Similares a Kendrick Lamar
+  ControlType.Hyperlink | Radio de Kendrick Lamar
+  ControlType.Text | Radio de Kendrick Lamar
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Con Travis Scott, Future, Tyler, The Creator y más
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir Radio de Kendrick Lamar, de Spotify
+  ControlType.Text | Similares a The Strokes
+  ControlType.Hyperlink | Radio de The Strokes
+  ControlType.Text | Radio de The Strokes
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Con Julian Casablancas, The Voidz, MGMT y más
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir Radio de The Strokes, de Spotify
+  ControlType.Text | Similares a The Strokes
+  ControlType.Hyperlink | Dive Bar Anthems
+  ControlType.Text | Dive Bar Anthems
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Indie and alternative favorites.
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir Dive Bar Anthems, de Spotify
+  ControlType.Text | Similares a Julian Casablancas
+  ControlType.Hyperlink | The New Abnormal
+  ControlType.Text | The New Abnormal
+  ControlType.Text | Álbum
+  ControlType.Text | •
+  ControlType.Hyperlink | The Strokes
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir The New Abnormal, de The Strokes
+  ControlType.Text | Creado para ti
+  ControlType.Hyperlink | This Is benches
+  ControlType.Text | This Is benches
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Las canciones principales en una sola playlist.
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir This Is benches, de Spotify
+  ControlType.Text | Episodios que podrían gustarte
+  ControlType.Hyperlink | Q&A: Buy the Dip Heading Into 2027? & Investing at Age 24
+  ControlType.Text | Q&A: Buy the Dip Heading Into 2027? & Investing at Age 24
+  ControlType.Text | Episodio
+  ControlType.Text | •
+  ControlType.Hyperlink | Rich Habits Podcast
+  ControlType.Text | 17 dic
+  ControlType.Text | •
+  ControlType.Text | 47 min 20 s
+  ControlType.Text | •
+  ControlType.Text | Robert and Austin sit down with Alessio de Longis, CIO and Head of Research at ProShares, to talk about the stock market volatility and 2027. To learn more about ProShares, click here: https://www.proshares.com/---🏦 Stop letting your idle business cash erode away to inflation! ⁠Click here⁠ to sign up for ⁠Waldo⁠ and earn a 1% deposit match worth up to $1,000. Click here to watch our interview with Ryan, CEO of Waldo AI, and learn more about their platform: ⁠⁠⁠⁠⁠⁠⁠⁠⁠youtu.be/TWyaeRVpjMU⁠⁠⁠⁠⁠⁠⁠---🤖 Try using AI agents on Public, the world's first agentic brokerage, ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here!⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠---🌸 Join 500,000+ investors using Blossom to track portfolios, dividends, and see what real investors are buying -- all in one social investing app. ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠Click here!⁠⁠⁠⁠---🚀 Invest alongside Robert and Austin and 1,100+ other members inside the Rich Habits Network, ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here!⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ ---🚀 Invest alongside Robert and Austin and 1,100+ other members inside the Rich Habits Network, ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here!⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ ---⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠🏆 Wall Street Favorites⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ is LIVE! ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠Click here⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ to see what Wall Street is buying before everyone else. ---🧿 Protect your family with term life insurance from Suriance! Get a $1M+ policy for $50 or less per month. ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠Click here!⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠---⚡️ Sign up for the Rich Habits Newsletter and never miss a market-moving headline again, ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here!⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠---⭐ Earn 3.8% on your savings with a High-Yield Cash Account –⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⭐ Automatically buy stock where you shop with Grifin –⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⭐ Protect your family with term life insurance from Suriance –⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⭐ Use code “Spotify” for 15% off our 4-module video course –⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠---👤 Explore everything Austin does –⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠👤 Explore everything Robert does –⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠ ⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠click here⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠⁠❓ Ask us questions for our Q&A episodes – @richhabitspodcast on Instagram📬 Inquire about working together – christian@witz.vc
+  ControlType.Button | Mostrar más
+  ControlType.Button | Muestra del episodio
+  ControlType.Button | Más
+  ControlType.Button | Agregar a Tus episodios
+  ControlType.Button | Reproducir Q&A: Buy the Dip Heading Into 2027? & Investing at Age 24, de Rich Habits Podcast
+  ControlType.Text | Videos que podrían gustarte
+  ControlType.Hyperlink | #579 - Can You Answer This Science Question?
+  ControlType.Text | #579 - Can You Answer This Science Question?
+  ControlType.Text | Episodio
+  ControlType.Text | •
+  ControlType.Hyperlink | The Basement Yard
+  ControlType.Text | 2 nov
+  ControlType.Text | •
+  ControlType.Text | 1 h 16 min
+  ControlType.Text | •
+  ControlType.Text | What is your answer Learn more about your ad choices. Visit megaphone.fm/adchoices
+  ControlType.Button | Muestra del episodio
+  ControlType.Button | Más
+  ControlType.Button | Agregar a Tus episodios
+  ControlType.Button | Reproducir #579 - Can You Answer This Science Question?, de The Basement Yard
+  ControlType.Text | Para los fanáticos de Chezile
+  ControlType.Hyperlink | This Is Chezile
+  ControlType.Text | This Is Chezile
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Las canciones principales en una sola playlist.
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir This Is Chezile, de Spotify
+  ControlType.Text | Basado en lo último que escuchaste
+  ControlType.Hyperlink | my life is a movie
+  ControlType.Text | my life is a movie
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | every main character needs their soundtrack.
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir my life is a movie, de Spotify
+  ControlType.Text | Videos que podrían gustarte
+  ControlType.Hyperlink | Unsettling Unsolved Reddit Threads
+  ControlType.Text | Unsettling Unsolved Reddit Threads
+  ControlType.Text | Episodio
+  ControlType.Text | •
+  ControlType.Hyperlink | Snook
+  ControlType.Text | 7 dic
+  ControlType.Text | •
+  ControlType.Text | 2 h
+  ControlType.Text | •
+  ControlType.Text | Join the Patreon! For bonus videos, exclusive livestreams, discord and more! https://www.patreon.com/SnookYT⁠ From a creepy thread of a unknown voice opening a door in OP's home, to an OP who discovers a serial k*llers hidden stash... these are some Unsettling Unsolved Reddit Threads. Please do not attempt to contact anyone talked about in this video. Timestamps!0:00 | Weird experience and voice caught on video today6:29 | I don't know if I'm being paranoid, but I think someone has been watching my family...21:27 | There probably shouldn't be this much blood if it's nothing33:05 | Came home to find purple prints all over my walls that won't remove40:47 | I Met a Serial Killer in VA and was almost his victim52:24 | If you recognize this man, please get in contact54:51 | Let me tell you about the button man1:09:30 | Mysterious notes left on my property?1:17:53 | Someone who looks just like me is stalking me1:29:01 | My doorbell cam just captured this! What is it?1:32:10 | Been stalked for the past two months. Going completely insane.1:37:52 | Being hunted in the woods1:59:07 | Outro Join the Patreon! https://www.patreon.com/SnookYT⁠ ⁠Follow me on instagram and Spotify! If your story or post was included in today's video and you wish for it to be taken down, please reach out to this email. Officialsnook23@gmail.com And yes, I'm a human voice. NEXT SUB GOAL - 1,000,000 subscribers! So make sure to subscribe! Learn more about your ad choices. Visit podcastchoices.com/adchoices
+  ControlType.Button | Mostrar más
+  ControlType.Button | Muestra del episodio
+  ControlType.Button | Más
+  ControlType.Button | Agregar a Tus episodios
+  ControlType.Button | Reproducir Unsettling Unsolved Reddit Threads, de Snook
+  ControlType.Text | Similares a Julian Casablancas
+  ControlType.Hyperlink | The 2000s Indie Scene
+  ControlType.Text | The 2000s Indie Scene
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | The iconic indie songs that defined an era.
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir The 2000s Indie Scene, de Spotify
+  ControlType.Text | Similares a Rap Mix
+  ControlType.Hyperlink | GTAVI Radio: VCRR
+  ControlType.Text | GTAVI Radio: VCRR
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | DJ JT (JT) and DJ Stevie J don’t hold back with modern rap on VCRR. This needs to be turned all the way up!
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir GTAVI Radio: VCRR, de Spotify
+  ControlType.Text | Similares a Motown Greatest Hits
+  ControlType.Hyperlink | Motown
+  ControlType.Text | Motown
+  ControlType.Text | Playlist
+  ControlType.Text | •
+  ControlType.Text | Spotify
+  ControlType.Text | Music that broke barriers and moved souls. Cover: The Temptations
+  ControlType.Button | Muestra
+  ControlType.Button | Más
+  ControlType.Button | Guardar en Tu Biblioteca
+  ControlType.Button | Reproducir Motown, de Spotify
+  ControlType.Group | Vista Estás escuchando
+  ControlType.Button | Ocultar la vista Estás escuchando
+  ControlType.Text | DJ
+  ControlType.Button | Más
+  ControlType.Button | Expandir la vista Estás escuchando
+  ControlType.Hyperlink | Joy and Despair
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Copiar enlace a la canción
+  ControlType.Button | Agregar a Tus me gusta
+  ControlType.Text | Muestra de la letra
+  ControlType.Text | I don't know what you do to me
+  ControlType.Text | But it's driving me mad
+  ControlType.Text | ♪
+  ControlType.Text | I don't know what you do to me
+  ControlType.Button | Mostrar más
+  ControlType.Text | Videos musicales relacionados
+  ControlType.DataGrid | Videos musicales relacionados
+  ControlType.DataItem | Joy and Despair - Acoustic
+  ControlType.DataItem | Joy and Despair - Acoustic
+  ControlType.Group | Joy and Despair - Acoustic
+  ControlType.Button | Joy and Despair - Acoustic Charlie Noordewier
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Más opciones para Joy and Despair - Acoustic
+  ControlType.DataItem | Little Miss Sunshine - Live
+  ControlType.DataItem | Little Miss Sunshine - Live
+  ControlType.Group | Little Miss Sunshine - Live
+  ControlType.Button | Little Miss Sunshine - Live Charlie Noordewier
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Más opciones para Little Miss Sunshine - Live
+  ControlType.DataItem | Moonlight Hotel - Live
+  ControlType.DataItem | Moonlight Hotel - Live
+  ControlType.Group | Moonlight Hotel - Live
+  ControlType.Button | Moonlight Hotel - Live Charlie Noordewier
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Más opciones para Moonlight Hotel - Live
+  ControlType.DataItem | Call It Love - Acoustic
+  ControlType.DataItem | Call It Love - Acoustic
+  ControlType.Group | Call It Love - Acoustic
+  ControlType.Button | Call It Love - Acoustic Charlie Noordewier
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Más opciones para Call It Love - Acoustic
+  ControlType.DataItem | Toy Soldier - Live
+  ControlType.DataItem | Toy Soldier - Live
+  ControlType.Group | Toy Soldier - Live
+  ControlType.Button | Toy Soldier - Live Charlie Noordewier
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Más opciones para Toy Soldier - Live
+  ControlType.DataItem | When The Dawn Breaks - Acoustic
+  ControlType.DataItem | When The Dawn Breaks - Acoustic
+  ControlType.Group | When The Dawn Breaks - Acoustic
+  ControlType.Button | When The Dawn Breaks - Acoustic Charlie Noordewier
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Más opciones para When The Dawn Breaks - Acoustic
+  ControlType.DataItem | Dear Diazepam - Live
+  ControlType.DataItem | Dear Diazepam - Live
+  ControlType.Group | Dear Diazepam - Live
+  ControlType.Button | Dear Diazepam - Live Charlie Noordewier
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Más opciones para Dear Diazepam - Live
+  ControlType.DataItem | Armageddon Blues - Acoustic
+  ControlType.DataItem | Armageddon Blues - Acoustic
+  ControlType.Group | Armageddon Blues - Acoustic
+  ControlType.Button | Armageddon Blues - Acoustic Charlie Noordewier
+  ControlType.Hyperlink | Charlie Noordewier
+  ControlType.Button | Más opciones para Armageddon Blues - Acoustic
+  ControlType.Text | Acerca del artista
+  ControlType.Button | Acerca del artista
+  ControlType.Hyperlink | Charlie Noordewier Verified account
+  ControlType.Image | Verified account
+  ControlType.Text | 286.233 oyentes mensuales
+  ControlType.Button | Seguir
+  ControlType.Text | Growing up on the edge of Dartmoor, UK, Charlie’s musical journey started at local jam nights with his grandad, who opened the door to a mix of folk, blues and soul that still runs through his sound today. By his teens Charlie was playing in bands around the South West, and from the age of 17 started touring round the UK and Europe.
+  ControlType.Text | 
+
+  ControlType.Text | A little over a year ago, Charlie stepped out on his own, hitting the road in his van on days off to play shows and reconnect with what first hooked on music in the first place.
+  ControlType.Text | 
+
+  ControlType.Text | His lyricism is honest and unfiltered, shaped by the music he grew up on and the landscape of rural South West England. Since releasing his debut single ‘Moonlight Hotel’ in May 2025, he’s spent much of his time between the road and the studio. Driving solo, sleeping in his trusty Ford Transit, and steadily shaping a sound that’s fully his.
+  ControlType.Text | 
+
+  ControlType.Text | Charlie’s debut EP ‘Joy and Despair’ was written, recorded and self-produced in Cornwall, marking the start of a more defined creative direction. It captures the intimacy, honesty and raw emotion at the heart of his writing.
+  ControlType.Text | Créditos
+  ControlType.Button | Mostrar todo
+  ControlType.Button | Artista Principal • Compositor • Productor • Guitarra
+  ControlType.Text | Charlie Noordewier
+  ControlType.Text | Artista Principal
+  ControlType.Text |  • 
+  ControlType.Text | Compositor
+  ControlType.Text |  • 
+  ControlType.Text | Productor
+  ControlType.Text |  • 
+  ControlType.Text | Guitarra
+  ControlType.Button | Seguir
+  ControlType.Text | John Cornfield
+  ControlType.Text | Ingeniero
+  ControlType.Text |  • 
+  ControlType.Text | Mezclador
+  ControlType.Text | Adam Gorman
+  ControlType.Text | Ingeniero
+  ControlType.Text | Tu DJ no tiene una fila de reproducción
+  ControlType.Text | Tu DJ elige cada canción para ti en el momento, por lo que nunca sabrás cuál es la siguiente.
+  ControlType.Text | Cambiar el tamaño del menú de navegación principal
+  ControlType.Slider | Cambiar el tamaño del menú de navegación principal
+WINDOW PID=13576 NAME=Home - File Explorer
+  ControlType.Pane | Home
+  ControlType.StatusBar | Status bar
+  ControlType.Group | Property Field
+  ControlType.Text | 218 items
+  ControlType.Pane | Control Host
+  ControlType.Pane | Navigation Pane
+  ControlType.Pane | Shell Folder View
+  ControlType.Group | Recommended
+  ControlType.CheckBox | Recommended Expand/Collapse
+  ControlType.Text | Recommended
+  ControlType.Group | Recommended 
+  ControlType.Button | Previous
+  ControlType.Button | Next
+  ControlType.ListItem | 13. Solv. Pasantias.docx
+  ControlType.Text | Abre con frecuencia
+  ControlType.Text | ‎12/‎10/‎2026 ‏‎2:26 PM
+  ControlType.Image | Microsoft Word Document
+  ControlType.Text | 13. Solv. Pasantias.docx
+  ControlType.Text | OSWALDO SOTO's OneDrive
+  ControlType.ListItem | Notas de la reunión.loop
+  ControlType.Text | Ha abierto recientemente
+  ControlType.Text | ‎12/‎11/‎2026 ‏‎5:27 PM
+  ControlType.Image | LOOP File
+  ControlType.Text | Notas de la reunión.loop
+  ControlType.Text | JOSE LOZADA's OneDrive
+  ControlType.ListItem | A. PRESENTACION TALLER.pptx
+  ControlType.Text | Lcda. Ana María Betancourt (DIPP PSM Valencia) envió esto
+  ControlType.Text | ‎12/‎5/‎2026 ‏‎9:38 AM
+  ControlType.Image | Microsoft PowerPoint Presentation
+  ControlType.Text | A. PRESENTACION TALLER.pptx
+  ControlType.ListItem | 2-Informe_Pasantias_Ajustado_Guia.docx
+  ControlType.Text | You frequently open this
+  ControlType.Text | ‎12/‎17/‎2026 ‏‎8:29 PM
+  ControlType.Image | Microsoft Word Document
+  ControlType.Text | 2-Informe_Pasantias_Ajustado_Guia.docx
+  ControlType.Text | Downloads
+  ControlType.ListItem | TechnicalKnowledge_BE.accdb
+  ControlType.Text | You frequently open this
+  ControlType.Text | ‎12/‎17/‎2026 ‏‎10:21 PM
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | TechnicalKnowledge_BE.accdb
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\data
+  ControlType.ListItem | MomentumTechnicalKnowledgeManager.accdb
+  ControlType.Text | You frequently open this
+  ControlType.Text | ‎12/‎19/‎2026 ‏‎11:56 AM
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | MomentumTechnicalKnowledgeManager.accdb
+  ControlType.Text | Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261219-113609-run
+  ControlType.ListItem | Informe_Pasantias_Objetivos_Actualizados.docx
+  ControlType.Text | You frequently open this
+  ControlType.Text | ‎12/‎15/‎2026 ‏‎10:07 PM
+  ControlType.Image | Microsoft Word Document
+  ControlType.Text | Informe_Pasantias_Objetivos_Actualizados.docx
+  ControlType.Text | Downloads
+  ControlType.Group | Tab
+  ControlType.TabItem | Recent
+  ControlType.TabItem | Favorites
+  ControlType.TabItem | Shared
+  ControlType.Group | Recent 
+  ControlType.Text | Name
+  ControlType.Text | Date accessed
+  ControlType.Text | Date shared
+  ControlType.Text | File location
+  ControlType.Text | Shared by
+  ControlType.Text | Account
+  ControlType.Text | Activity
+  ControlType.ListItem | MomentumTechnicalKnowledgeManager.accdb
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | MomentumTechnicalKnowledgeManager.accdb
+  ControlType.Text | Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261219-113609-run
+  ControlType.Text | ‎12/‎19/‎2026 ‏‎11:36 AM
+  ControlType.Text | Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261219-113609-run
+  ControlType.ListItem | TechnicalKnowledge_BE.accdb
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | TechnicalKnowledge_BE.accdb
+  ControlType.Text | Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\mtkm\data
+  ControlType.Text | ‎12/‎19/‎2026 ‏‎12:15 AM
+  ControlType.Text | Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\mtkm\data
+  ControlType.ListItem | TechnicalKnowledge_BE.accdb
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | TechnicalKnowledge_BE.accdb
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\data
+  ControlType.Text | ‎12/‎17/‎2026 ‏‎10:21 PM
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\data
+  ControlType.ListItem | ProbeMinimal.accdb
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | ProbeMinimal.accdb
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.Text | ‎12/‎17/‎2026 ‏‎9:24 PM
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.ListItem | 2-Informe_Pasantias_Ajustado_Guia.docx
+  ControlType.Image | Microsoft Word Document
+  ControlType.Text | 2-Informe_Pasantias_Ajustado_Guia.docx
+  ControlType.Text | Downloads
+  ControlType.Text | ‎12/‎17/‎2026 ‏‎8:29 PM
+  ControlType.Text | Downloads
+  ControlType.ListItem | ProbeEvent2.accdb
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | ProbeEvent2.accdb
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.Text | ‎12/‎17/‎2026 ‏‎7:55 PM
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.ListItem | ProbeEvent.accdb
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | ProbeEvent.accdb
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.Text | ‎12/‎17/‎2026 ‏‎7:16 PM
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.ListItem | ProbeVba2.accdb
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | ProbeVba2.accdb
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.Text | ‎12/‎17/‎2026 ‏‎7:11 PM
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.ListItem | Probe.accdb
+  ControlType.Image | Microsoft Access Database
+  ControlType.Text | Probe.accdb
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.Text | ‎12/‎17/‎2026 ‏‎6:44 PM
+  ControlType.Text | Documents\GitHub\voip-expert-system-mtm\mtkm\tmp
+  ControlType.ListItem | 2-Informe_Pasantias_Ajustado_Guia.docx
+  ControlType.Image | Microsoft Word Document
+  ControlType.Text | 2-Informe_Pasantias_Ajustado_Guia.docx
+  ControlType.Text | OneDrive de Oswaldo Soto
+  ControlType.Text | ‎12/‎15/‎2026 ‏‎11:13 PM
+  ControlType.Text | OneDrive de Oswaldo Soto
+  ControlType.Text | oswaldojaviersoto@hotmail.com
+  ControlType.Text | Oswaldo Soto edited this
+  ControlType.ListItem | Informe_Pasantias_Objetivos_Actualizados.docx
+  ControlType.Image | Microsoft Word Document
+  ControlType.Text | Informe_Pasantias_Objetivos_Actualizados.docx
+  ControlType.Text | Downloads
+  ControlType.Text | ‎12/‎15/‎2026 ‏‎10:07 PM
+  ControlType.Text | Downloads
+  ControlType.ListItem | IMG_3462.MOV
+  ControlType.Image | MOV File
+  ControlType.Text | IMG_3462.MOV
+  ControlType.Text | Downloads
+  ControlType.Text | ‎12/‎15/‎2026 ‏‎8:40 PM
+  ControlType.Text | Downloads
+  ControlType.ListItem | Goodbye friend.jpg
+  ControlType.Image | JPG File
+  ControlType.Text | Goodbye friend.jpg
+  ControlType.Text | Pictures\Resources
+  ControlType.Text | ‎12/‎14/‎2026 ‏‎12:16 AM
+  ControlType.Text | Pictures\Resources
+  ControlType.ListItem | Notas de la reunión.loop
+  ControlType.Image | LOOP File
+  ControlType.Text | Notas de la reunión.loop
+  ControlType.Text | loop.cloud.microsoft
+  ControlType.Text | ‎12/‎11/‎2026 ‏‎5:27 PM
+  ControlType.Text | loop.cloud.microsoft
+  ControlType.Text | 27549515@psm.edu.ve
+  ControlType.Text | Lo ha abierto recientemente
+  ControlType.ListItem | Database1.xml
+  ControlType.Image | Microsoft Edge HTML Document
+  ControlType.Text | Database1.xml
+  ControlType.Text | Downloads\Telegram Desktop
+  ControlType.Text | ‎12/‎11/‎2026 ‏‎3:07 PM
+  ControlType.Text | Downloads\Telegram Desktop
+  ControlType.ListItem | Database.xml
+  ControlType.Image | Microsoft Edge HTML Document
+  ControlType.Text | Database.xml
+  ControlType.Text | Downloads\Telegram Desktop
+  ControlType.Text | ‎12/‎11/‎2026 ‏‎3:06 PM
+  ControlType.Text | Downloads\Telegram Desktop
+  ControlType.ListItem | Database.kdbx
+  ControlType.Image | KDBX File
+  ControlType.Text | Database.kdbx
+  ControlType.Text | Downloads
+  ControlType.Text | ‎12/‎11/‎2026 ‏‎3:05 PM
+  ControlType.Text | Downloads
+  ControlType.ListItem | CronogramaDeActividades.pdf
+  ControlType.Image | Chrome PDF Document
+  ControlType.Text | CronogramaDeActividades.pdf
+  ControlType.Text | outlook.office.com
+  ControlType.Text | ‎12/‎11/‎2026 ‏‎8:18 AM
+  ControlType.Text | outlook.office.com
+  ControlType.Text | 27549515@psm.edu.ve
+  ControlType.Text | Lo ha abierto recientemente
+  ControlType.ListItem | PlanDetTrabajo.pdf
+  ControlType.Image | Chrome PDF Document
+  ControlType.Text | PlanDetTrabajo.pdf
+  ControlType.Text | outlook.office.com
+  ControlType.Text | ‎12/‎11/‎2026 ‏‎8:18 AM
+  ControlType.Text | outlook.office.com
+  ControlType.Text | 27549515@psm.edu.ve
+  ControlType.Text | Lo ha abierto recientemente
+  ControlType.ListItem | 13. Solv. Pasantias.docx
+  ControlType.Image | Microsoft Word Document
+  ControlType.Text | 13. Solv. Pasantias.docx
+  ControlType.Text | OneDrive de OSWALDO SOTO: Instituto Universitario Politécnico Santiago Mariño
+  ControlType.Text | ‎12/‎10/‎2026 ‏‎2:26 PM
+  ControlType.Text | OneDrive de OSWALDO SOTO: Instituto Universitario Politécnico Santiago Mariño
+  ControlType.Text | 27549515@psm.edu.ve
+  ControlType.Text | Lo abre con frecuencia
+  ControlType.ListItem | 6.PLAN DE TRABAJO.docx
+  ControlType.Image | Microsoft Word Document
+  ControlType.Text | 6.PLAN DE TRABAJO.docx
+  ControlType.Text | outlook.office.com
+  ControlType.Text | ‎12/‎10/‎2026 ‏‎11:05 AM
+  ControlType.Text | outlook.office.com
+  ControlType.Text | 27549515@psm.edu.ve
+  ControlType.Text | Lo abre con frecuencia
+  ControlType.ScrollBar | Vertical
+  ControlType.TabItem | Home
+  ControlType.Text | Home
+  ControlType.Button | Cerrar pestaña
+  ControlType.Button | Agregar nueva pestaña
+  ControlType.Button | Back
+  ControlType.Button | Forward
+  ControlType.Button | Up to "Desktop" (Alt + Up Arrow)
+  ControlType.Button | Refresh "Home" (F5)
+  ControlType.Edit | Address Bar
+  ControlType.SplitButton | Home
+  ControlType.SplitButton | Home
+  ControlType.Text | Home
+  ControlType.Edit |  Search Home
+  ControlType.Text |  Search Home
+  ControlType.Button | New
+  ControlType.Button | Cut
+  ControlType.Button | Copy
+  ControlType.Button | Paste
+  ControlType.Button | Rename
+  ControlType.Button | Share
+  ControlType.Button | Delete
+  ControlType.Button | Sort
+  ControlType.Button | View
+  ControlType.Button | Filter
+  ControlType.Button | More options
+  ControlType.Button | Details
+WINDOW PID=36268 NAME=Epic Games Launcher
+  ControlType.Pane | Epic Games Launcher
+  ControlType.Pane | Epic Games Launcher - Web content
+  ControlType.Document | Epic Games Launcher
+  ControlType.Button | Open shell menu
+  ControlType.Button | Go back
+  ControlType.Button | Go forward
+  ControlType.Hyperlink | Store
+  ControlType.Hyperlink | Library
+  ControlType.Hyperlink | Develop
+  ControlType.Button | Customize your top bar
+  ControlType.Button | Minimize window
+  ControlType.Button | Restore window
+  ControlType.Button | Close window
+  ControlType.Group | Library tabs
+  ControlType.Button | Games
+  ControlType.Button | Apps and editors
+  ControlType.Button | Favorites
+  ControlType.Button | Collections
+  ControlType.Edit | Filter library by name
+  ControlType.Button | Refresh library
+  ControlType.Button | Show installed only
+  ControlType.Button | Select view mode
+  ControlType.Button | Toggle filter and sort
+  ControlType.Button | Sorry We're Closed - Install
+  ControlType.Image | Sorry We're Closed
+  ControlType.Button | Epic Cards Battle 3 - Install
+  ControlType.Image | Epic Cards Battle 3
+  ControlType.Button | Blood West - Install
+  ControlType.Image | Blood West
+  ControlType.Button | Eternights - Install
+  ControlType.Image | Eternights
+  ControlType.Button | Jotunnslayer: Hordes of Hel - Install
+  ControlType.Image | Jotunnslayer: Hordes of Hel
+  ControlType.Button | Hogwarts Legacy - Install
+  ControlType.Image | Hogwarts Legacy
+  ControlType.Button | The Jackbox Party Pack 4 - Install
+  ControlType.Image | The Jackbox Party Pack 4
+  ControlType.Button | The Darkside Detective - Install
+  ControlType.Image | The Darkside Detective
+  ControlType.Button | Universe for Sale - Install
+  ControlType.Image | Universe for Sale
+  ControlType.Button | Zoeti - Install
+  ControlType.Image | Zoeti
+  ControlType.Button | Godzilla Voxel Wars - Install
+  ControlType.Image | Godzilla Voxel Wars
+  ControlType.Button | Zero Hour - Install
+  ControlType.Image | Zero Hour
+  ControlType.Button | Songs of Silence - Install
+  ControlType.Image | Songs of Silence
+  ControlType.Button | Scourgebringer - Install
+  ControlType.Image | Scourgebringer
+  ControlType.Button | Felix The Reaper - Install
+  ControlType.Image | Felix The Reaper
+  ControlType.Button | Five Nights at Freddy's: Into the Pit - Install
+  ControlType.Image | Five Nights at Freddy's: Into the Pit
+  ControlType.Button | Bendy and the Ink Machine - Install
+  ControlType.Image | Bendy and the Ink Machine
+  ControlType.Button | Samorost 3 - Install
+  ControlType.Image | Samorost 3
+  ControlType.Button | Amnesia: The Bunker - Install
+  ControlType.Image | Amnesia: The Bunker
+  ControlType.Button | Firestone – Idle Clicker Online RPG - Install
+  ControlType.Image | Firestone – Idle Clicker Online RPG
+  ControlType.Button | Nightingale - Install
+  ControlType.Image | Nightingale
+  ControlType.Button | Nightingale - Legacy Mode - Install
+  ControlType.Image | Nightingale - Legacy Mode
+  ControlType.Button | Jorel’s Brother and The Most Important Game of the Galaxy - Install
+  ControlType.Image | Jorel’s Brother and The Most Important Game of the Galaxy
+  ControlType.Button | Eastern Exorcist - Install
+  ControlType.Image | Eastern Exorcist
+  ControlType.Button | Project Winter - Install
+  ControlType.Image | Project Winter
+  ControlType.Button | The Battle of Polytopia - Install
+  ControlType.Image | The Battle of Polytopia
+  ControlType.Button | Monument Valley 2 - Install
+  ControlType.Image | Monument Valley 2
+  ControlType.Button | Monument Valley - Install
+  ControlType.Image | Monument Valley
+  ControlType.Button | Make Way - Install
+  ControlType.Image | Make Way
+  ControlType.Button | Machinarium - Install
+  ControlType.Image | Machinarium
+  ControlType.Button | Kamaeru - Install
+  ControlType.Image | Kamaeru
+  ControlType.Button | Hell is Us - Demo - Install
+  ControlType.Image | Hell is Us - Demo
+  ControlType.Button | Hidden Folks - Install
+  ControlType.Image | Hidden Folks
+  ControlType.Button | Road Redemption - Install
+  ControlType.Image | Road Redemption
+  ControlType.Button | 112 Operator - Install
+  ControlType.Image | 112 Operator
+  ControlType.Button | Pilgrims - Install
+  ControlType.Image | Pilgrims
+  ControlType.Button | Keylocker | Turn Based Cyberpunk Action - Install
+  ControlType.Image | Keylocker | Turn Based Cyberpunk Action
+  ControlType.Button | Legion TD 2 - Install
+  ControlType.Image | Legion TD 2
+  ControlType.Button | Sky Racket - Install
+  ControlType.Image | Sky Racket
+  ControlType.Button | Figment 2: Creed Valley - Install
+  ControlType.Image | Figment 2: Creed Valley
+  ControlType.Button | Backpack Hero - Install
+  ControlType.Image | Backpack Hero
+  ControlType.Button | Ogu and the Secret Forest - Install
+  ControlType.Image | Ogu and the Secret Forest
+  ControlType.Button | Add Ogu and the Secret Forest to favorites
+  ControlType.Button | Ogu and the Secret Forest options
+  ControlType.Button | Install
+  ControlType.Button | DEATHLOOP - Install
+  ControlType.Image | DEATHLOOP
+  ControlType.Button | Gigapocalypse - Install
+  ControlType.Image | Gigapocalypse
+  ControlType.Button | Deliver At All Costs - Install
+  ControlType.Image | Deliver At All Costs
+  ControlType.Button | Garden Story - Install
+  ControlType.Image | Garden Story
+  ControlType.Button | HUMANKIND™ - Install
+  ControlType.Image | HUMANKIND™
+  ControlType.Button | Behind the Frame: The Finest Scenery - Install
+  ControlType.Image | Behind the Frame: The Finest Scenery
+  ControlType.Button | Turmoil - Install
+  ControlType.Image | Turmoil
+  ControlType.Button | Hell Let Loose - Install
+  ControlType.Image | Hell Let Loose
+  ControlType.Button | Sifu - Install
+  ControlType.Image | Sifu
+  ControlType.Button | [REDACTED] - Install
+  ControlType.Image | [REDACTED]
+  ControlType.Button | KILL KNIGHT - Install
+  ControlType.Image | KILL KNIGHT
+  ControlType.Button | Ghostrunner 2 - Install
+  ControlType.Image | Ghostrunner 2
+  ControlType.Button | DREDGE - Install
+  ControlType.Image | DREDGE
+  ControlType.Button | Wizard of Legend - Install
+  ControlType.Image | Wizard of Legend
+  ControlType.Button | TerraTech - Install
+  ControlType.Image | TerraTech
+  ControlType.Button | Astrea Six Sided Oracles - Install
+  ControlType.Image | Astrea Six Sided Oracles
+  ControlType.Button | Delta Force - Install
+  ControlType.Image | Delta Force
+  ControlType.Button | The Lord of The Rings: Return to Moria™ - Install
+  ControlType.Image | The Lord of The Rings: Return to Moria™
+  ControlType.Button | LEGO® Star Wars™: The Skywalker Saga - Install
+  ControlType.Image | LEGO® Star Wars™: The Skywalker Saga
+  ControlType.Button | Bus Simulator 21 Next Stop - Install
+  ControlType.Image | Bus Simulator 21 Next Stop
+  ControlType.Button | Brotato - Install
+  ControlType.Image | Brotato
+  ControlType.Button | Social panel
+  ControlType.Button | End of social panel
+  ControlType.Button | Recently played games
+  ControlType.Button | Downloads
+  ControlType.Button | P 0.139.0 (Windows)
+  ControlType.Text | You're using a preview version of the Epic Games Launcher. You can report any issues or submit suggestions using the ‘Give feedback’ button.
+  ControlType.Button | Give feedback. Report a bug or share feedback
+  ControlType.Pane | Epic Social Launcher - 54837725bba849e80dede941c6577fb9b6b70022
+  ControlType.Pane | Epic Social Launcher - 54837725bba849e80dede941c6577fb9b6b70022 - Web content
+  ControlType.Document | Epic Social Launcher - 54837725bba849e80dede941c6577fb9b6b70022
+  ControlType.Window | Social
+  ControlType.Text | Social
+  ControlType.Button | You
+  ControlType.Group | Navigation
+  ControlType.TabItem | Friends
+  ControlType.TabItem | Chats
+  ControlType.ListItem | Voice chat is off. Please read about voice reporting to turn it on.
+  ControlType.Button | Voice chat is off. Please read about voice reporting to turn it on.
+  ControlType.ListItem | Party:Invite onlyReporting off
+  ControlType.Button | Party: Invite only
+  ControlType.Text | Party:
+  ControlType.Text | Invite only
+  ControlType.ListItem | Tired GooseOnline
+  ControlType.Button | Tired Goose, You Online
+  ControlType.Group | Tired Goose, You
+  ControlType.Button | More
+  ControlType.ListItem | Invite to party
+  ControlType.Button | Invite to party
+  ControlType.ListItem | Friends
+  ControlType.Group | Friends
+  ControlType.Text | Friends
+  ControlType.Button | Add friend
+  ControlType.Button | Search friends...
+  ControlType.ListItem | LaikasickOffline
+  ControlType.Button | Laikasick Offline
+  ControlType.Group | Laikasick
+  ControlType.ListItem | Johnatan WildOffline
+  ControlType.Button | Johnatan Wild Offline
+  ControlType.Group | Johnatan Wild
+  ControlType.ListItem | LynehtOffline
+  ControlType.Button | Lyneht Offline
+  ControlType.Group | Lyneht
+  ControlType.ListItem | Pïng_SHWOffline
+  ControlType.Button | Pïng_SHW Offline
+  ControlType.Group | Pïng_SHW
+  ControlType.ListItem | lamarmethodOffline
+  ControlType.Button | lamarmethod Offline
+  ControlType.Group | lamarmethod
+WINDOW PID=14992 NAME=NVIDIA GeForce Overlay
+  ControlType.Text | Press Alt+Z to open NVIDIA Overlay
+  ControlType.Text | FPS
+  ControlType.Text | N/A
+  ControlType.Text | N/A
+  ControlType.Text | GPU
+  ControlType.Text | 3
+  ControlType.Text |  %
+  ControlType.Text | CPU
+  ControlType.Text | 27
+  ControlType.Text |  %
+  ControlType.Text | LAT
+  ControlType.Text | N/A
+=== REFERENCES ===
+VBA | Broken=False | C:\Program Files\Common Files\Microsoft Shared\VBA\VBA7.1\VBE7.DLL
+Access | Broken=False | C:\Program Files\Microsoft Office\root\Office16\MSACC.OLB
+stdole | Broken=False | C:\Windows\System32\stdole2.tlb

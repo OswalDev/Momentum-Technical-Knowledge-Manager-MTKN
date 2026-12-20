@@ -200,6 +200,69 @@ function Find-MtkmAccessExecutable {
     return $null
 }
 
+function Resolve-MtkmDaoLibraryPath {
+    <#
+    .SYNOPSIS
+        Locates the ACE DAO type library that matches the installed Access.
+    #>
+    [CmdletBinding()]
+    param()
+
+    $access = Find-MtkmAccessExecutable
+    if ($access) {
+        $candidate = Join-Path (Split-Path -Parent $access) 'ACEDAO.DLL'
+        if (Test-Path -LiteralPath $candidate) { return $candidate }
+    }
+
+    foreach ($registryPath in @(
+        'HKLM:\SOFTWARE\Microsoft\Office\16.0\Access Connectivity Engine\Engines\ACE',
+        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Office\16.0\Access Connectivity Engine\Engines\ACE'
+    )) {
+        if (-not (Test-Path $registryPath)) { continue }
+        $enginePath = (Get-ItemProperty -Path $registryPath -ErrorAction SilentlyContinue).Path
+        if ($enginePath) {
+            $candidate = Join-Path $enginePath 'ACEDAO.DLL'
+            if (Test-Path -LiteralPath $candidate) { return $candidate }
+        }
+    }
+
+    throw 'ACEDAO.DLL was not found. The ACE database engine is required to compile the application.'
+}
+
+function Add-MtkmDaoReference {
+    <#
+    .SYNOPSIS
+        Ensures an open Access application's VBA project can compile DAO types.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][object]$Application,
+        [Parameter(Mandatory)][string]$DaoLibraryPath
+    )
+
+    if (-not (Test-Path -LiteralPath $DaoLibraryPath)) {
+        throw "DAO library not found: $DaoLibraryPath"
+    }
+
+    $project = $Application.VBE.ActiveVBProject
+    $existing = $project.References | Where-Object {
+        $_.Name -eq 'DAO' -or $_.FullPath -ieq $DaoLibraryPath
+    } | Select-Object -First 1
+
+    if ($existing -and -not $existing.IsBroken) {
+        Write-MtkmLog -Level 'Info' -Message 'The DAO reference is already present.'
+        return
+    }
+
+    if ($existing) {
+        $project.References.Remove($existing)
+        Write-MtkmLog -Level 'Warn' -Message 'Removed a broken DAO reference before re-adding it.'
+    }
+
+    $project.References.AddFromFile($DaoLibraryPath) | Out-Null
+    Write-MtkmLog -Level 'Success' -Message ('DAO reference added from {0}.' -f $DaoLibraryPath)
+}
+
 function Test-MtkmAccessAvailability {
     <#
     .SYNOPSIS

@@ -1,0 +1,21 @@
+﻿Component=modDashboard
+Selection=45:9-45:28
+TopLine=1
+Procedure=LoadCounters
+37: '
+38: ' Reads the nine indicators. Returns True when the query produced a row.
+39: ' A failure leaves the caller's structure untouched so the screen can show the
+40: ' previous values with a warning rather than a grid of zeros, which would be a
+41: ' misleading statement about the repository.
+42: '------------------------------------------------------------------------------
+43: Public Function LoadCounters(ByRef counters As DashboardCounters) As Boolean
+44: 
+45:     Dim rs As DAO.Recordset
+46: 
+47:     LoadCounters = False
+48:     LastDashboardError = ""
+49: 
+50:     On Error GoTo Failed
+51: 
+52:     Set rs = OpenParameterisedQuery(QUERY_DASHBOARD_COUNTERS)
+53:     If rs Is Nothing Then Exit Function

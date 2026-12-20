@@ -89,6 +89,74 @@ function Test-MtkmVbProjectAccess {
     }
 }
 
+function Resolve-MtkmDaoLibraryPath {
+    <#
+    .SYNOPSIS
+        Locates the ACE DAO type library that matches the installed Access.
+    #>
+    param()
+
+    $access = Find-MtkmAccessExecutable
+    if ($access) {
+        $candidate = Join-Path (Split-Path -Parent $access) 'ACEDAO.DLL'
+        if (Test-Path -LiteralPath $candidate) { return $candidate }
+    }
+
+    foreach ($registryPath in @(
+        'HKLM:\SOFTWARE\Microsoft\Office\16.0\Access Connectivity Engine\Engines\ACE',
+        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Office\16.0\Access Connectivity Engine\Engines\ACE'
+    )) {
+        if (-not (Test-Path $registryPath)) { continue }
+        $enginePath = (Get-ItemProperty -Path $registryPath -ErrorAction SilentlyContinue).Path
+        if ($enginePath) {
+            $candidate = Join-Path $enginePath 'ACEDAO.DLL'
+            if (Test-Path -LiteralPath $candidate) { return $candidate }
+        }
+    }
+
+    throw 'ACEDAO.DLL was not found. The ACE database engine is required to compile the application.'
+}
+
+function Add-MtkmDaoReference {
+    <#
+    .SYNOPSIS
+        Ensures the VBA project can compile DAO declarations.
+
+    .DESCRIPTION
+        A fresh ACCDB has Access, VBA and stdole references but no DAO library.
+        Every application module uses DAO types, so RunCommand(126) can report
+        success while the compiled project still fails at runtime with
+        "User-defined type not defined" on DAO.Recordset. Adding the ACE DAO
+        reference makes the compile check meaningful and lets startup forms run.
+    #>
+    param(
+        [Parameter(Mandatory)][object]$Application,
+        [Parameter(Mandatory)][string]$DaoLibraryPath
+    )
+
+    if (-not (Test-Path -LiteralPath $DaoLibraryPath)) {
+        throw "DAO library not found: $DaoLibraryPath"
+    }
+
+    $project = $Application.VBE.ActiveVBProject
+    $existing = $project.References | Where-Object {
+        $_.Name -eq 'DAO' -or $_.FullPath -ieq $DaoLibraryPath
+    } | Select-Object -First 1
+
+    if ($existing -and -not $existing.IsBroken) {
+        Write-MtkmLog -Level 'Info' -Message 'The DAO reference is already present.'
+        return
+    }
+
+    if ($existing) {
+        $project.References.Remove($existing)
+        Write-MtkmLog -Level 'Warn' -Message 'Removed a broken DAO reference before re-adding it.'
+    }
+
+    $project.References.AddFromFile($DaoLibraryPath) | Out-Null
+    Write-MtkmLog -Level 'Success' -Message ('DAO reference added from {0}.' -f $DaoLibraryPath)
+}
+
 # ---------------------------------------------------------------------------
 # Discover source modules
 # ---------------------------------------------------------------------------
@@ -159,6 +227,9 @@ try {
     $session.IsOpenDatabase = $true
     $session.DatabasePath = $DatabasePath
 
+    $daoLibraryPath = Resolve-MtkmDaoLibraryPath
+    Add-MtkmDaoReference -Application $session.Application -DaoLibraryPath $daoLibraryPath
+
     $projectAccess = Test-MtkmVbProjectAccess -Application $session.Application
     if (-not $projectAccess.Trusted) {
         Write-MtkmLog -Level 'Error' -Message ('Access denied to the VBA project: ' + $projectAccess.Reason)
@@ -222,6 +293,21 @@ try {
     }
 
     Write-MtkmStep -Number 6 -Title 'Save and close'
+
+    # Importing and compiling leaves each module with unsaved changes.
+    # CloseCurrentDatabase then raises the VBE "Save As" dialog asking for a
+    # module name. Saving every imported module with DoCmd.Save marks the
+    # project clean, so the close does not prompt. acModule = 5.
+    foreach ($component in @($project.VBComponents)) {
+        if ([int]$component.Type -ne 1) { continue }   # vbext_ct_StdModule
+        $moduleName = [string]$component.Name
+        try {
+            $session.Application.DoCmd.Save(5, $moduleName)
+            Write-MtkmLog -Level 'Debug' -Message ("Saved module {0}." -f $moduleName)
+        } catch {
+            Write-MtkmLog -Level 'Warn' -Message ("Could not save module {0}: {1}" -f $moduleName, $_.Exception.Message)
+        }
+    }
 
     $session.Application.CloseCurrentDatabase()
     $session.IsOpenDatabase = $false

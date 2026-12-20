@@ -1,0 +1,5 @@
+﻿dbPath=C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261219-184816-run\MomentumTechnicalKnowledgeManager.accdb exists=True
+Created Access
+Opened database
+db null=True
+Target query lookup: 

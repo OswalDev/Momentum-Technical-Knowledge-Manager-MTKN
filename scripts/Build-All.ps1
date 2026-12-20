@@ -128,6 +128,36 @@ function Invoke-MtkmStage {
     Write-MtkmLog -Level 'Success' -Message ("Stage complete: {0} in {1:N1}s" -f $Name, $duration.TotalSeconds)
 }
 
+function Write-MtkmBuildReport {
+    <#
+    .SYNOPSIS
+        Writes the build report from the stages completed so far.
+    .DESCRIPTION
+        Called once before the test stage so Test-Application's "build report
+        exists" check can pass on a clean build, and again afterwards so the
+        final report includes the test result.
+    #>
+    $reportPath = Get-MtkmPath -RelativePath $config.BuildReportFile -EnsureParent
+    $stageArray = $script:StageResults.ToArray()
+
+    $report = [ordered]@{
+        Application     = $config.ApplicationTitle
+        Version         = $config.ApplicationVersion
+        Label           = $Label
+        StartedAt       = $script:BuildStarted.ToString('o')
+        FinishedAt      = (Get-Date).ToString('o')
+        DurationSeconds = [math]::Round(((Get-Date) - $script:BuildStarted).TotalSeconds, 1)
+        BuildMode       = $capability.Mode
+        SkipSeed        = [bool]$SkipSeed
+        SkipTests       = [bool]$SkipTests
+        Stages          = $stageArray
+        BlockedStages   = $script:BlockedStages.ToArray()
+    }
+    $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $reportPath -Encoding UTF8
+    Write-MtkmLog -Level 'Info' -Message ("Build report written to {0}" -f $config.BuildReportFile)
+    return $reportPath
+}
+
 # ---------------------------------------------------------------------------
 # Preconditions
 # ---------------------------------------------------------------------------
@@ -191,11 +221,24 @@ if ($canBuildPresentation) {
     Invoke-MtkmStage -Name 'Modules' -ScriptPath (Join-Path $PSScriptRoot 'Build-Modules.ps1')
     Invoke-MtkmStage -Name 'Dashboard form' -ScriptPath (Join-Path $PSScriptRoot 'Build-Forms.ps1')
     Invoke-MtkmStage -Name 'Operational forms' -ScriptPath (Join-Path $PSScriptRoot 'Build-OperationalForms.ps1')
-    Invoke-MtkmStage -Name 'Reports' -ScriptPath (Join-Path $PSScriptRoot 'Build-Reports.ps1')
+
+    # Access 16 (build 20326) crashes inside CreateReport when a second report
+    # is created in the same process, and it can leave the ACCDB locked after
+    # the first. Each report therefore runs in its own PowerShell process, which
+    # exits after saving and releases every lock before the next one starts.
+    $reportNames = @('rptDocumentCatalogue', 'rptSopRegister', 'rptReviewAgenda')
+    foreach ($reportName in $reportNames) {
+        Invoke-MtkmStage -Name ("Report: {0}" -f $reportName) `
+            -ScriptPath (Join-Path $PSScriptRoot 'Build-Reports.ps1') `
+            -Arguments @{ OnlyReport = $reportName }
+    }
 
     if (-not $SkipTests) {
         $testScript = Join-Path $PSScriptRoot 'Test-Application.ps1'
         if (Test-Path -LiteralPath $testScript) {
+            # Test-Application checks that the build report exists, so write
+            # the report before running tests rather than only after them.
+            Write-MtkmBuildReport | Out-Null
             Invoke-MtkmStage -Name 'Tests' -ScriptPath $testScript
         } else {
             Write-MtkmLog -Level 'Warn' -Message 'Test-Application.ps1 is not present, so the built application was not exercised.'

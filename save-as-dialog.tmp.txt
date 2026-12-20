@@ -1,0 +1,5 @@
+﻿WINDOW PID=21836 NAME=Save As
+  [ControlType.Pane] Module Name:
+  [ControlType.Edit] Module Name:
+  [ControlType.Pane] OK
+  [ControlType.Pane] Cancel

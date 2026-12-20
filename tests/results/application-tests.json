@@ -1,15 +1,15 @@
 ﻿{
-    "Success":  true,
-    "Passed":  14,
-    "Failed":  0,
+    "Success":  false,
+    "Passed":  13,
+    "Failed":  1,
     "Total":  14,
-    "DatabasePath":  "G:\\VBackpack\\Library\\Projects\\Momentum-Technical-Knowledge-Manager-MTKN\\build\\20261211-053405-run\\MomentumTechnicalKnowledgeManager.accdb",
-    "ExecutedAt":  "2026-12-11T05:38:19.8588939-05:00",
-    "ScriptHost":  "5.1.19041.6456",
+    "DatabasePath":  "C:\\Users\\Oswaldo\\Documents\\GitHub\\Momentum-Technical-Knowledge-Manager-MTKN\\build\\20261220-121631-run\\MomentumTechnicalKnowledgeManager.accdb",
+    "ExecutedAt":  "2026-12-20T12:18:11.7355319-05:00",
+    "ScriptHost":  "5.1.26100.10248",
     "Checks":  [
                    {
                        "Check":  "Build report exists",
-                       "Passed":  true,
+                       "Passed":  false,
                        "Detail":  "build\\reports\\build-report.json"
                    },
                    {
