@@ -1,0 +1,13 @@
+﻿answer:
+dialog: Save As
+  child id=2120 class=Static text=[DAL=on]
+  child id=2021 class=Static text=[Module &Name:]
+  child id=2020 class=RichEdit20W text=[]
+  child id=3227 class=Button text=[Make &Replicable]
+  child id=1 class=Button text=[OK]
+  child id=2 class=Button text=[Cancel]
+module name set to modAccde
+OK clicked
+target: False
+result files:
+ps: 0

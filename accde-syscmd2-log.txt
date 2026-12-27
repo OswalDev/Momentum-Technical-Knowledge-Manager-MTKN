@@ -1,0 +1,7 @@
+[15:23:55] source C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\MomentumTechnicalKnowledgeManager.accdb
+[15:23:55] compiled C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\MomentumTechnicalKnowledgeManager-probe.accde
+[15:23:55] target C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\accde-probe\probe.accde
+[15:23:57] access created
+[15:23:57] SysCmd returned: 0
+[15:24:00] compiled exists: False
+[15:24:04] done

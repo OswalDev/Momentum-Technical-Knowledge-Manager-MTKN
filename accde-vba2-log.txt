@@ -1,0 +1,12 @@
+[13:56:50] source C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\MomentumTechnicalKnowledgeManager.accdb
+[13:56:50] target C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\accde-probe\probe.accde
+[13:56:51] worker created
+[13:56:52] worker open
+[13:56:52] module added, lines=19
+[13:56:52] compile command sent
+[13:56:52] Eval Ping() -> pong
+[13:56:52] calling MakeAccde
+[13:56:55] MakeAccde returned: -1
+[13:56:57] target exists: False
+[13:56:57] quit
+[13:57:01] done

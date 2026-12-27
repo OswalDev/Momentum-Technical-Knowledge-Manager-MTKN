@@ -1,0 +1,16 @@
+[15:03:43] source      C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\MomentumTechnicalKnowledgeManager.accdb
+[15:03:43] temp copy   C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\MomentumTechnicalKnowledgeManager-Temp.accdb
+[15:03:43] compiled    C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\MomentumTechnicalKnowledgeManager-probe.accde
+[15:03:43] target      C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\accde-probe\probe.accde
+[15:03:43] worker      C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\accde-worker.accdb
+[15:03:44] worker created
+[15:03:45] worker open
+[15:03:45] module added, lines=28
+[15:03:45] compile command sent
+[15:03:45] Eval Ping() -> pong
+[15:03:46] calling MakeAccde
+[15:03:49] MakeAccde returned: 0
+[15:03:51] compiled exists: False
+[15:03:51] temp copy exists: False
+[15:03:51] quit
+[15:03:54] done

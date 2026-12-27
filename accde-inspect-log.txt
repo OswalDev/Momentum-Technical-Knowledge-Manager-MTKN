@@ -1,0 +1,28 @@
+[15:26:23] source C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\MomentumTechnicalKnowledgeManager.accdb
+[15:26:25] opened
+[15:26:26] ref VBA | broken=False | path=C:\Program Files\Common Files\Microsoft Shared\VBA\VBA7.1\VBE7.DLL
+[15:26:26] ref Access | broken=False | path=C:\Program Files\Microsoft Office\root\Office16\MSACC.OLB
+[15:26:26] ref stdole | broken=False | path=C:\Windows\System32\stdole2.tlb
+[15:26:26] ref DAO | broken=False | path=C:\Program Files\Common Files\Microsoft Shared\OFFICE16\ACEDAO.DLL
+[15:26:26] components:
+[15:26:26]   modAudit type=1 lines=116
+[15:26:26]   modBusinessRules type=1 lines=285
+[15:26:26]   modDashboard type=1 lines=131
+[15:26:26]   modDataAccess type=1 lines=233
+[15:26:26]   modNavigation type=1 lines=79
+[15:26:26]   modUi type=1 lines=551
+[15:26:26]   Form_frmDashboard type=100 lines=93
+[15:26:26]   Form_frmDocuments type=100 lines=347
+[15:26:26]   Form_frmDocumentDetails type=100 lines=320
+[15:26:26]   Form_frmDocumentReader type=100 lines=216
+[15:26:26]   Form_frmProcedures type=100 lines=279
+[15:26:26]   Form_frmProcedureDetails type=100 lines=303
+[15:26:26]   Form_frmKnowledgeBase type=100 lines=134
+[15:26:26]   Form_frmReferenceCases type=100 lines=323
+[15:26:26]   Form_frmVersionControl type=100 lines=253
+[15:26:26]   Form_frmReports type=100 lines=104
+[15:26:26]   Form_frmSettings type=100 lines=158
+[15:26:26] scan done
+[15:26:26] compile command returned
+[15:26:26] quit
+[15:26:29] done

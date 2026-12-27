@@ -41,18 +41,18 @@ try {
     [GC]::Collect(); [GC]::WaitForPendingFinalizers()
 }
 
+# No Option Compare / Option Explicit here: a new standard module created
+# through the VBE already begins with those two lines, and adding them twice
+# does not compile ("There was an error compiling this function").
 $code = @'
-Option Compare Database
-Option Explicit
-
 Public Function Ping() As String
     Ping = "pong"
 End Function
 
 Public Function MakeAccde(ByVal sourcePath As String, ByVal targetPath As String) As Boolean
     On Error GoTo Failed
-    Dim other As Access.Application
-    Set other = New Access.Application
+    Dim other As Object
+    Set other = CreateObject("Access.Application")
     other.AutomationSecurity = 1
     other.SysCmd 603, sourcePath, targetPath
     other.Quit 2
@@ -120,5 +120,6 @@ $exists = Test-Path -LiteralPath $target
 Note ("target exists: " + $exists)
 if ($exists) { Note ("target size: " + (Get-Item -LiteralPath $target).Length) }
 
-$lines | Set-Content -LiteralPath (Join-Path $root 'accde-vba-result.txt') -Encoding UTF8
+$resultPath = Join-Path $root ('accde-vba-result-' + (Get-Date -Format 'HHmmss') + '.txt')
+$lines | Set-Content -LiteralPath $resultPath -Encoding UTF8
 $lines | ForEach-Object { Write-Output $_ }
