@@ -3,19 +3,89 @@
 > Record of what was **actually executed** on the delivery machine, with the command that produced
 > each result. Nothing in this file is inferred from reading the source.
 
-**Executed:** two runs — 2026-12-10, 16:23 – 16:41 and 2026-12-11, 03:40 – 03:52 (America/New_York)
+**Executed:** three runs — 2026-12-10, 16:23 – 16:41; 2026-12-11, 03:40 – 03:52; and 2026-12-27,
+13:08 – 13:20 (America/New_York)
 **Machine:** Windows 10.0.19045, 64-bit · Windows PowerShell 5.1.19041.6456 · Python 3.12
 **Office:** Microsoft 365 Home Premium (x64), `MSACCESS.EXE` 16.0.20326.20440, ACE 16.0
 **Build profile:** `FullAccess` — `Access.Application` automation, VBE access, form and report
 creation all verified present
 **Database under test:** the latest run uses
+`build/20261227-130828-build/MomentumTechnicalKnowledgeManager.accdb`; the 2026-12-11 run used
 `build/20261211-034035-doc-reader/MomentumTechnicalKnowledgeManager.accdb`.
 
 Sections 1–6 record the **2026-12-10** run and are kept unchanged as history. Section 0 records the
-later run, which added the ten operational screens and the document reader; where the two disagree,
-section 0 is the current state.
+newest run (2026-12-27, which added the executable and the release); section 0a records the run
+before it, which added the ten operational screens and the document reader. Where they disagree,
+the newest section is the current state.
 
-## 0. Latest run — 2026-12-11
+## 0. Latest run — 2026-12-27
+
+### 0.1 Whole build — `scripts\Build-All.ps1`
+
+Exit code `0`, `BuildMode` = `FullAccess`, `BlockedStages` = `{}`, 97.7 s, twelve stage entries.
+This run adds the `Launcher` stage and the release.
+
+| Stage | Result | Detail |
+|---|---|---|
+| Database | `PASS` 5.3 s | 16 tables, ACCDB created |
+| Relationships | `PASS` 5.2 s | 17 relations with referential integrity |
+| Queries | `PASS` 5.2 s | 68 QueryDefs installed |
+| Seed | `PASS` 8.3 s | demonstration data loaded |
+| Modules | `PASS` 7.5 s | 6 standard modules imported and compiled |
+| Dashboard form | `PASS` 7.3 s | `frmDashboard` and the startup properties |
+| Operational forms | `PASS` 19.7 s | the ten operational screens |
+| Report: rptDocumentCatalogue | `PASS` 6.6 s | |
+| Report: rptSopRegister | `PASS` 6.8 s | |
+| Report: rptReviewAgenda | `PASS` 6.6 s | |
+| Launcher | `PASS` 4.1 s | `build\launcher\MTKM.exe`, 406,016 bytes; smoke tests: no database → exit 3, built database → exit 0 (`accessMode=FullAccess`) |
+| Tests | `PASS` 11.4 s | `Test-Application.ps1`, 18 checks, 0 failures |
+
+Built file: `build\20261227-130828-build\MomentumTechnicalKnowledgeManager.accdb`, 3,276,800 bytes.
+
+### 0.2 Application checks — 18
+
+`scripts\Test-Application.ps1`: 18 checks, 0 failures. Four are new and about the executable, the
+first fourteen being those of section 0a:
+
+| # | Check | Result |
+|---|---|---|
+| 15 | Launcher executable exists | `PASS` |
+| 16 | Launcher accepts the built database | `PASS` — exit 0, `databaseFound=true`, `result=ok` |
+| 17 | Launcher finds Microsoft Access | `PASS` — `accessFound=true`, `accessMode=FullAccess` |
+| 18 | Launcher version matches the build configuration | `PASS` — launcher 1.0.0, configuration 1.0.0 |
+
+`scripts\Test-Database.ps1` re-run on the same file: 25 checks, 0 failures.
+
+### 0.3 The executable, at runtime
+
+| Command | Result |
+|---|---|
+| `MTKM.exe --trust --database <built>` | exit 0; created `HKCU\...\Trusted Locations\MTKM-a99fcb15` (path with trailing backslash, `AllowSubfolders=0`, description); a later `--check` reported `trusted=true` |
+| `MTKM.exe` with the Trust dialog, answered **Yes** | registry entry created, Access started, Access closed cleanly, launcher exit 0 |
+| same, answered **No** | no registry entry created, Access still started, launcher exit 0 |
+| `dist\MTKM-v1.0.0\MTKM.exe --check` | exit 0; resolved the database **beside itself** (`dist\MTKM-v1.0.0\...accdb`), `accessMode=FullAccess`, `trusted=false`, `result=ok` |
+| `dist\MTKM-v1.0.0\MTKM.exe --no-trust` | started `MSACCESS.EXE` on `dist\MTKM-v1.0.0\MomentumTechnicalKnowledgeManager.accdb` (command line and window title confirmed the file), Access closed cleanly, launcher exit 0 |
+
+All `MTKM-*` trusted-location entries were removed afterwards.
+
+### 0.4 The release — `scripts\New-Release.ps1`
+
+`dist\MTKM-v1.0.0\`: 7 files, 3,897,472 bytes, each hashed in `RELEASE.json` —
+
+```
+MTKM.exe                                  406,016
+MomentumTechnicalKnowledgeManager.accdb 3,276,800
+README.txt                                1,968
+artifacts\schema.md                       13,155
+artifacts\relations.md                     1,938
+artifacts\queries.md                      47,060
+artifacts\inventory.json                 150,535
+```
+
+The artefacts come from `scripts\Export-Artifacts.ps1` (16 tables, 17 relations, 68 queries read
+back through Access).
+
+## 0a. Previous run — 2026-12-11
 
 ### 0.1 Whole build — `scripts\Build-All.ps1 -Label doc-reader`
 

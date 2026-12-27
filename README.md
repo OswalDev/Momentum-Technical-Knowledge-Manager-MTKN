@@ -83,7 +83,7 @@ The free **Access Runtime** or the standalone **Access Database Engine** is enou
 and verify the database. Forms, reports and VBA modules are design-time objects that only the full
 Microsoft Access automation object model can author, so those stages need desktop Microsoft Access.
 The machine used for this delivery has it — Microsoft 365 Home Premium, `MSACCESS.EXE` 16.0 — so the
-`FullAccess` profile runs and all nine stages complete.
+`FullAccess` profile runs and every stage completes.
 
 ### Two build profiles, detected automatically
 
@@ -105,8 +105,13 @@ Produces a timestamped directory under `build/` containing
 stores the ACCDB in version control: the file is always assembled from `database/schema`,
 `database/indexes`, `database/relationships`, `database/queries` and `database/seeds`.
 
-Measured on this machine, `FullAccess`: nine stages, 221.4 s, a 3.9 MB file, `BlockedStages` empty.
-The stage breakdown is in `tests/results/TEST-RESULTS.md`.
+The same run also compiles the executable, `build\launcher\MTKM.exe` (see
+[Start the application: MTKM.exe](#start-the-application-mtkmexe) below), and
+`scripts\Build-Launcher.ps1` can be run on its own to rebuild just that.
+
+Measured on this machine, `FullAccess`: twelve stage entries in 97.7 s, a 3.1 MB file,
+`BlockedStages` empty. One of the twelve is `Launcher`, 4.1 s, which compiles `MTKM.exe`. The stage
+breakdown is in `tests/results/TEST-RESULTS.md`.
 
 Two steps Microsoft requires cannot be automated and are done once per machine: enabling *Trust
 access to the VBA project object model*, and having the ACE engine installed at all.
@@ -123,6 +128,63 @@ Exit codes: `0` full Access automation and ACE, so every stage can run; `1` a ma
 PowerShell, filesystem) is missing; `2` no database engine at all, so the delivery is source-only;
 `3` the ACE engine works but Access automation does not — the `DataOnly` profile above.
 Exit code 3 is a statement of capability, not a failure.
+
+### Start the application: MTKM.exe
+
+`Build-All.ps1` compiles an executable for the application: nine C# source files in
+`src\launcher\` become `build\launcher\MTKM.exe`. It is a native Windows program with no console
+window, compiled by the `csc.exe` that ships inside the .NET Framework (C# 5), so the build needs no
+SDK, no package restore and no installer. `scripts\New-MtkmIcon.ps1` draws its icon from the same
+navy and blue as the screens, because the repository stores no binary assets.
+
+`New-Release.ps1` copies it next to the database, and that folder is the deliverable: double-click
+`MTKM.exe`.
+
+```
+dist\MTKM-v1.0.0\
+    MTKM.exe                                  double-click this
+    MomentumTechnicalKnowledgeManager.accdb   the application
+    README.txt  RELEASE.json  artifacts\
+```
+
+What it does, in order:
+
+1. **Finds the database.** `MomentumTechnicalKnowledgeManager.accdb` beside the executable, or the
+   newest `.accdb` beside it, or the path given on the command line (dropping a file on the exe
+   works too).
+2. **Finds Microsoft Access.** `MSACCESS.EXE` from the registry App Paths, Office InstallRoot,
+   click-to-run configuration or the default install folders. On a machine with only the Access
+   Runtime it passes `/runtime`.
+3. **Checks the Trusted Locations.** Access runs the VBA in a database only when its folder is a
+   trusted location; anywhere else the dashboard opens at zero. The first time, the launcher asks
+   *once*, in a Yes/No dialog: whether to add the folder to the Trusted Locations of the current
+   user. Only an explicit Yes writes the entry, under `HKCU`, and the dialog says where it goes and
+   how to remove it. **No** changes nothing; the application still starts and Access shows its
+   security bar as before. `--no-trust` skips the question; `--trust` performs the same write
+   without asking, for scripted setup.
+4. **Starts Access and waits.** The launcher stays alive for as long as the application does and
+   returns Access's exit code.
+
+| Command | What it does |
+|---|---|
+| `MTKM.exe` | open the database beside it |
+| `MTKM.exe "C:\path\to\x.accdb"` | open that database |
+| `MTKM.exe --check --report file.txt` | report what would run, exit 0, 3 or 4, without starting Access |
+| `MTKM.exe --trust` | add the folder to the current user's Trusted Locations and exit |
+| `MTKM.exe --runtime` | pass `/runtime` to Access (hides the design surface) |
+| `MTKM.exe --no-trust` | never check or change Trusted Locations |
+| `MTKM.exe --help` | usage |
+
+Exit codes: `0` success (or Access's own exit code when it ran), `2` invalid command line,
+`3` database not found, `4` Microsoft Access not installed, `5` Access could not be started,
+`6` the trusted location could not be added.
+
+`Build-Launcher.ps1` refuses to compile when `src\launcher\LauncherConstants.cs` and
+`config\build.config.psd1` disagree on the database file name, and it runs the compiled
+executable with `--check` afterwards, against no database and against the newest build, so a
+binary that cannot answer is a failed build. `Test-Application.ps1` checks the same thing again
+as part of the application checks; the four launcher checks are listed under
+[Run the full application checks](#run-the-full-application-checks).
 
 ### Open the built database
 
@@ -225,8 +287,10 @@ successfully and still be unusable on screen. 25 checks; exit code `0` only when
 .\scripts\Test-Application.ps1
 ```
 
-14 checks: the object counts, every QueryDef executes, the dashboard query returns nine indicators,
-BR-10 holds, no foreign key is orphaned, `frmDashboard` exists and `modDashboard` is installed. It
+18 checks: the object counts, every QueryDef executes, the dashboard query returns nine indicators,
+BR-10 holds, no foreign key is orphaned, `frmDashboard` exists, `modDashboard` is installed, and
+four about the executable (it exists; it accepts the built database in `--check`; it finds
+Microsoft Access; its version matches the configuration). It
 writes `tests/results/application-tests.json` with the database path, the timestamp and each check's
 outcome, and exits non-zero when any check fails, so it can gate a release.
 `Build-All.ps1` runs it as its final stage.
@@ -261,7 +325,8 @@ surfaced them. See [`tests/preflight/README.md`](tests/preflight/README.md).
 │   ├── modules/             6 VBA modules: data access, dashboard, business rules, audit,
 │   │                        navigation, UI helpers
 │   ├── forms/               11 form sources: dashboard, ten operational screens and the reader
-│   └── reports/             (empty) reports are generated by Build-Reports.ps1
+│   ├── reports/             (empty) reports are generated by Build-Reports.ps1
+│   └── launcher/            MTKM.exe source: nine C# files and a manifest (see §2)
 ├── scripts/                 PowerShell build, seed, test, export, install, release
 │   └── lib/                 Shared build library
 ├── data/
@@ -321,9 +386,10 @@ Verification was executed on the delivery machine at 16:40, through
 | `Access.Application` COM automation | **PASS** — Version 16.0, Build 20326 |
 | ACE engine (`DAO.DBEngine.120`, v16.0) | **PASS** |
 | VBE access, programmatic `CreateForm` / `CreateReport` | **PASS** |
-| Nine-stage build | **PASS** — 9/9, 221.4 s, `BlockedStages` empty |
+| Build, twelve stage entries including the launcher | **PASS** — 12/12, 97.7 s, `BlockedStages` empty |
 | VBA compilation | **PASS** — 6 modules imported, project compiled |
-| Built database verified | **PASS** — 25 checks (`Test-Database`) + 14 checks (`Test-Application`) |
+| Built database verified | **PASS** — 25 checks (`Test-Database`) + 18 checks (`Test-Application`) |
+| Launcher executable | **PASS** — `MTKM.exe` (406 KB) built and run: `--check` exit 0, started Access on the built and on the released database, trust prompt answered Yes and No |
 | Dashboard at runtime | **PASS** — startup form loaded, 11 indicators read back, screenshot captured |
 | Document reader at runtime | **PASS** — register → reader → back and details → reader driven on the built file; inline, local-file and missing-file cases |
 | SQL cross-checked on a second engine | **PASS** — 94 checks on SQLite |
@@ -405,9 +471,17 @@ El comando detecta por sí solo qué perfil corresponde al equipo:
 
 > **Estado de esta entrega:** el equipo donde se preparó esta entrega tiene **Microsoft Access de
 > escritorio** (Microsoft 365 Home Premium, x64), no solo el Runtime. Por eso el build se ejecuta en
-> perfil `FullAccess` y completa **nueve etapas en unos 221 segundos**: 16 tablas, 17 relaciones con
-> integridad referencial aplicada, 68 consultas guardadas, 398 filas de datos sintéticos, seis
-> módulos VBA que **compilan**, once formularios y tres informes. El archivo resultante ocupa 3,9 MB.
+> perfil `FullAccess` y completa **todas las etapas en unos 98 segundos** (incluida la etapa
+> `Launcher`): 16 tablas, 17 relaciones con integridad referencial aplicada, 68 consultas guardadas,
+> 398 filas de datos sintéticos, seis módulos VBA que **compilan**, once formularios y tres informes.
+> El archivo resultante ocupa 3,1 MB.
+>
+> **El sistema se abre como un ejecutable.** `Build-All.ps1` compila `MTKM.exe` (nueve archivos C# en
+> `src\launcher\`, con el `csc.exe` que viene con .NET Framework) y `New-Release.ps1` lo copia junto a
+> la base en `dist\MTKM-v1.0.0\`: la aplicación se abre con doble clic en `MTKM.exe`. El ejecutable
+> busca la base a su lado, localiza `MSACCESS.EXE` y, la primera vez, pregunta si añadir esa carpeta a
+> las ubicaciones de confianza de Access (`--trust` lo hace sin preguntar, `--no-trust` no toca el
+> registro, `--check` informa sin abrir Access).
 >
 > **Las once pantallas funcionan.** `frmDashboard` se genera como formulario real, queda configurado
 > como formulario de inicio y se ha abierto para leer sus once etiquetas: 30 documentos, 30

@@ -1,0 +1,7 @@
+﻿Build-Forms.ps1:586  $session.Application.RunCommand($script:AcCmdCompileAllModules)
+Build-Modules.ps1:289  $session.Application.RunCommand(126)   # acCmdCompileAllModules
+Build-OperationalForms.ps1:752  $session.Application.RunCommand($script:AcCmdCompileAllModules)
+Capture-DashboardScreenshot.ps1:105  $isLoaded = [string]$application.Eval('Application.CurrentProject.AllForms("frmDashboard").IsLoaded')
+Capture-DashboardScreenshot.ps1:114  $caption = [string]$application.Eval('Forms!frmDashboard!' + $label + '.Caption')
+Capture-DashboardScreenshot.ps1:119  $statusCaption = [string]$application.Eval('Forms!frmDashboard!lblStatus.Caption')
+Capture-DashboardScreenshot.ps1:127  try { $application.RunCommand(10) } catch { }

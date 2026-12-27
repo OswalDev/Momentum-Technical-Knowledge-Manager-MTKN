@@ -1,0 +1,12 @@
+﻿source: C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\MomentumTechnicalKnowledgeManager.accdb
+target: C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\accde-probe\probe.accde
+worker: C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\accde-worker.accdb
+worker database created
+worker database open in Access
+module added
+  component modAccde type=1 lines=22
+compile command sent
+worker reopened
+Eval Ping() error: Exception calling "Eval" with "1" argument(s): "There was an error compiling this function."
+ERROR: Exception calling "Run" with "3" argument(s): "Microsoft Access cannot find the procedure 'MakeAccde.'"
+target exists: False

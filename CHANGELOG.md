@@ -11,6 +11,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- `src/launcher/` — the application as an executable. Nine C# 5 files and a manifest, compiled by
+  `scripts/Build-Launcher.ps1` into `MTKM.exe` with the `csc.exe` that ships inside the .NET
+  Framework: no SDK, no package restore, no installer. `MTKM.exe` finds the database beside itself
+  (or the path given on the command line), finds `MSACCESS.EXE` through the registry App Paths,
+  InstallRoot, click-to-run configuration or the default install folders, passes `/runtime` on a
+  machine with only the Access Runtime, and starts Access on the database. Before starting it
+  checks whether the database folder is an Access Trusted Location and, if not, asks once — a
+  Yes/No dialog whose default is No — whether to add it to the current user's trusted locations;
+  only an explicit Yes writes the `HKCU` entry, and the dialog says where the entry lives and how
+  to remove it. `--check` reports what would run and exits without opening Access (0, 3 or 4),
+  `--trust` performs the same registry write without asking, `--no-trust` skips the question and
+  `--report <file>` writes the report to disk.
+- `scripts/Build-Launcher.ps1` — compiles the launcher, refuses to compile if
+  `LauncherConstants.cs` and `config\build.config.psd1` disagree on the database file name, and
+  runs the result with `--check` twice (no database beside it: exit 3; the newest build: exit 0).
+  A stage of `Build-All.ps1` (4.1 s), so `Test-Application.ps1` can run the executable as part of
+  the gate.
+- `scripts/New-MtkmIcon.ps1` — draws the launcher icon (navy rounded square, white M, blue band)
+  with `System.Drawing` at 16–256 px into an `.ico`, because the repository stores no binary
+  assets.
+- `scripts/lib/Mtkm.Launcher.ps1` — `Invoke-MtkmLauncherCheck` and `Remove-MtkmFile`, shared by
+  `Build-Launcher.ps1` and `Test-Application.ps1`.
+- `scripts/New-Release.ps1` copies `MTKM.exe` into `dist\MTKM-v<version>\` next to the database and
+  refuses to package a release without it; its README.txt opens with "Double-click MTKM.exe".
+- `scripts/Test-Application.ps1` gained four launcher checks (18 in total): the executable exists,
+  it accepts the built database in `--check`, it finds Microsoft Access, and its version matches
+  the configuration.
 - `src/forms/frmDocumentReader.bas` — the read-only document reader, the screen that answers "what
   does this document actually say?". It loads one document version through
   `qryDocumentVersionContent`, fills the header, version/status line and four metadata blocks
@@ -127,6 +154,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- `scripts/Build-All.ps1` builds the launcher as a stage (`Launcher`) in both profiles, because it
+  is compiled from C# and not authored in Access. `README.md` and
+  `docs/technical/instalar-access-y-ejecutar-la-aplicacion.md` describe `MTKM.exe` as the way in.
 - `modUi.UiResolveDocumentFile` now normalises the path it returns before the reader displays it.
   The repository is two levels above the build folder, so the function used to hand back
   `…\build\<timestamp>\..\..\data\documents\<file>`: correct, and unreadable in a caption that is
@@ -164,6 +194,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- `scripts/New-Release.ps1` wrote its manifest entries as `[ordered]` dictionaries, which made the
+  closing `Measure-Object -Property Bytes` fail with "The property Bytes cannot be found in the
+  input for any objects" on its first real run. The entries are `[pscustomobject]`s now; the JSON
+  is unchanged.
+- `scripts/Export-Artifacts.ps1` called `Close-MtkmAccessSession -DatabaseAction 'NoSave'`, a value
+  that parameter's `ValidateSet` rejects (`Save|Discard`), and never created its own output
+  directory (`-EnsureParent` creates the parent of a path). Fixed; it now exports 16 tables,
+  17 relations and 68 queries and writes `inventory.json`.
 - **List and search queries returned no rows with a neutral text filter.** Five saved queries
   (`qryDocumentsList`, `qryProceduresList`, `qryReferenceCasesList`, `qryKnowledgeBaseSearch`,
   `qryLookupModels`) switched a text filter off with the idiom `([Param] = '' OR <column> = [Param])`.

@@ -8,10 +8,15 @@
     what they received.
 
     dist\MTKM-v<version>\
+        MTKM.exe                                  double-click this
         MomentumTechnicalKnowledgeManager.accdb   the built application
         README.txt                                what this is and what to do
         RELEASE.json                              version, build time, hashes
         artifacts\                                the exported schema and queries
+
+    MTKM.exe is compiled by Build-Launcher.ps1 (a stage of Build-All.ps1) and
+    copied here by this script. It must exist: a release whose only way in is
+    hunting for the .accdb is not the deliverable.
 
     Guarantees:
 
@@ -121,7 +126,18 @@ if (Test-Path -LiteralPath $lockPath) { Remove-Item -LiteralPath $lockPath -Forc
 $databaseBytes = (Get-Item -LiteralPath $releaseDatabase).Length
 Write-MtkmLog -Level 'Success' -Message ("Database copied: {0:N0} bytes" -f $databaseBytes)
 
-Write-MtkmStep -Number 5 -Title 'Copy the exported artefacts'
+Write-MtkmStep -Number 5 -Title 'Copy the launcher executable'
+
+$launcherSource = Get-MtkmPath -RelativePath (Join-Path $config.LauncherDirectory $config.LauncherFileName)
+if (-not (Test-Path -LiteralPath $launcherSource)) {
+    throw ("The launcher executable was not found: {0}. Run scripts\Build-All.ps1 (which includes the launcher stage) or scripts\Build-Launcher.ps1 before creating a release." -f $launcherSource)
+}
+$releaseLauncher = Join-Path $releasePath $config.LauncherFileName
+Copy-Item -LiteralPath $launcherSource -Destination $releaseLauncher -Force
+$launcherBytes = (Get-Item -LiteralPath $releaseLauncher).Length
+Write-MtkmLog -Level 'Success' -Message ("Launcher copied: {0} ({1:N0} bytes)" -f $config.LauncherFileName, $launcherBytes)
+
+Write-MtkmStep -Number 6 -Title 'Copy the exported artefacts'
 
 $artifactSource = Join-Path (Get-MtkmPath -RelativePath $config.BuildDirectory) 'artifacts'
 $artifactTarget = Join-Path $releasePath 'artifacts'
@@ -133,7 +149,17 @@ if (Test-Path -LiteralPath $artifactSource) {
     Write-MtkmLog -Level 'Warn' -Message 'No exported artefacts were found. Run scripts\Export-Artifacts.ps1 for a complete package.'
 }
 
-Write-MtkmStep -Number 6 -Title 'Write the release notes'
+Write-MtkmStep -Number 7 -Title 'Write the release notes'
+
+# Counts for the notes come from the source declarations, not from a template
+# guess. The first version of this block printed @($state.TableCount).Count -
+# always 1, because TableCount is scalar - and the version in place of the
+# query count, so the notes said "1 tables ... 1.0.0 saved queries".
+$relationshipDefinitions = Import-PowerShellDataFile -LiteralPath (Get-MtkmPath -RelativePath $config.RelationshipFile)
+$relationCount = @($relationshipDefinitions.Relations).Count
+$queryManifest = Get-Content -LiteralPath (Get-MtkmPath -RelativePath $config.QueryManifestFile) -Raw | ConvertFrom-Json
+$queryCount = @($queryManifest.queries).Count
+$tableCount = [int]$state.TableCount
 
 $readme = @"
 $($config.ApplicationTitle)
@@ -145,13 +171,26 @@ WHAT THIS IS
   imported Salesforce cases are linked to the revision that resolved them.
 
 WHAT TO DO
-  1. Keep the .accdb file wherever you want the data to live.
-  2. Open it in Microsoft Access 2016 or later. Hold Shift while opening to
-     bypass the startup form if you need to get at the objects directly.
+  1. Double-click MTKM.exe. It starts Microsoft Access on the database in
+     this folder. On the first run it offers, once, to make this folder a
+     Trusted Location so that the application's code may run; answer Yes.
+     Without that, or "Enable Content" in Access, the dashboard opens at zero.
+  2. Keep MTKM.exe and the database file together; the executable looks for
+     the database beside itself. Copying or moving the whole folder anywhere
+     keeps working.
   3. The dashboard is the opening screen.
 
+  MTKM.exe also takes options for scripted use:
+     MTKM.exe --check                 report what would run, then exit
+     MTKM.exe --trust                 trust the folder without asking
+     MTKM.exe --runtime               start Access in Runtime mode
+     MTKM.exe --help                  list everything
+  The database can still be opened directly in Microsoft Access 2016 or later;
+  hold Shift while opening to bypass the startup form and see the objects.
+
 WHAT THIS BUILD CONTAINS
-  $(@($state.TableCount).Count) tables, referential integrity enforced, $($config.ApplicationVersion) saved queries.
+  $tableCount tables, $relationCount relations with referential integrity enforced,
+  $queryCount saved queries, eleven forms and three native reports.
 
   The demonstration data is entirely synthetic. No real customer, person,
   telephone number, address or company appears anywhere in it.
@@ -167,7 +206,7 @@ SUPPORT ARTEFACTS
 "@
 Set-Content -LiteralPath (Join-Path $releasePath 'README.txt') -Value $readme -Encoding UTF8
 
-Write-MtkmStep -Number 7 -Title 'Write the release manifest'
+Write-MtkmStep -Number 8 -Title 'Write the release manifest'
 
 $files = @(Get-ChildItem -LiteralPath $releasePath -Recurse -File | Sort-Object FullName)
 $releaseFiles = New-Object System.Collections.Generic.List[object]
@@ -176,7 +215,13 @@ foreach ($file in $files) {
     if ($file.Name -eq 'RELEASE.json') { continue }
     $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
     $relative = $file.FullName.Substring($releasePath.Length).TrimStart('\')
-    $releaseFiles.Add([ordered]@{
+    # A [pscustomobject], not an [ordered] dictionary: ConvertTo-Json writes the
+    # same document either way, but Measure-Object -Property Bytes only finds
+    # Bytes on an object that really has the property. With a dictionary the
+    # sum at the end of this step failed with "The property Bytes cannot be
+    # found in the input for any objects", which is how this script met its
+    # first real run.
+    $releaseFiles.Add([pscustomobject]@{
         Path   = $relative
         Bytes  = $file.Length
         Sha256 = $hash
@@ -198,7 +243,7 @@ $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $relea
 
 Write-MtkmLog -Level 'Success' -Message ("Manifest written: {0} file(s) hashed." -f $releaseFiles.Count)
 
-Write-MtkmStep -Number 8 -Title 'Summarise'
+Write-MtkmStep -Number 9 -Title 'Summarise'
 
 $totalBytes = ($releaseFiles | Measure-Object -Property Bytes -Sum).Sum
 Write-MtkmLog -Level 'Success' -Message ("Release {0} assembled: {1} file(s), {2:N0} bytes." -f $config.ApplicationVersion, $releaseFiles.Count, $totalBytes)

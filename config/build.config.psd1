@@ -29,6 +29,15 @@
     # overwritten by the build system.
     TimestampedBuildDirectory = $true
 
+    # ---------------------------------------------------- executable (launcher)
+    # MTKM.exe is the front door of the application: a small native Windows
+    # executable compiled from src\launcher\*.cs by Build-Launcher.ps1. It
+    # starts Microsoft Access on the database beside it. The release puts
+    # MTKM.exe and the ACCDB in the same folder.
+    LauncherDirectory      = 'build\launcher'
+    LauncherFileName       = 'MTKM.exe'
+    LauncherSourceDirectory = 'src\launcher'
+
     # -------------------------------------------------------------- source tree
     SchemaDirectory        = 'database\schema'
     IndexDirectory         = 'database\indexes'

@@ -253,9 +253,43 @@ try {
 }
 
 # ---------------------------------------------------------------------------
+# The executable
+# ---------------------------------------------------------------------------
+# The launcher is compiled by Build-Launcher.ps1, a stage of Build-All.ps1 that
+# runs before this script. What is checked here is the thing a user does first:
+# start MTKM.exe on the database that was just built. --check makes the launcher
+# answer that without opening Access, so the check is quick and leaves nothing
+# running behind it.
+Write-MtkmStep -Number 4 -Title 'Check the launcher executable'
+
+$launcherRelative = Join-Path $config.LauncherDirectory $config.LauncherFileName
+$launcherPath = Get-MtkmPath -RelativePath $launcherRelative
+$launcherExists = Test-Path -LiteralPath $launcherPath
+Add-MtkmCheck -Name 'Launcher executable exists' -Passed $launcherExists -Detail $launcherRelative
+
+if ($launcherExists) {
+    $launcherReportPath = Get-MtkmPath -RelativePath (Join-Path $config.BuildReportDirectory 'launcher-check.txt') -EnsureParent
+    $launcherCheck = Invoke-MtkmLauncherCheck -Executable $launcherPath `
+        -ArgumentLine ('--check --database "{0}" --report "{1}"' -f $DatabasePath, $launcherReportPath) `
+        -ReportPath $launcherReportPath
+
+    Add-MtkmCheck -Name 'Launcher accepts the built database' `
+        -Passed ($launcherCheck.ExitCode -eq 0 -and $launcherCheck.Values['databaseFound'] -eq 'true') `
+        -Detail ('exit {0}, databaseFound={1}, result={2}' -f $launcherCheck.ExitCode, $launcherCheck.Values['databaseFound'], $launcherCheck.Values['result'])
+
+    Add-MtkmCheck -Name 'Launcher finds Microsoft Access' `
+        -Passed ($launcherCheck.Values['accessFound'] -eq 'true') `
+        -Detail ('accessFound={0}, accessMode={1}, officeVersion={2}' -f $launcherCheck.Values['accessFound'], $launcherCheck.Values['accessMode'], $launcherCheck.Values['officeVersion'])
+
+    Add-MtkmCheck -Name 'Launcher version matches the build configuration' `
+        -Passed ($launcherCheck.Values['launcherVersion'] -eq [string]$config.ApplicationVersion) `
+        -Detail ('launcher {0}, configuration {1}' -f $launcherCheck.Values['launcherVersion'], $config.ApplicationVersion)
+}
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
-Write-MtkmStep -Number 4 -Title 'Summarise the results'
+Write-MtkmStep -Number 5 -Title 'Summarise the results'
 
 $passed = @($checks | Where-Object { $_.Passed }).Count
 $failed = @($checks | Where-Object { -not $_.Passed }).Count
@@ -277,7 +311,7 @@ if ($failed -gt 0) {
 # ---------------------------------------------------------------------------
 # The checks are recorded so that the run leaves evidence of what it saw,
 # instead of only printing it to a terminal that nobody keeps.
-Write-MtkmStep -Number 5 -Title 'Record the results'
+Write-MtkmStep -Number 6 -Title 'Record the results'
 
 $resultPath = Get-MtkmPath -RelativePath 'tests\results\application-tests.json'
 $resultDirectory = Split-Path -Parent $resultPath

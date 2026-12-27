@@ -283,6 +283,7 @@ Build-AccessDatabase.ps1            orchestrator — 14 steps, one build report
 ├── Build-Modules.ps1              LoadFromText(acModule) for src/modules/*.bas
 ├── Build-Forms.ps1                CreateForm/CreateControl + VBE code injection
 ├── Build-Reports.ps1              CreateReport/CreateReportControl
+├── Build-Launcher.ps1             compiles src/launcher/*.cs (C# 5) into MTKM.exe, then --check
 ├── Seed-Database.ps1              deterministic synthetic data
 ├── Startup configuration          CurrentDb.Properties("StartupForm")
 ├── Validation                     object inventory compared to manifest
@@ -303,6 +304,12 @@ Design points that matter:
   in DAO, so a partially failed build can be resumed.
 * **The build never edits Office security.** If VBA object-model access is off, it stops and says
   exactly which setting the operator must enable by hand.
+* **The application starts through an executable.** `Build-Launcher.ps1` compiles `src\launcher\*.cs`
+  (C# 5) with the `csc.exe` inside the .NET Framework into `build\launcher\MTKM.exe`, and
+  `New-Release.ps1` copies it next to the database. The launcher is deliberately thin: it finds the
+  database and `MSACCESS.EXE`, offers once to add the folder to the user's Access Trusted Locations
+  (writes under `HKCU`, and only on an explicit Yes), starts Access and returns its exit code. It
+  contains no business logic and never opens the database itself.
 
 ---
 

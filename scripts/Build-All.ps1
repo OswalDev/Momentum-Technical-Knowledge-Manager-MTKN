@@ -16,7 +16,8 @@
         6. Build-Forms.ps1                creates the dashboard screen
         7. Build-OperationalForms.ps1     creates the nine operational screens
         8. Build-Reports.ps1              creates the native reports
-        9. Test-Application.ps1           proves the result actually works
+        9. Build-Launcher.ps1             compiles MTKM.exe, the executable
+       10. Test-Application.ps1           proves the result actually works
 
     Relations come before seeding deliberately. Creating a foreign key over data
     that already violates it fails, and a build that only discovers the violation
@@ -34,7 +35,8 @@
                 Access Runtime or the standalone Access Database Engine. Stages
                 1-4 run and Test-Database.ps1 verifies the result; modules,
                 forms, reports and Test-Application are recorded as blocked,
-                with the reason, instead of being silently skipped.
+                with the reason, instead of being silently skipped. The launcher
+                stage still runs: it compiles C#, not Access objects.
 
     The profile is detected, never configured, so the same command behaves
     correctly on either machine and the build report states which one ran.
@@ -186,7 +188,8 @@ if ($canBuildPresentation) {
 $required = @(
     'Build-Database.ps1', 'Build-Relationships.ps1', 'Build-Queries.ps1',
     'Seed-Database.ps1', 'Build-Modules.ps1', 'Build-Forms.ps1',
-    'Build-OperationalForms.ps1', 'Build-Reports.ps1', 'Test-Database.ps1'
+    'Build-OperationalForms.ps1', 'Build-Reports.ps1', 'Build-Launcher.ps1',
+    'Test-Database.ps1'
 )
 foreach ($script in $required) {
     $path = Join-Path $PSScriptRoot $script
@@ -233,6 +236,11 @@ if ($canBuildPresentation) {
             -Arguments @{ OnlyReport = $reportName }
     }
 
+    # The executable needs no Access objects: only csc.exe, which ships with
+    # Windows. It is built here so Test-Application can run it, and so that
+    # New-Release.ps1 always finds it.
+    Invoke-MtkmStage -Name 'Launcher' -ScriptPath (Join-Path $PSScriptRoot 'Build-Launcher.ps1')
+
     if (-not $SkipTests) {
         $testScript = Join-Path $PSScriptRoot 'Test-Application.ps1'
         if (Test-Path -LiteralPath $testScript) {
@@ -253,6 +261,10 @@ if ($canBuildPresentation) {
     $script:BlockedStages.Add('Modules (VBA standard modules)')
     $script:BlockedStages.Add('Forms (presentation layer)')
     $script:BlockedStages.Add('Reports')
+
+    # The launcher is compiled from C#, not authored in Access, so it is built
+    # in this profile too. It will start Access on the data layer that exists.
+    Invoke-MtkmStage -Name 'Launcher' -ScriptPath (Join-Path $PSScriptRoot 'Build-Launcher.ps1')
 
     # The data layer still gets verified: Test-Database.ps1 proves the objects,
     # the volumes, the invariants and the executability of every saved query.

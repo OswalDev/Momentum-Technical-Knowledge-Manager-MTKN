@@ -71,6 +71,13 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path $config.BuildDirectory 'artifacts'
 }
 $outputPath = Get-MtkmPath -RelativePath $OutputDirectory -EnsureParent
+# -EnsureParent creates the parent of the resolved path, which for a directory
+# target is one level up (build\, not build\artifacts\). The output directory
+# itself has to be created or the first Set-Content fails with
+# DirectoryNotFoundException.
+if (-not (Test-Path -LiteralPath $outputPath)) {
+    New-Item -ItemType Directory -Path $outputPath -Force | Out-Null
+}
 Write-MtkmLog -Level 'Info' -Message ("Output:   {0}" -f $OutputDirectory)
 
 $access = Test-MtkmAccessAvailability
@@ -154,7 +161,9 @@ try {
     $session.IsOpenDatabase = $false
 
 } finally {
-    if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'NoSave' }
+    # 'Discard', not 'NoSave': Close-MtkmAccessSession validates the set
+    # Save|Discard, and an export changes nothing so the session is discarded.
+    if ($session) { Close-MtkmAccessSession -Session $session -DatabaseAction 'Discard' }
 }
 
 Write-MtkmLog -Level 'Success' -Message ("Read {0} tables, {1} relations, {2} queries." -f $tables.Count, $relations.Count, $queries.Count)
@@ -214,15 +223,19 @@ Set-Content -LiteralPath (Join-Path $outputPath 'queries.md') -Value $queryLines
 
 Write-MtkmStep -Number 4 -Title 'Write the machine-readable inventory'
 
+# ToArray(), not @(...): in Windows PowerShell 5.1 the array subexpression
+# operator raises "Argument types do not match" when applied to a List[object],
+# which is what these three accumulators are. Build-All.ps1 carries the same
+# note for the same reason.
 $inventory = [ordered]@{
     GeneratedAt = (Get-Date).ToString('o')
     Database    = (Split-Path -Leaf $DatabasePath)
     TableCount  = $tables.Count
     RelationCount = $relations.Count
     QueryCount  = $queries.Count
-    Tables      = @($tables)
-    Relations   = @($relations)
-    Queries     = @($queries | ForEach-Object { [ordered]@{ Name = $_.Name } })
+    Tables      = $tables.ToArray()
+    Relations   = $relations.ToArray()
+    Queries     = $queries.ToArray()
 }
 $inventory | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $outputPath 'inventory.json') -Encoding UTF8
 

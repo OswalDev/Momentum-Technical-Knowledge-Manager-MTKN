@@ -1,0 +1,6 @@
+[13:39:42] source: C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\20261227-130828-build\MomentumTechnicalKnowledgeManager.accdb
+[13:39:42] target: C:\Users\Oswaldo\Documents\GitHub\Momentum-Technical-Knowledge-Manager-MTKN\build\accde-probe\probe.accde
+[13:39:44] access application created (no database open)
+[13:39:44] action value: 603
+[13:39:44] SysCmd(603) returned: 0
+[13:39:50] target exists: False

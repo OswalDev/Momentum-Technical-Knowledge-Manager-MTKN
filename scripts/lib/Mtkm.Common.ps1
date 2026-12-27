@@ -995,3 +995,10 @@ function Get-MtkmFileRelativePath {
 # real rows into a document a reader can look at, labelled for what it is.
 . (Join-Path $PSScriptRoot 'Mtkm.ScreenPreview.ps1')
 . (Join-Path $PSScriptRoot 'Mtkm.ScreenPreviewHtml.ps1')
+# ============================================================================
+# Launcher (MTKM.exe) helpers
+# ============================================================================
+# Running the compiled executable in --check mode and reading its report, and
+# the retrying file delete its report needs. Used by Build-Launcher.ps1 and
+# Test-Application.ps1.
+. (Join-Path $PSScriptRoot 'Mtkm.Launcher.ps1')

@@ -116,7 +116,8 @@ Etapas del perfil `FullAccess`:
 | Dashboard form | `Build-Forms.ps1` | Crea `frmDashboard` con sus nueve tarjetas, le adjunta el código y escribe las propiedades de arranque |
 | Operational forms | `Build-OperationalForms.ps1` | Crea los diez formularios operativos, incluido el lector de documentos |
 | Reports | `Build-Reports.ps1` | Crea los tres informes nativos |
-| Tests | `Test-Application.ps1` | Comprobaciones sobre el archivo recién construido |
+| Launcher | `Build-Launcher.ps1` | Compila `build\launcher\MTKM.exe` desde `src\launcher\*.cs` (C#) y lo prueba con `--check` |
+| Tests | `Test-Application.ps1` | Comprobaciones sobre el archivo recién construido, incluido el ejecutable |
 
 Cada ejecución crea una carpeta nueva bajo `build\` con marca temporal; nunca sobrescribe una
 compilación anterior. El resultado queda registrado en `build\latest-build.json` y en
@@ -132,6 +133,35 @@ Para recorrer pantallas y refrescar `tests\results\TEST-RESULTS.md`:
 ---
 
 ## 5. Abrir la aplicación
+
+La forma de abrirla como una aplicación es el ejecutable que compila el propio build:
+
+```powershell
+.\scripts\Build-All.ps1            # incluye la etapa Launcher -> build\launcher\MTKM.exe
+.\scripts\New-Release.ps1 -Force   # opcional: arma dist\MTKM-v1.0.0\ con MTKM.exe y la base
+```
+
+Doble clic en `dist\MTKM-v1.0.0\MTKM.exe`. El ejecutable busca la base a su lado, localiza
+`MSACCESS.EXE` y arranca Access sobre ella. La primera vez, si la carpeta no es una ubicación de
+confianza de Access, pregunta una sola vez si añadirla: solo escribe la entrada (en `HKCU`) si la
+respuesta es Sí; con No no cambia nada y Access muestra su barra de seguridad, como antes. Si la
+carpeta se mueve, hay que volver a responder (el nombre de la entrada incluye la ruta).
+
+`MTKM.exe` acepta además:
+
+| Opción | Efecto |
+|---|---|
+| `--check` | Informa de lo que haría (base, Access, confianza, línea de comando) y termina sin abrir Access |
+| `--trust` | Añade la carpeta a las ubicaciones de confianza del usuario actual sin preguntar y termina |
+| `--no-trust` | No consulta ni modifica las ubicaciones de confianza |
+| `--runtime` | Pasa `/runtime` a Access |
+| `--report <archivo>` | Escribe el informe en un archivo |
+
+Códigos de salida: `0` correcto (o el de Access si llegó a abrirse), `2` línea de comandos inválida,
+`3` base no encontrada, `4` Microsoft Access no instalado, `5` Access no se pudo iniciar,
+`6` no se pudo añadir la ubicación de confianza.
+
+Las dos formas de siempre siguen funcionando:
 
 ```powershell
 .\scripts\Open-Database.ps1
